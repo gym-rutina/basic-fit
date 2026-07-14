@@ -60,12 +60,12 @@ paste it into Step 3's `REQUEST` section.
 
 | # | Field | Example | Required |
 |---|-------|---------|----------|
-| 1 | Who is this for / program name | "Nombre — Fase 2" | yes |
+| 1 | Who is this for / program name | "Elena — Fase 2" | yes |
 | 2 | Primary goal this phase | "Hipertrofia, más volumen" | yes |
 | 3 | Days per week | 4 | yes |
 | 4 | Session length budget | "45-60 min" | yes |
 | 5 | Injuries / movements to avoid | "Evitar press militar por hombro derecho" | no — write "none" if none |
-| 6 | Target gym | "Bulevar Louis Pasteur 20" (id 5) | yes — determines which equipment subset applies |
+| 6 | Target gym | "Avda. Andalucía, Centro Comercial Alameda, Málaga" | yes — determines which equipment subset applies |
 | 7 | Language for the output text | "Español" | yes |
 | 8 | Prior progress export | pasted Markdown from the PWA's export screen | no — leave blank until the PWA exists |
 
