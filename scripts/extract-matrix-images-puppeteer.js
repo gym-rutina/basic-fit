@@ -17,6 +17,9 @@ const puppeteer = require('puppeteer');
 const fs = require('fs');
 const path = require('path');
 
+// Host that serves Matrix product images; the only images the extractor keeps.
+const MATRIX_IMAGE_HOST = 'jhtassets.com';
+
 // Мапінг мадэляў на URL старонак прадуктаў
 const MODEL_URLS = {
   'g3-s10': 'https://www.matrixfitness.com/us/eng/strength/single-station/g3-s10-chest-press',
@@ -68,7 +71,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
     page.on('response', async (response) => {
       const url = response.url();
       // Фільтруем толькі выявы прадуктаў (выключаем маленькія файлы — іконкі)
-      if (url.includes('jhtassets.com') && 
+      if (url.includes(MATRIX_IMAGE_HOST) && 
           (url.match(/\.(jpg|jpeg|png|webp)$/i) || url.includes('transformed'))) {
         // Выключаем відавочна маленькія выявы (іконкі, лагатыпы)
         if (!url.includes('icon') && !url.includes('logo') && !url.includes('nav')) {
@@ -122,7 +125,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
     console.log(`   Meta tags: ${pageCheck.hasMetaTags ? 'Yes' : 'No'}, Hero images: ${pageCheck.heroCount} (with alt: ${pageCheck.hasHeroWithAlt})`);
     
     // Правяраем структуру старонкі для лепшага разумення
-    const pageStructure = await page.evaluate(() => {
+    const pageStructure = await page.evaluate((host) => {
       const structure = {
         hasProductHero: false,
         hasProductImage: false,
@@ -133,7 +136,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
       // Шукаем hero-выяву ў секцыі прадукту
       const heroSection = document.querySelector('[class*="hero"], [class*="Hero"], [id*="hero"], [id*="Hero"]');
       if (heroSection) {
-        const heroImg = heroSection.querySelector('img[src*="jhtassets.com"]');
+        const heroImg = heroSection.querySelector(`img[src*="${host}"]`);
         if (heroImg) {
           structure.hasProductHero = true;
           structure.heroImageUrl = heroImg.src || heroImg.getAttribute('data-src');
@@ -143,7 +146,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
       // Шукаем выяву ў секцыі прадукту
       const productSection = document.querySelector('[class*="product"], [id*="product"]');
       if (productSection) {
-        const productImg = productSection.querySelector('img[src*="jhtassets.com"]');
+        const productImg = productSection.querySelector(`img[src*="${host}"]`);
         if (productImg) {
           structure.hasProductImage = true;
           structure.productImageUrl = productImg.src || productImg.getAttribute('data-src');
@@ -151,12 +154,12 @@ async function extractImagesWithPuppeteer(url, modelCode) {
       }
       
       return structure;
-    });
+    }, MATRIX_IMAGE_HOST);
     
     console.log(`   Page structure: Hero=${pageStructure.hasProductHero}, Product=${pageStructure.hasProductImage}`);
 
     // Здабываем выявы з DOM (толькі выявы трэнажораў)
-    const evaluateResult = await page.evaluate(() => {
+    const evaluateResult = await page.evaluate((host) => {
       const images = [];
       const MIN_SIZE = 200; // Мінімальны памер для выявы прадукту
       
@@ -236,7 +239,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
         const loading = img.getAttribute('loading');
         const draggable = img.getAttribute('draggable');
         
-        if (src && src.includes('jhtassets.com')) {
+        if (src && src.includes(host)) {
           // Шукаем выявы з alt, якi змяшчае "PNG Hero" або "Hero"
           const isPngHero = alt.includes('png hero') || alt === 'png hero';
           const isHero = alt.includes('hero') || loading === 'eager' || draggable === 'false';
@@ -278,7 +281,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
       
       // 1. Мета-тэгі (НАЙВЫШЭЙШЫ ПРЫЯРЫТЭТ — звычайна змяшчаюць галоўную выяву прадукту)
       const ogImage = document.querySelector('meta[property="og:image"]');
-      if (ogImage && ogImage.content.includes('jhtassets.com')) {
+      if (ogImage && ogImage.content.includes(host)) {
         let url = ogImage.content;
         // Нармалізуем URL для thumbnail
         if (url.endsWith('/')) {
@@ -298,7 +301,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
       }
       
       const twitterImage = document.querySelector('meta[name="twitter:image"]');
-      if (twitterImage && twitterImage.content.includes('jhtassets.com')) {
+      if (twitterImage && twitterImage.content.includes(host)) {
         const ogContent = ogImage?.content || '';
         if (twitterImage.content !== ogContent) {
           let url = twitterImage.content;
@@ -330,7 +333,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
         const loading = img.getAttribute('loading');
         const draggable = img.getAttribute('draggable');
         
-        if (src && src.includes('jhtassets.com') && !isInExcludedArea(img)) {
+        if (src && src.includes(host) && !isInExcludedArea(img)) {
           // Правяраем, што гэта сапраўды hero-выява
           const isHero = alt.includes('hero') || 
                         loading === 'eager' || 
@@ -400,7 +403,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
       // Гэта характэрна для Matrix Fitness — URL без пашырэння патрабуе параметраў
       document.querySelectorAll('img').forEach(img => {
         const src = img.src || img.getAttribute('data-src') || img.getAttribute('data-lazy-src');
-        if (src && src.includes('jhtassets.com') && src.endsWith('/') && !isInExcludedArea(img)) {
+        if (src && src.includes(host) && src.endsWith('/') && !isInExcludedArea(img)) {
           const alt = (img.alt || '').toLowerCase();
           const loading = img.getAttribute('loading');
           
@@ -432,7 +435,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
           const data = JSON.parse(script.textContent);
           if (data['@type'] === 'Product' && data.image) {
             const imageUrl = Array.isArray(data.image) ? data.image[0] : data.image;
-            if (typeof imageUrl === 'string' && imageUrl.includes('jhtassets.com')) {
+            if (typeof imageUrl === 'string' && imageUrl.includes(host)) {
               let url = imageUrl;
               if (url.endsWith('/')) {
                 url = url + 'transformed/w_300';
@@ -459,7 +462,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
         try {
           document.querySelectorAll(selector).forEach(img => {
             const src = img.src || img.getAttribute('data-src') || img.getAttribute('data-lazy-src');
-            if (src && src.includes('jhtassets.com') && !isInExcludedArea(img) && 
+            if (src && src.includes(host) && !isInExcludedArea(img) && 
                 !isExcludedByAlt(img.alt)) {
               const width = img.naturalWidth || img.width || 0;
               const height = img.naturalHeight || img.height || 0;
@@ -497,7 +500,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
           try {
             document.querySelectorAll(`${sectionSelector} img`).forEach(img => {
               const src = img.src || img.getAttribute('data-src') || img.getAttribute('data-lazy-src');
-              if (src && src.includes('jhtassets.com') && !isInExcludedArea(img) && 
+              if (src && src.includes(host) && !isInExcludedArea(img) && 
                   !isExcludedByAlt(img.alt)) {
                 const urlLower = src.toLowerCase();
                 // Выключаем толькі відавочныя лагатыпы/іконкі
@@ -535,10 +538,10 @@ async function extractImagesWithPuppeteer(url, modelCode) {
         const picture = source.closest('picture');
         if (picture && !isInExcludedArea(picture)) {
           const srcset = source.getAttribute('srcset');
-          if (srcset && srcset.includes('jhtassets.com')) {
+          if (srcset && srcset.includes(host)) {
             srcset.split(',').forEach(src => {
               const url = src.trim().split(' ')[0];
-              if (url.includes('jhtassets.com')) {
+              if (url.includes(host)) {
                 images.push({ url: url, source: 'picture source' });
               }
             });
@@ -559,7 +562,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
           heroUrls: images.filter(img => img.source.includes('Hero')).map(img => img.url)
         }
       };
-    });
+    }, MATRIX_IMAGE_HOST);
     
     const debugInfo = evaluateResult.debug;
     const domImages = evaluateResult.images;
@@ -610,7 +613,7 @@ async function extractImagesWithPuppeteer(url, modelCode) {
     const priorityOrder = ['og:image', 'twitter:image', 'Hero image (alt/loading)', 'JSON-LD Product', 'picture source', 'img tag'];
     
     domImages.forEach(img => {
-      if (!seenUrls.has(img.url) && img.url.includes('jhtassets.com')) {
+      if (!seenUrls.has(img.url) && img.url.includes(MATRIX_IMAGE_HOST)) {
         finalImages.push({
           url: img.url,
           source: img.source,
@@ -642,14 +645,14 @@ async function extractImagesWithPuppeteer(url, modelCode) {
         return false;
       }
       // Уключаем толькі выявы з jhtassets.com
-      return url.includes('jhtassets.com');
+      return url.includes(MATRIX_IMAGE_HOST);
     });
     
     // Калі пасля фільтрацыі нічога не засталося, выкарыстоўваем усе знойдзеныя выявы
     // але ўсё роўна выключаем відавочныя лагатыпы
     const filteredImages = productImages.length > 0 ? productImages : finalImages.filter(img => {
       const url = img.url.toLowerCase();
-      return url.includes('jhtassets.com') && 
+      return url.includes(MATRIX_IMAGE_HOST) && 
              !url.includes('/logo') && !url.includes('logo.') && 
              !url.includes('/icon') && !url.includes('icon.');
     });

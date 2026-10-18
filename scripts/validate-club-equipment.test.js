@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
-import { validateClubEquipment, validateClubEquipmentSize, MAX_CLUB_EQUIPMENT_BYTES } from './validate-data.js';
+import { validateClubEquipment, validateClubEquipmentSize, MAX_CLUB_EQUIPMENT_BYTES } from './lib/data-validators.js';
 
 /**
  * club-equipment-reporting AC10/AC11/AC13 (tech-plan.md §2 D12) — the
@@ -116,7 +116,7 @@ describe('the JSON schema file agrees with the validator (drift guard)', () => {
   it('exists and compiles', () => {
     expect(fs.existsSync(schemaPath)).toBe(true);
     const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-    expect(() => new Ajv({ strict: false, allErrors: true }).compile(schema)).not.toThrow();
+    expect(() => new Ajv({ strict: false, allErrors: true, validateFormats: false }).compile(schema)).not.toThrow();
   });
 
   it.each([
@@ -126,7 +126,7 @@ describe('the JSON schema file agrees with the validator (drift guard)', () => {
     [file({}, { generatedBy: 'bot' }), false],
     [{ clubs: {} }, false],
   ])('schema verdict matches the validator on %j', (data, ok) => {
-    const validate = new Ajv({ strict: false, allErrors: true }).compile(JSON.parse(fs.readFileSync(schemaPath, 'utf8')));
+    const validate = new Ajv({ strict: false, allErrors: true, validateFormats: false }).compile(JSON.parse(fs.readFileSync(schemaPath, 'utf8')));
     expect(validate(data)).toBe(ok);
     // shape-only agreement: the validator has no MORE-permissive verdict than the schema on shape
     expect(validateClubEquipment(data, { equipmentIds: new Set(['g3-s10', 'g3-s30']), clubIds: null }).length === 0).toBe(ok);

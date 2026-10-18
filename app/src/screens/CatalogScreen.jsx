@@ -12,7 +12,7 @@ import { useClubExclusions } from '../lib/useClubExclusions.js';
 import { ClubMembershipChip } from '../components/ClubMembershipChip.jsx';
 import { useI18n, UI_LOCALES, LOCALE_AUTONYMS } from '../i18n/index.js';
 
-// Fixed 8-category vocabulary (validate-data.js's own VALID_CATEGORIES list,
+// Fixed 8-category vocabulary (scripts/lib/data-validators.js's VALID_CATEGORIES list,
 // gym-directory-and-catalog M11 added free-weights/accessories) — data
 // doesn't carry a display label, so this small map is UI-chrome text, not
 // equipment data. "all" is the catalog-only "no filter" pseudo-category.

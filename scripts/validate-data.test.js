@@ -8,7 +8,7 @@ import {
   REQUIRED_FIELDS,
   VALID_CATEGORIES,
   VALID_KINDS,
-} from './validate-data.js';
+} from './lib/data-validators.js';
 import equipmentSchema from '../data/schema/equipment.schema.json';
 
 /**
@@ -152,7 +152,7 @@ describe('kind (M11, R2.5, AC44c)', () => {
 });
 
 describe('equipment.schema.json itself (AC14, AC44c)', () => {
-  const ajv = new Ajv({ allErrors: true, strict: false });
+  const ajv = new Ajv({ allErrors: true, strict: false, validateFormats: false });
   const validate = ajv.compile(equipmentSchema);
   const ok = (item) => validate(catalog([item]));
 
@@ -185,7 +185,7 @@ describe('equipment.schema.json itself (AC14, AC44c)', () => {
   });
 });
 
-describe('drift between validate-data.js and equipment.schema.json (tech-plan D13)', () => {
+describe('drift between data-validators.js and equipment.schema.json (tech-plan D13)', () => {
   const itemSchema = () => equipmentSchema.properties.equipment.items;
 
   it('keeps the script\'s required-field list in step with the schema\'s', () => {
