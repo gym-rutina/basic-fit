@@ -1,9 +1,8 @@
 {
   "name": "basicfit-rutina",
-  "version": "1.27.0",
+  "version": "1.27.1",
   "description": "BasicFit Equipment Catalog and Routine Generator",
   "scripts": {
-    "serve": "npx --yes serve . -p 3000",
     "extract-images": "node scripts/extract-matrix-images-puppeteer.js",
     "extract-images-all": "node scripts/extract-matrix-images-puppeteer.js --all",
     "extract-images-list": "node scripts/extract-matrix-images-puppeteer.js --list",
@@ -20,10 +19,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "pretest:viewport": "vite build && node scripts/copy-static-pages.js",
+    "pretest:viewport": "npm run build",
     "test:viewport": "node tests/viewport-check.js",
-    "ds:check-bundle": "node scripts/ds-bundle-freshness.js",
-    "ds:fix-bundle": "node scripts/ds-bundle-postprocess.js",
+    "ds:check-bundle": "node scripts/ds-bundle-freshness.mjs",
+    "ds:fix-bundle": "node scripts/ds-bundle-postprocess.mjs",
     "build:contract": "node scripts/build-contract.js"
   },
   "keywords": [
@@ -35,12 +34,12 @@
   ],
   "author": "",
   "license": "MIT",
+  "engines": {
+    "node": ">=20.19"
+  },
   "dependencies": {
     "ajv": "^8.20.0",
-    "axios": "^1.7.0",
-    "cheerio": "^1.0.0",
     "idb": "^8.0.0",
-    "puppeteer": "^23.11.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0"
@@ -51,10 +50,13 @@
     "@testing-library/react": "^16.0.1",
     "@testing-library/user-event": "^14.5.2",
     "@vitejs/plugin-react": "^4.3.4",
+    "axios": "^1.7.0",
+    "cheerio": "^1.0.0",
     "fake-indexeddb": "^6.0.0",
     "js-yaml": "^4.1.0",
     "jsdom": "^25.0.1",
     "marked": "^15.0.12",
+    "puppeteer": "^23.11.0",
     "vite": "^6.0.3",
     "vite-plugin-pwa": "^0.21.1",
     "vitest": "^2.1.8"

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './helpers.js';
+import { ROOT } from './helpers.mjs';
 
 /**
  * backend-bootstrap AC34 (public half) — nothing this feature adds to the
@@ -36,7 +36,7 @@ describe('public-half secret scan', () => {
 
   it('finds files this feature BUILDS (the scan is not vacuous — test files alone do not count)', () => {
     // red until the build creates contract/*, app/src/lib/backend/* and scripts/build-contract.js
-    const built = files.filter((f) => !/\.test\.(js|jsx)$/.test(f) && !/helpers\.js$/.test(f));
+    const built = files.filter((f) => !/\.test\.(js|jsx)$/.test(f) && !/helpers\.mjs$/.test(f));
     expect(built.length).toBeGreaterThanOrEqual(3);
   });
 

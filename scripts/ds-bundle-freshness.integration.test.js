@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { run } from './ds-bundle-freshness.js';
+import { run } from './ds-bundle-freshness.mjs';
 
 /**
  * design-system-sync-fixes AC3 — the SHELL (glob + exit code) is most of AC3:
@@ -16,10 +16,10 @@ import { run } from './ds-bundle-freshness.js';
  * `EquipmentCard.muscles.test.jsx` / `SelectField.test.jsx` in the actual repo,
  * and `*.prompt.md` sits next to every component — neither is a bundle source.
  *
- * Red-first: fails until Cmok implements scripts/ds-bundle-freshness.js.
+ * Red-first: fails until Cmok implements scripts/ds-bundle-freshness.mjs.
  */
 
-const SCRIPT = fileURLToPath(new URL('./ds-bundle-freshness.js', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('./ds-bundle-freshness.mjs', import.meta.url));
 let root;
 
 function touch(relPath, whenMs) {

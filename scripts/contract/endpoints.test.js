@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { read, loadOpenApi, collectRefs, resolvePointer, errorsMdCodes, typesErrorCodes } from './helpers.js';
+import { read, loadOpenApi, collectRefs, resolvePointer, errorsMdCodes, typesErrorCodes } from './helpers.mjs';
 
 /**
  * backend-bootstrap AC4 / AC5 / AC6 / AC7 (tech-plan.md §2 D3). Endpoint and

@@ -70,8 +70,8 @@ repo, every single time it runs:
   (`components/<group>/<Name>/<Name>.jsx`), not this repo's real flat paths
   (`components/<group>/<Name>.jsx`). They must be collapsed to match reality.
 
-**`npm run ds:fix-bundle`** (`scripts/ds-bundle-postprocess.js`, core in
-`scripts/lib/dsBundlePostprocess.js`) automates both fixes, plus stamping
+**`npm run ds:fix-bundle`** (`scripts/ds-bundle-postprocess.mjs`, core in
+`scripts/lib/dsBundlePostprocess.mjs`) automates both fixes, plus stamping
 `"format":4` as the header's first key (the established convention). It
 reads `globalName`/`projectId` from `.design-sync/config.json` and fails
 clearly instead of guessing them if that file is missing.

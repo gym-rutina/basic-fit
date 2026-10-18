@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '../test-utils/router.jsx';
 import { BottomTabBar } from './BottomTabBar.jsx';
 
 describe('BottomTabBar — Progress tab (AC1)', () => {

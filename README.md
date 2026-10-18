@@ -86,6 +86,7 @@ basicfit-rutina/
 │           └── equipment.js        # Imports data/equipment.json at build time
 ├── data/
 │   ├── equipment.json              # Complete equipment catalog (52 items: 31 machine / 16 free-weight / 5 accessory)
+│   ├── club-equipment.json         # Team-merged per-club equipment defaults (ids confirmed absent/present per club; ships empty) — checked by validate-data
 │   ├── gyms.json                   # Legacy 7 hand-entered Malaga gyms (still the app's only club source pre-Build B)
 │   ├── gyms/                       # Scraped multi-country club directory (1,727 clubs, 6 countries) — see below
 │   │   ├── index.json              #   per-country totals + per-city club counts
@@ -95,6 +96,7 @@ basicfit-rutina/
 │   │   └── phase1-monday.json      # Example rutina.json for first-run import (incl. a gear + a bodyweight exercise)
 │   └── schema/
 │       ├── equipment.schema.json
+│       ├── club-equipment.schema.json  # Schema for data/club-equipment.json (closed objects, no free text)
 │       ├── rutina.schema.json      # Schema for training programs
 │       └── backup.schema.json      # Full-data backup envelope schema (draft-07, additionalProperties: true)
 ├── contract/                       # Client ⇄ backend contract: openapi.yaml, errors.md, types.d.ts, CHANGELOG.md — see contract/README.md
@@ -103,11 +105,21 @@ basicfit-rutina/
 ├── scripts/                        # Node.js build and scraping scripts
 │   ├── lib/
 │   │   ├── rutina-validator.js     # Shared rutina.json validator (isomorphic, used by PWA)
-│   │   └── gym-scrape-core.js      # Pure scraper core (parsing/pagination/city grouping) — no fs/path/process, unit-tested with no network
+│   │   ├── data-validators.js      # Pure validators behind validate-data.js (equipment.json, data/gyms/, data/club-equipment.json) — no fs/path/process
+│   │   ├── stripSchema.js          # Strips annotation keywords from a JSON Schema so it can be inlined into the LLM prompt (pure)
+│   │   ├── gym-scrape-core.js      # Pure scraper core (parsing/pagination/city grouping) — no fs/path/process, unit-tested with no network
+│   │   ├── dsBundleFreshness.mjs   # Pure core of `npm run ds:check-bundle` (is a design-system source newer than `_ds_bundle.js`?)
+│   │   └── dsBundlePostprocess.mjs # Pure core of `npm run ds:fix-bundle` (post-processes `design-system/_ds_bundle.js`)
 │   ├── scrape-gyms.js              # I/O shell for the club directory scrape — network + writes data/gyms/ (see below)
 │   ├── normalize-equipment.js      # Fixup pass over data/equipment.json — writes only when content actually changes
-│   ├── validate-data.js            # Schema + directory validation for equipment.json and data/gyms/
+│   ├── validate-data.js            # I/O shell: schema + directory + club-equipment validation for data/*.json (the validators live in lib/data-validators.js)
 │   ├── build-contract.js           # Generates contract/rutina-core/ from scripts/lib/rutina-validator.js + data/schema/rutina.schema.json (fs + path only)
+│   ├── build-guide-content.js      # docs/llm-rutina-prompt.* → app/src/data/guideContent.js (runs from predev/prebuild)
+│   ├── copy-static-pages.js        # postbuild: copies the guide's `rutina.schema.json` download into dist/
+│   ├── extract-matrix-images-puppeteer.js  # Matrix product-page image scraper (Puppeteer; `npm run extract-images`)
+│   ├── generate-placeholder-icon.js  # Regenerates the placeholder PWA icons in app/public/icons/ (dependency-free)
+│   ├── ds-bundle-freshness.mjs     # I/O shell for `npm run ds:check-bundle`
+│   ├── ds-bundle-postprocess.mjs   # I/O shell for `npm run ds:fix-bundle`
 │   ├── contract/                   # Vitest suites pinning contract/ (OpenAPI lint, error codes, wire-report conformance, rutina-core drift, secret scan)
 │   └── validate-rutina.js          # CLI validator for rutina.json files
 ├── tests/
@@ -120,33 +132,37 @@ basicfit-rutina/
 │   ├── llm-rutina-prompt.es.md         # Spanish / Español
 │   └── llm-rutina-prompt.be.md         # Belarusian / Беларуская
 ├── vite.config.js                  # Vite + React + vite-plugin-pwa config
-└── vitest.config.js                # Vitest config (jsdom, app/src/**/*.test.{js,jsx})
+└── vitest.config.js                # Vitest config (jsdom; every *.test.* under app/src, scripts and design-system)
 ```
 
 ## NPM Scripts
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start Vite dev server for the PWA (`http://localhost:5173`) |
-| `npm run build` | Build PWA for production → `dist/` |
+| `npm run dev` | Start Vite dev server for the PWA (`http://localhost:5173`); `predev` regenerates the guide content first |
+| `npm run build` | Build PWA for production → `dist/` (`prebuild` runs `build-guide`; `postbuild` runs `scripts/copy-static-pages.js`) |
+| `npm run build-guide` | Regenerate `app/src/data/guideContent.js` (pre-rendered LLM guide HTML + prompt) from `docs/llm-rutina-prompt.*`; runs automatically before `dev` and `build` |
 | `npm run preview` | Serve the production build locally |
-| `npm test` | Run Vitest test suites (lib modules + component tests) |
+| `npm test` | Run every Vitest suite — all `*.test.*` files under `app/src`, `scripts` and `design-system` |
 | `npm run test:watch` | Vitest in watch mode |
-| `npm run test:viewport` | Puppeteer viewport regression: 280/360/390/412/768px × routes (requires `npm run preview` running) |
+| `npm run test:viewport` | Puppeteer viewport regression: 280/360/390/412/768px × routes. Builds first (`pretest:viewport` runs `npm run build`) and starts `npm run preview` itself when nothing is listening on port 4173 |
 | `npm run validate-data` | Validate `data/equipment.json` (and `data/gyms/`, when present) against their required shape |
 | `npm run build:contract` | Regenerate `contract/rutina-core/` (the backend's copy of the rutina validator + schema). A drift test fails if the committed copy is stale, so run it after touching `scripts/lib/rutina-validator.js` or `data/schema/rutina.schema.json`. |
 | `npm run validate-rutina -- <path>` | Validate a `rutina.json` file against its schema + cross-check `equipmentId`/`extraEquipment` values |
-| `npm run serve` | Serve the repo root on port 3000 |
+| `npm run ds:check-bundle` | Exit non-zero when a design-system source (`components/**/*.jsx` / `*.d.ts`, `tokens/*.css`) is newer than `design-system/_ds_bundle.js` (see `design-system/SYNC.md`) |
+| `npm run ds:fix-bundle` | Post-process `design-system/_ds_bundle.js` after a re-sync: restore `globalName` underscores, flatten source paths, stamp `"format": 4` (see `design-system/SYNC.md`) |
 | `npm run normalize-equipment` | Fixup pass over `data/equipment.json` (resolves video-search placeholders, rewrites dead JHT manual URLs). Writes the file **only when something actually changed** — safe to run repeatedly, and a no-op run prints a message instead of rewriting the file. |
 | `npm run scrape-gyms` | Scrapes the BasicFit club directory (6 countries) from `basic-fit.com`'s internal storefront endpoints and writes `data/gyms/index.json` + one file per country. Network-only — nothing in the test suite runs it. Already run once in this repo (`data/gyms/` holds real data, 1,727 clubs); re-run it any time to refresh (see "Data maintenance scripts" below). |
-| `npm run extract-images` | Scrape equipment images from Matrix product pages (Puppeteer) |
+| `npm run extract-images` | Scrape equipment images from Matrix product pages (Puppeteer): `npm run extract-images -- <model-code>` for one model; with no argument it prints usage |
+| `npm run extract-images-all` | Same scraper over every known model (`--all`) |
+| `npm run extract-images-list` | List the model codes the scraper knows (`--list`) |
 
 ## Building the PWA
 
 ### Prerequisites
 
 ```bash
-node --version  # 18+ recommended
+node --version  # 20.19+ (package.json "engines")
 npm install
 ```
 
@@ -171,13 +187,13 @@ Output goes to `dist/`. The build:
 
 ```bash
 npm run preview          # serve dist/ at http://localhost:4173
-npm run test:viewport    # verify no horizontal overflow and tab-bar stays single-row
+npm run test:viewport    # builds first, starts preview itself; verifies no horizontal overflow and tab-bar stays single-row
 ```
 
 ### Running tests
 
 ```bash
-npm test                 # Vitest suites: sessionMachine, exportFormat, nextDay, db, rutinaLibrary, validateImport, ProgramScreen, LibraryScreen, ConfirmSheet, useInstallPrompt, inviteUrl, inviteStorage, ClubAccessSection, backupFormat, settingsRegistry, db.backup, BackupSection, RestoreSheet, ExportScreen.regression, scraper/normalize/validator scripts
+npm test                 # every Vitest suite: all *.test.* files under app/src, scripts and design-system
 npm run validate-data    # data integrity gate (52 equipment items; also validates data/gyms/ when present)
 ```
 

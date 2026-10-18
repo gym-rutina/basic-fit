@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { staleSources } from './dsBundleFreshness.js';
+import { staleSources } from './dsBundleFreshness.mjs';
 
 /**
  * design-system-sync-fixes AC3 — the bundle-freshness check, pure core
  * (tech-plan.md §1). `staleSources(bundleMtimeMs, sources)` returns the paths
  * of every source file newer than the compiled `_ds_bundle.js`. The
- * `scripts/ds-bundle-freshness.js` shell does the glob + `fs.stat` and exits
+ * `scripts/ds-bundle-freshness.mjs` shell does the glob + `fs.stat` and exits
  * non-zero when this returns a non-empty list.
  *
- * Red-first: fails until Cmok writes scripts/lib/dsBundleFreshness.js.
+ * Red-first: fails until Cmok writes scripts/lib/dsBundleFreshness.mjs.
  */
 
 const BUNDLE = 1_000_000;

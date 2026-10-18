@@ -27,6 +27,10 @@ import { fileURLToPath } from 'node:url';
  *     someone ran `npm run build` says nothing about the app's correctness.
  *     Bagnik's gate builds first and therefore gets the real assertion; a
  *     skipped AC38 must never be read as a passing one.
+ *
+ * It asserts against whatever `dist/` exists on disk, so it only means something
+ * when run AFTER `npm run build`: a stale `dist/` answers for the old build, and a
+ * missing one skips the chunk assertions. Run `npm run build` first.
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

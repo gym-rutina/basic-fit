@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from '../test-utils/router.jsx';
 import { HomeScreen } from './HomeScreen.jsx';
 import { INVITE_KEY } from '../lib/inviteStorage.js';
 import * as db from '../lib/db.js';

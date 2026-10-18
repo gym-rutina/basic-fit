@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { HttpBackend } from './HttpBackend.js';
 import { BackendError } from './errors.js';
 import { SESSION_STORAGE_KEY } from './sessionStorage.js';
-import { loadOpenApi } from '../../../../scripts/contract/helpers.js';
+import { loadOpenApi } from '../../../../scripts/contract/helpers.mjs';
 
 /**
  * backend-bootstrap AC15 (tech-plan.md §2 D4/D5/D6) — the real transport adapter,

@@ -20,6 +20,12 @@ export default defineConfig({
     // as an undocumented workaround for this very glob.
     include: ['app/src/**/*.test.{js,jsx}', 'scripts/**/*.test.js', 'design-system/**/*.test.{js,jsx}'],
     globals: false,
+    // vitest's 5 s default is one load spike from a spurious timeout: the slowest
+    // un-annotated tests already take 4-4.4 s under the parallel pool (tech-debt audit
+    // 2026-10-18 F16). Per-test timeouts larger than this (20 s in
+    // useBackClosesDialog.lateOwnPop.test.jsx) still win.
+    testTimeout: 15000,
+    hookTimeout: 15000,
     setupFiles: ['./app/src/test-setup.js'],
   },
 });

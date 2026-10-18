@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from '../test-utils/router.jsx';
 import { LibraryScreen } from './LibraryScreen.jsx';
 import * as db from '../lib/db.js';
 import { I18nProvider } from '../i18n/index.js';

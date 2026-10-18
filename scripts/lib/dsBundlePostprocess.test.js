@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { postProcessBundle } from './dsBundlePostprocess.js';
+import { postProcessBundle } from './dsBundlePostprocess.mjs';
 
 /**
  * design-system-sync-fixes AC4 — the two post-process fixes the standard
@@ -14,7 +14,7 @@ import { postProcessBundle } from './dsBundlePostprocess.js';
  *      `components/<group>/<Name>/<Name>.<ext>` → `components/<group>/<Name>.<ext>`;
  *  (c) ensure `"format":4` is present in the header.
  *
- * Red-first: fails until Cmok writes scripts/lib/dsBundlePostprocess.js.
+ * Red-first: fails until Cmok writes scripts/lib/dsBundlePostprocess.mjs.
  */
 
 const OPTS = { globalName: 'BasicFitDesignSystem_1cb8a2', projectId: '1cb8a2' };

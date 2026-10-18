@@ -1,7 +1,7 @@
 /**
  * design-system-sync-fixes AC3 — bundle-freshness check, PURE core (no fs).
  *
- * The scripts/ds-bundle-freshness.js shell globs
+ * The scripts/ds-bundle-freshness.mjs shell globs
  * design-system/components/ ** /*.{jsx,d.ts} + design-system/tokens/*.css,
  * stat()s them and _ds_bundle.js, then calls this and process.exit(1) if the
  * result is non-empty.

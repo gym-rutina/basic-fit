@@ -18,11 +18,13 @@ import { exerciseKey } from './exerciseKey.js';
 /** Backup envelope format version. Starts at 1 (spec AC2). */
 export const CURRENT_FORMAT_VERSION = 1;
 
-// strict:false — backup.schema.json declares `"format": "date-time"` on
-// `exportedAt` and `ajv-formats` is NOT installed; ajv v8's default
-// strict:true throws at compile() on an unknown format. Same idiom as
+// strict:false — backup.schema.json declares `"format": "date-time"` on `exportedAt`
+// and `ajv-formats` is NOT installed; ajv v8's default strict:true throws at
+// compile() on an unknown format. validateFormats:false states the same thing
+// explicitly (formats were never enforced) and silences the per-compile
+// `unknown format … ignored` stderr warning. Same idiom as
 // scripts/lib/rutina-validator.js:28. No test depends on date-time validation.
-const ajv = new Ajv({ allErrors: true, strict: false });
+const ajv = new Ajv({ allErrors: true, strict: false, validateFormats: false });
 const validateEnvelope = ajv.compile(backupSchema);
 
 /**

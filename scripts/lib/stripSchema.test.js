@@ -129,7 +129,7 @@ describe('stripSchemaAnnotations — validation keywords survive (R5.3, AC28)', 
 
 describe('stripSchemaAnnotations — round-trip validation with ajv (R5.4, AC27)', () => {
   function compile(schema) {
-    const ajv = new Ajv({ allErrors: true, strict: false });
+    const ajv = new Ajv({ allErrors: true, strict: false, validateFormats: false });
     return ajv.compile(schema);
   }
 

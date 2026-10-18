@@ -5,7 +5,7 @@
  * Applies the two `.design-sync/NOTES.md` step-4 fixes (globalName underscore
  * restoration; nested→flat sourcePath/sourceHashes collapse) plus the
  * "format":4 stamp to design-system/_ds_bundle.js, via the pure core in
- * scripts/lib/dsBundlePostprocess.js.
+ * scripts/lib/dsBundlePostprocess.mjs.
  *
  * `globalName` / `projectId` come from `.design-sync/config.json` (that
  * directory is per-developer, git-ignored scratch state — tech-plan.md AD-1;
@@ -15,12 +15,12 @@
  * real bundle) is an acceptable last-resort default for `globalName` ONLY —
  * `projectId` has no safe default and is never guessed.
  *
- * Usage: node scripts/ds-bundle-postprocess.js [--root <dir>] [--in <file>] [--out <file>] [--config <file>]
+ * Usage: node scripts/ds-bundle-postprocess.mjs [--root <dir>] [--in <file>] [--out <file>] [--config <file>]
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { postProcessBundle } from './lib/dsBundlePostprocess.js';
+import { postProcessBundle } from './lib/dsBundlePostprocess.mjs';
 
 const DEFAULT_GLOBAL_NAME = 'BasicFitDesignSystem_1cb8a2';
 
@@ -60,8 +60,8 @@ export function run(opts = {}) {
   return { changed: result.changed, globalNameCount: result.globalNameCount, outPath };
 }
 
-// CLI: node scripts/ds-bundle-postprocess.js [--root <dir>] [--in <file>] [--out <file>] [--config <file>]
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('ds-bundle-postprocess.js')) {
+// CLI: node scripts/ds-bundle-postprocess.mjs [--root <dir>] [--in <file>] [--out <file>] [--config <file>]
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('ds-bundle-postprocess.mjs')) {
   const argVal = (flag) => {
     const i = process.argv.indexOf(flag);
     return i > -1 ? process.argv[i + 1] : undefined;

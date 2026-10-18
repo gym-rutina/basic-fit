@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import Ajv from 'ajv';
-import { read, loadOpenApi } from './helpers.js';
+import { read, loadOpenApi } from './helpers.mjs';
 import { buildReport, toWire } from '../../app/src/lib/equipmentReports.js';
 
 /**
@@ -18,7 +18,7 @@ function reportSchema() {
   return loadOpenApi().components.schemas.ClubEquipmentReport;
 }
 function validator() {
-  const ajv = new Ajv({ strict: false, allErrors: true });
+  const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: false });
   return ajv.compile(reportSchema());
 }
 const goodReport = () => buildReport({ clubId: CLUB, equipmentId: 'g3-s10', signal: 'absent', method: 'session' });

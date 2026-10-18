@@ -5,7 +5,7 @@ import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '../test-utils/router.jsx';
 import { CatalogScreen } from './CatalogScreen.jsx';
 import { I18nProvider } from '../i18n/index.js';
 import { CLUB_KEY } from '../lib/clubStorage.js';

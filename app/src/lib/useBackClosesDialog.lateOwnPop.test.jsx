@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HashRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { HashRouter } from '../test-utils/router.jsx';
 import { useBackClosesDialog } from './useBackClosesDialog.js';
 import { settleHistory, resetHashTo } from '../test-utils/history.js';
 

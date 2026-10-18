@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { ROOT, read, exists } from './helpers.js';
+import { ROOT, read, exists } from './helpers.mjs';
 import { buildRutinaCore } from '../build-contract.js';
 
 /**
@@ -46,7 +46,8 @@ describe('buildRutinaCore() — the generator', () => {
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.scripts['build:contract']).toMatch(/build-contract/);
     // the runtime dependencies that exist today — the generator must not add to them
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(['ajv', 'axios', 'cheerio', 'idb', 'puppeteer', 'react', 'react-dom', 'react-router-dom']);
+    // (axios/cheerio/puppeteer are script-only tooling → devDependencies, tech-debt audit 2026-10-18 F18)
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(['ajv', 'idb', 'react', 'react-dom', 'react-router-dom']);
   });
 
   it('scripts/build-contract.js requires nothing beyond fs and path (static scan of its imports)', () => {

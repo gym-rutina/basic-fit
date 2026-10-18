@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, CONTRACT_DIR, read, exists, loadOpenApi } from './helpers.js';
+import { ROOT, CONTRACT_DIR, read, exists, loadOpenApi } from './helpers.mjs';
 
 /**
  * backend-bootstrap AC1 / AC8 / AC9 (tech-plan.md §2 D1–D3).

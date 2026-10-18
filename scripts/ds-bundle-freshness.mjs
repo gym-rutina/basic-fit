@@ -15,7 +15,7 @@
 
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { staleSources } from './lib/dsBundleFreshness.js';
+import { staleSources } from './lib/dsBundleFreshness.mjs';
 
 /** Recursively lists every file under `dir` (no symlink following needed here). */
 function walkFiles(dir) {
@@ -73,8 +73,8 @@ export function run(opts = {}) {
   return { stale, exitCode: stale.length ? 1 : 0 };
 }
 
-// CLI: node scripts/ds-bundle-freshness.js [--root <dir>]
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('ds-bundle-freshness.js')) {
+// CLI: node scripts/ds-bundle-freshness.mjs [--root <dir>]
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('ds-bundle-freshness.mjs')) {
   const i = process.argv.indexOf('--root');
   const root = i > -1 ? process.argv[i + 1] : process.cwd();
   try {

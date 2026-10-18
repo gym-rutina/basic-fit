@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '../test-utils/router.jsx';
 import { CatalogScreen } from './CatalogScreen.jsx';
 import { I18nProvider } from '../i18n/index.js';
 import { EQUIPMENT, LANGUAGES } from '../data/equipment.js';
