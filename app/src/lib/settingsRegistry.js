@@ -25,6 +25,7 @@ import * as inviteStorage from './inviteStorage.js';
 import * as clubStorage from './clubStorage.js';
 import * as libraryNoticeStorage from './libraryNoticeStorage.js';
 import * as promptRequestStorage from './promptRequestStorage.js';
+import { getItem, setItem } from './safeStorage.js';
 
 /** Reads one exported KEY constant defensively (see the module docblock). */
 function keyFrom(mod, name) {
@@ -61,12 +62,8 @@ const ALLOWED = new Set(BACKUP_SETTINGS_KEYS);
 export function readAllSettings() {
   const out = {};
   for (const key of BACKUP_SETTINGS_KEYS) {
-    try {
-      const value = localStorage.getItem(key);
-      if (typeof value === 'string') out[key] = value;
-    } catch {
-      // Storage disabled — skip this key, keep going for the rest.
-    }
+    const value = getItem(key); // null when absent OR unreadable — skip this key, keep going for the rest
+    if (typeof value === 'string') out[key] = value;
   }
   return out;
 }
@@ -83,10 +80,12 @@ export function writeAllSettings(settings) {
   if (!settings || typeof settings !== 'object') return;
   for (const [key, value] of Object.entries(settings)) {
     if (!ALLOWED.has(key)) continue;
+    let raw;
     try {
-      localStorage.setItem(key, String(value));
+      raw = String(value);
     } catch {
-      // Quota exceeded / storage disabled — lose this one key, never throw.
+      continue; // un-stringifiable value (e.g. {toString: 0}) — lose this one key, keep going
     }
+    setItem(key, raw); // a failed write loses this one key, never throws
   }
 }

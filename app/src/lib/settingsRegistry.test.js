@@ -84,6 +84,13 @@ describe('settingsRegistry.writeAllSettings', () => {
     expect(() => writeAllSettings({ [UI_LANG_KEY]: 'de' })).not.toThrow();
   });
 
+  it('skips a value that cannot be stringified, never throws, and still writes the other keys', () => {
+    const unstringifiable = { toString: 0 }; // String(value) → TypeError
+    expect(() => writeAllSettings({ [UI_LANG_KEY]: unstringifiable, [ONBOARDING_SEEN_KEY]: 'true' })).not.toThrow();
+    expect(localStorage.getItem(UI_LANG_KEY)).toBeNull();
+    expect(localStorage.getItem(ONBOARDING_SEEN_KEY)).toBe('true');
+  });
+
   it('round-trips: seed → readAll → clear → writeAll → same values for allowlisted keys', () => {
     localStorage.setItem(UI_LANG_KEY, 'fr');
     localStorage.setItem(INVITE_KEY, 'https://invite.basic-fit.com/xKb92a1c');

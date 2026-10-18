@@ -7,22 +7,16 @@
  * The exported const exists for backup-registry parity (F8 convention).
  */
 
+import { getItem, setItem } from './safeStorage.js';
+
 export const LIBRARY_NOTICE_KEY = 'rutina:libraryNoticeSeen';
 
 /** @returns {boolean} true once the user has acknowledged the library notice */
 export function hasSeenLibraryNotice() {
-  try {
-    return localStorage.getItem(LIBRARY_NOTICE_KEY) === 'true';
-  } catch {
-    return false;
-  }
+  return getItem(LIBRARY_NOTICE_KEY) === 'true'; // storage disabled → false: the notice shows once per visit
 }
 
 /** Marks the notice acknowledged. Idempotent; never throws. */
 export function markLibraryNoticeSeen() {
-  try {
-    localStorage.setItem(LIBRARY_NOTICE_KEY, 'true');
-  } catch {
-    // Storage disabled — nothing persists, notice shows again next boot.
-  }
+  setItem(LIBRARY_NOTICE_KEY, 'true'); // storage disabled — nothing persists, the notice shows again next boot
 }

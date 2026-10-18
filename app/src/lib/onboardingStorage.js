@@ -9,6 +9,8 @@
  * degrade to "always show onboarding" rather than throw and break app boot.
  */
 
+import { getItem, setItem } from './safeStorage.js';
+
 /**
  * Exported like every other storage module's key constant (CLUB_KEY,
  * INVITE_KEY, PROMPT_REQUEST_KEY, UI_LANG_KEY, …) so the future
@@ -20,20 +22,12 @@ export const ONBOARDING_SEEN_KEY = 'rutina:onboardingSeen';
 
 /** @returns {boolean} true once the user has skipped or completed onboarding. */
 export function hasSeenOnboarding() {
-  try {
-    return localStorage.getItem(ONBOARDING_SEEN_KEY) === 'true';
-  } catch {
-    // Storage disabled (e.g. private browsing) — degrade to "always show."
-    return false;
-  }
+  return getItem(ONBOARDING_SEEN_KEY) === 'true'; // storage disabled (private browsing) degrades to "always show"
 }
 
 /** Marks onboarding as seen. Idempotent; safe to call on every skip/finish/revisit-close. */
 export function markOnboardingSeen() {
-  try {
-    localStorage.setItem(ONBOARDING_SEEN_KEY, 'true');
-  } catch {
-    // Storage disabled — nothing persists, onboarding will just show again
-    // next boot. Never throw: this must not break the close/skip action.
-  }
+  // Storage disabled — nothing persists, onboarding will just show again
+  // next boot. Never throws: this must not break the close/skip action.
+  setItem(ONBOARDING_SEEN_KEY, 'true');
 }

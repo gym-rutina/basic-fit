@@ -16,16 +16,13 @@
  * D-C) is `validateInviteUrl` in `inviteUrl.js`, never here.
  */
 
+import { getItem, setItem, removeItem } from './safeStorage.js';
+
 export const INVITE_KEY = 'rutina:clubInviteUrl';
 
 /** @returns {string|null} whatever is stored, verbatim — or null if absent/unreadable/empty. */
 export function readInviteUrl() {
-  try {
-    return localStorage.getItem(INVITE_KEY) || null;
-  } catch {
-    // Storage disabled (e.g. private browsing) — degrade to "nothing stored."
-    return null;
-  }
+  return getItem(INVITE_KEY) || null; // storage disabled (private browsing) degrades to "nothing stored"
 }
 
 /**
@@ -34,19 +31,10 @@ export function readInviteUrl() {
  *   degraded signal — the caller must show access.storageErrorBody).
  */
 export function writeInviteUrl(url) {
-  try {
-    localStorage.setItem(INVITE_KEY, url);
-    return true;
-  } catch {
-    return false;
-  }
+  return setItem(INVITE_KEY, url);
 }
 
 /** Removes the stored URL. Never throws. */
 export function clearInviteUrl() {
-  try {
-    localStorage.removeItem(INVITE_KEY);
-  } catch {
-    // Nothing to do — the next read degrades to "nothing stored" anyway.
-  }
+  removeItem(INVITE_KEY);
 }

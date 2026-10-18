@@ -10,25 +10,18 @@
  * `resolveUiLocale` (app/src/i18n/index.js) — never here.
  */
 
+import { getItem, setItem } from './safeStorage.js';
+
 export const UI_LANG_KEY = 'rutina:uiLang';
 
 /** @returns {string|null} whatever is stored, verbatim — or null if absent/unreadable. */
 export function readUiLocale() {
-  try {
-    return localStorage.getItem(UI_LANG_KEY);
-  } catch {
-    // Storage disabled (e.g. private browsing) — degrade to "nothing stored."
-    return null;
-  }
+  return getItem(UI_LANG_KEY); // storage disabled (private browsing) degrades to "nothing stored"
 }
 
 /** Persists the preference. Never throws: a quota/private-mode failure must
  * keep the switch applied in-session (ux-design.md's Error row) rather than
  * break the caller. */
 export function writeUiLocale(locale) {
-  try {
-    localStorage.setItem(UI_LANG_KEY, locale);
-  } catch {
-    // Swallow — same convention as onboardingStorage.js's markOnboardingSeen().
-  }
+  setItem(UI_LANG_KEY, locale);
 }

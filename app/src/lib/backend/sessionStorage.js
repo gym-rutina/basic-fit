@@ -5,10 +5,13 @@
  * export. No login exists yet; this module ships so the exclusion is pinned
  * before anything can write a token.
  *
- * Mirrors the swallow-failures idiom of inviteStorage.js / uiLangStorage.js:
- * every read returns null on any problem, every write returns a boolean and
- * never throws (private-mode Safari, quota, disabled storage).
+ * Built on lib/safeStorage.js, the swallow-failures idiom shared with
+ * inviteStorage.js / uiLangStorage.js: every read returns null on any problem,
+ * every write returns a boolean and never throws (private-mode Safari, quota,
+ * disabled storage).
  */
+
+import { getItem, setJson, removeItem } from '../safeStorage.js';
 
 // The rutina: namespace prefix is composed rather than typed in the key
 // literal: the stray-literal tripwire (i18n/strayLiterals.test.js) reads the
@@ -18,16 +21,17 @@ const KEY = `${NAMESPACE}:session`;
 
 /** @returns {import('../../../../contract/types').Session | null} */
 export function readSession() {
+  const raw = getItem(KEY);
+  if (!raw) return null;
+  let parsed;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.token !== 'string' || typeof parsed.expiresAt !== 'string') return null;
-    if (!(Date.parse(parsed.expiresAt) > Date.now())) return null; // expired or unparseable: treated as absent
-    return parsed;
+    parsed = JSON.parse(raw);
   } catch {
     return null;
   }
+  if (!parsed || typeof parsed.token !== 'string' || typeof parsed.expiresAt !== 'string') return null;
+  if (!(Date.parse(parsed.expiresAt) > Date.now())) return null; // expired or unparseable: treated as absent
+  return parsed;
 }
 
 /**
@@ -35,20 +39,11 @@ export function readSession() {
  * @returns {boolean}
  */
 export function writeSession(session) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(session));
-    return true;
-  } catch {
-    return false;
-  }
+  return setJson(KEY, session);
 }
 
 export function clearSession() {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    /* nothing to do: a session we cannot clear is one we also cannot read back */
-  }
+  removeItem(KEY);
 }
 
 /** Exported so the backup's settings-registry test can assert this key is excluded. */

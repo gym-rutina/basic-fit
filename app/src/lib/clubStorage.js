@@ -13,6 +13,8 @@
  * loaded club list is a DIFFERENT call, made by whoever has that list.
  */
 
+import { getItem, setJson, removeItem } from './safeStorage.js';
+
 export const CLUB_KEY = 'rutina:club';
 
 function isValidClubRecord(value) {
@@ -29,13 +31,13 @@ function isValidClubRecord(value) {
  * @returns {{countryCode: string, clubId: string, name: string, city: string, address: string}|null}
  */
 export function readClub() {
+  const raw = getItem(CLUB_KEY);
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(CLUB_KEY);
-    if (!raw) return null;
     const parsed = JSON.parse(raw);
     return isValidClubRecord(parsed) ? parsed : null;
   } catch {
-    return null; // corrupt JSON, private-browsing storage denial, etc.
+    return null; // corrupt JSON
   }
 }
 
@@ -43,21 +45,13 @@ export function readClub() {
  * @param {{countryCode: string, clubId: string, name: string, city: string, address: string}} club
  */
 export function writeClub(club) {
-  try {
-    localStorage.setItem(CLUB_KEY, JSON.stringify(club));
-  } catch {
-    // Quota exceeded / storage disabled — the same defensive convention as
-    // uiLangStorage.js / onboardingStorage.js: lose the preference, never
-    // fail the flow.
-  }
+  // A rejected write (quota / storage disabled) or an unserialisable record
+  // loses the preference, never fails the flow.
+  setJson(CLUB_KEY, club);
 }
 
 export function clearClub() {
-  try {
-    localStorage.removeItem(CLUB_KEY);
-  } catch {
-    // ignore
-  }
+  removeItem(CLUB_KEY);
 }
 
 /**

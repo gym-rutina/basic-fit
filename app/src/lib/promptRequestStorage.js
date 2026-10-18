@@ -20,6 +20,8 @@
  * field1..field5 survive.
  */
 
+import { getItem, setItem, removeItem } from './safeStorage.js';
+
 export const PROMPT_REQUEST_KEY = 'rutina:promptRequest';
 
 const TEXT_FIELD_CAPS = {
@@ -56,13 +58,12 @@ function sanitizeRecord(raw) {
  * @returns {{field1?: string, field2?: string, field3?: number, field4?: string, field5?: string}}
  */
 export function readPromptRequest() {
+  const raw = getItem(PROMPT_REQUEST_KEY);
+  if (!raw) return {};
   try {
-    const raw = localStorage.getItem(PROMPT_REQUEST_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return sanitizeRecord(parsed);
+    return sanitizeRecord(JSON.parse(raw));
   } catch {
-    return {}; // corrupt JSON, private-browsing storage denial, etc.
+    return {}; // corrupt JSON
   }
 }
 
@@ -82,18 +83,13 @@ export function writePromptRequest(record) {
     const days = sanitizeDays(source.field3);
     if (days !== undefined) toStore.field3 = days;
 
-    localStorage.setItem(PROMPT_REQUEST_KEY, JSON.stringify(toStore));
+    setItem(PROMPT_REQUEST_KEY, JSON.stringify(toStore));
   } catch {
-    // Quota exceeded / storage disabled — same defensive convention as
-    // clubStorage.js / uiLangStorage.js / onboardingStorage.js: lose the
-    // write, never fail the flow.
+    // A record whose getters throw loses the answers, never fails the flow
+    // (a rejected write is already swallowed by setItem).
   }
 }
 
 export function clearPromptRequest() {
-  try {
-    localStorage.removeItem(PROMPT_REQUEST_KEY);
-  } catch {
-    // ignore
-  }
+  removeItem(PROMPT_REQUEST_KEY);
 }

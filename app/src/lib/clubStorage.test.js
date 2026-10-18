@@ -109,6 +109,13 @@ describe('readClub / writeClub (R5.5)', () => {
     });
     expect(() => writeClub(CLUB)).not.toThrow();
   });
+
+  it('never throws when the record cannot be serialised', () => {
+    const circular = {};
+    circular.self = circular;
+    expect(() => writeClub(circular)).not.toThrow();
+    expect(readClub()).toBeNull();
+  });
 });
 
 describe('clearClub', () => {

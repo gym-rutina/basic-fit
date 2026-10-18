@@ -55,6 +55,12 @@ describe('defensive reads', () => {
     expect(writeSession({ token: 't', expiresAt: future() })).toBe(false);
   });
 
+  it('write returns false — never throws — when the session cannot be serialised', () => {
+    const circular = {};
+    circular.self = circular;
+    expect(writeSession(circular)).toBe(false);
+  });
+
   it('clear never throws when storage refuses', () => {
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
       throw new DOMException('denied');

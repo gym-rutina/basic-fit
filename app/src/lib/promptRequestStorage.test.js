@@ -167,6 +167,15 @@ describe('defensive reads — R2.3, R2.4', () => {
     });
     expect(() => writePromptRequest(RECORD)).not.toThrow();
   });
+
+  it('never throws when a record field getter throws', () => {
+    const hostile = {
+      get field1() {
+        throw new Error('boom');
+      },
+    };
+    expect(() => writePromptRequest(hostile)).not.toThrow();
+  });
 });
 
 describe('clearPromptRequest', () => {
