@@ -18,7 +18,6 @@ export default {
   'common.completedOfSpaced': '{done} / {total} завершана',
   'common.unfinishedSuffix': 'сесія не завершана',
   'common.secondsFull': '{n} секунд',
-  'common.example': 'Напр',
 
   // ── tab (BottomTabBar) ──────────────────────────────────────────────────
   'tab.home': 'Галоўная',
@@ -118,7 +117,6 @@ export default {
   'onboarding.clubStep.body': 'Памочнік падбярэ практыкаванні пад абсталяванне, даступнае ў вашым клубе.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
-  'promptRequest.field1.label': 'Назва / праграма',
   'promptRequest.field1.hint': 'Дадай нумар фазы, імя ці кантэкст, каб лёгка пазнаць праграму.',
   'promptRequest.field1.example': 'Алена — Фаза 2 з 3 (аб\'ём). Займаюся 8 месяцаў.',
   'promptRequest.field2.label': 'Асноўная мэта',
@@ -127,33 +125,16 @@ export default {
   'promptRequest.field2.example':
     'Хачу больш мышц у верхняй частцы цела, асабліва грудзей і плячэй. Люблю трос і трэнажёры Смітта, вольныя вагі мне менш падабаюцца. Гляджу Джэфа Ніпарда на YouTube — падабаецца высокачастотны падыход. Кардыё — не. Магу трэніравацца вельмі інтэнсіўна пры доўгім адпачынку (2-3 мін).',
   'promptRequest.field3.label': 'Дзён на тыдзень',
-  'promptRequest.field3.hint': 'Абярыце, колькі дзён на тыдзень вы можаце трэніравацца.',
-  'promptRequest.field4.label': 'Працягласць сесіі',
-  'promptRequest.field4.hint': 'Рэальны час, ўключаючы розніцу паміж будзённымі і выходнымі.',
   'promptRequest.field4.example': '45-60 хвілін у будзённыя дні, да 80 хвілін у суботу',
   'promptRequest.field5.label': 'Траўмы ці рухі, якіх варта пазбягаць',
-  'promptRequest.field5.hint': 'Канкрэтныя траўмы, балючыя рухі, абмежаваны дыяпазон, што ўсё ж працуе.',
-  'promptRequest.field5.example':
-    'Тэндыніт каленнай чашачкі ў правым калене (з 2024): без прысяданняў і выпадаў, але прэс нагамі з частковым дыяпазонам нармальна. Левае плячо: лёгкі імпінджмент — без жіму над галавой, нахіленае жымоўе ў трэнажёры ўсё ж добра.',
   'promptRequest.field5.placeholder': 'няма',
 
   // ── guide (guideLocale.js / GuideOverlay.jsx) ───────────────────────────
-  'guide.linkText': 'Паглядзіце кіраўніцтва па стварэнні з LLM →',
-  'guide.title': 'Кіраўніцтва па стварэнні з LLM',
   'guide.close': 'Закрыць',
-  'guide.promptLabel': 'Prompt для LLM',
-  'guide.copy': 'Скапіраваць',
-  'guide.copied': 'Скапіравана',
-  'guide.fillHint': 'Праверце і дапоўніце палі перад капіраваннем — праграма ўжо запоўніла тое, што ведае.',
-  'guide.coverageBadge': '{n}/8 палёў',
-  'guide.requestEditorHeading': 'Дадзеныя праграмы',
-  'guide.formOverwritesTextarea': 'Змены ў гэтых палях абнаўляюць prompt і скасоўваюць любую ручную праўку тэксту.',
-  'guide.field8Checkbox': 'Уключыць мой прагрэс ({n} сесій)',
   'guide.downloadsHeading': 'Prompt абрэзаўся пры ўстаўцы?',
   'guide.downloadsBody': 'Спампуйце поўную схему і далучыце яе да чата ўручную.',
   'guide.downloadAction': 'Спампаваць',
   'guide.schemaDownloadLabel': 'Поўная схема (JSON)',
-  'guide.noRutina': 'Няма rutina.json?',
   'guide.fallbackHtml': '<p>Не ўдалося загрузіць кіраўніцтва.</p>',
 
   // ── muscle (muscleGroups.js) ─────────────────────────────────────────────
@@ -463,11 +444,8 @@ export default {
 
   // ── club (ClubPickerSheet.jsx, GuideOverlay.jsx — gym-directory-and-catalog) ──
   'club.pickerTitle': 'Выберыце свой клуб',
-  'club.selectButton': 'Выберыце свой клуб',
   'club.chooseCta': 'Выбраць клуб',
   'club.changeButton': 'Змяніць клуб',
-  'club.fieldHeading': 'Поле 6 — ваш клуб',
-  'club.equipmentOverlayTrigger': 'Якое абсталяванне мае ваш клуб?',
   'club.country': 'Краіна',
   'club.city': 'Горад',
   'club.club': 'Клуб',

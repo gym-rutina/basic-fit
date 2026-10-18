@@ -21,7 +21,6 @@ export default {
   'common.completedOfSpaced': '{done} / {total} erledigt',
   'common.unfinishedSuffix': 'unvollendete Session',
   'common.secondsFull': '{n} Sekunden',
-  'common.example': 'z. B.',
 
   // ── tab (BottomTabBar) ──────────────────────────────────────────────────
   'tab.home': 'Start',
@@ -121,7 +120,6 @@ export default {
   'onboarding.clubStep.body': 'Der Assistent passt die Übungen an die Ausstattung an, die in deinem Studio verfügbar ist.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
-  'promptRequest.field1.label': 'Name / Programm',
   'promptRequest.field1.hint': 'Du kannst eine Phase, einen Namen oder Kontext zu deinem Fortschritt ergänzen.',
   'promptRequest.field1.example': 'Elena — Phase 2 von 3 (Volumen). Ich trainiere seit 8 Monaten.',
   'promptRequest.field2.label': 'Hauptziel',
@@ -130,34 +128,16 @@ export default {
   'promptRequest.field2.example':
     'Ich möchte mehr Muskeln im Oberkörper aufbauen, besonders Brust und Schultern. Ich liebe Kabelmaschinen und die Smith-Maschine — freie Gewichte geben mir weniger Sicherheit. Ich folge Jeff Nippard auf YouTube und mag seinen evidenzbasierten Ansatz mit hoher Frequenz und sauberer Technik. Kein Cardio. Ich kann sehr intensiv trainieren, wenn zwischen den Sätzen gute Pause ist (2-3 Min.).',
   'promptRequest.field3.label': 'Tage pro Woche',
-  'promptRequest.field3.hint': 'Wähle, an wie vielen Tagen du pro Woche trainieren kannst.',
-  'promptRequest.field4.label': 'Dauer der Session',
-  'promptRequest.field4.hint': 'Real verfügbare Trainingszeit, inklusive Unterschiede zwischen Woche und Wochenende.',
   'promptRequest.field4.example': '45-60 Min. unter der Woche, bis zu 80 Min. am Samstag',
   'promptRequest.field5.label': 'Verletzungen oder zu vermeidende Bewegungen',
-  'promptRequest.field5.hint': 'Konkrete Verletzungen, Bewegungen, die Schmerzen verursachen, eingeschränkter Bewegungsumfang, was gut funktioniert.',
-  'promptRequest.field5.example':
-    'Patellasehnenentzündung im rechten Knie (seit 2024): keine freien Kniebeugen oder Ausfallschritte, aber Beinpresse mit teilweiser Bewegungsamplitude geht. Linke Schulter: leichtes Impingement — kein Schulterdrücken über Kopf, Schrägbankdruck an der Maschine macht keine Probleme.',
   'promptRequest.field5.placeholder': 'keine',
 
   // ── guide (guideLocale.js / GuideOverlay.jsx) ───────────────────────────
-  'guide.linkText': 'Anleitung zum Erstellen mit LLM ansehen →',
-  'guide.title': 'LLM-Erstellungsanleitung',
   'guide.close': 'Schließen',
-  'guide.promptLabel': 'Prompt für das LLM',
-  'guide.copy': 'Kopieren',
-  'guide.copied': 'Kopiert',
-  'guide.fillHint': 'Prüfe und passe die Felder vor dem Kopieren an — die App hat bereits ausgefüllt, was sie weiß.',
-  'guide.coverageBadge': '{n}/8 Felder',
-  'guide.requestEditorHeading': 'Programmdaten',
-  'guide.formOverwritesTextarea':
-    'Das Bearbeiten dieser Felder aktualisiert den Prompt und verwirft manuelle Textänderungen.',
-  'guide.field8Checkbox': 'Meinen Fortschritt einschließen ({n} Sessions)',
   'guide.downloadsHeading': 'Wurde der Prompt beim Einfügen abgeschnitten?',
   'guide.downloadsBody': 'Lade das vollständige Schema herunter und hänge es manuell an den Chat an.',
   'guide.downloadAction': 'Herunterladen',
   'guide.schemaDownloadLabel': 'Vollständiges Schema (JSON)',
-  'guide.noRutina': 'Keine rutina.json?',
   'guide.fallbackHtml': '<p>Die Anleitung konnte nicht geladen werden.</p>',
 
   // ── muscle (muscleGroups.js) ─────────────────────────────────────────────
@@ -467,11 +447,8 @@ export default {
 
   // ── club (ClubPickerSheet.jsx, GuideOverlay.jsx — gym-directory-and-catalog) ──
   'club.pickerTitle': 'Wähle dein Studio',
-  'club.selectButton': 'Wähle dein Studio',
   'club.chooseCta': 'Studio wählen',
   'club.changeButton': 'Studio wechseln',
-  'club.fieldHeading': 'Feld 6 — dein Studio',
-  'club.equipmentOverlayTrigger': 'Welche Ausstattung hat dein Studio?',
   'club.country': 'Land',
   'club.city': 'Stadt',
   'club.club': 'Studio',

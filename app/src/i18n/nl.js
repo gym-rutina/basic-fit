@@ -21,7 +21,6 @@ export default {
   'common.completedOfSpaced': '{done} / {total} voltooid',
   'common.unfinishedSuffix': 'onvoltooide sessie',
   'common.secondsFull': '{n} seconden',
-  'common.example': 'bijv.',
 
   // ── tab (BottomTabBar) ──────────────────────────────────────────────────
   'tab.home': 'Start',
@@ -121,7 +120,6 @@ export default {
   'onboarding.clubStep.body': 'De assistent past de oefeningen aan op de apparatuur die in je club beschikbaar is.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
-  'promptRequest.field1.label': 'Naam / programma',
   'promptRequest.field1.hint': 'Je kunt een fase, eigen naam of context over je voortgang toevoegen.',
   'promptRequest.field1.example': 'Elena — Fase 2 van 3 (volume). Ik train nu 8 maanden.',
   'promptRequest.field2.label': 'Hoofddoel',
@@ -130,34 +128,16 @@ export default {
   'promptRequest.field2.example':
     'Ik wil meer spiermassa in mijn bovenlichaam, vooral borst en schouders. Ik ben dol op cable machines en de Smith press — vrije gewichten geven me minder vertrouwen. Ik volg Jeff Nippard op YouTube, ik vind zijn evidence-based aanpak met hoge frequentie en schone techniek leuk. Geen cardio. Ik kan erg intensief trainen als er goed herstel tussen de sets zit (2-3 min).',
   'promptRequest.field3.label': 'Dagen per week',
-  'promptRequest.field3.hint': 'Kies op hoeveel dagen je per week kunt trainen.',
-  'promptRequest.field4.label': 'Duur van de sessie',
-  'promptRequest.field4.hint': 'Realistische trainingstijd, inclusief variatie tussen week en weekend.',
   'promptRequest.field4.example': '45-60 min op weekdagen, tot 80 min op zaterdag',
   'promptRequest.field5.label': 'Blessures of bewegingen om te vermijden',
-  'promptRequest.field5.hint': 'Specifieke blessures, bewegingen die pijn doen, beperkte beweeglijkheid, wat wél werkt.',
-  'promptRequest.field5.example':
-    'Patellapeesontsteking in rechterknie (sinds 2024): geen vrije squat of lunges, maar leg press met gedeeltelijke bewegingsuitslag kan wel. Linkerschouder: licht impingement — geen shoulder press, incline press op het toestel geeft geen klachten.',
   'promptRequest.field5.placeholder': 'geen',
 
   // ── guide (guideLocale.js / GuideOverlay.jsx) ───────────────────────────
-  'guide.linkText': 'Bekijk de LLM-handleiding →',
-  'guide.title': 'LLM-handleiding',
   'guide.close': 'Sluiten',
-  'guide.promptLabel': 'Prompt voor de LLM',
-  'guide.copy': 'Kopiëren',
-  'guide.copied': 'Gekopieerd',
-  'guide.fillHint': 'Controleer en pas de velden aan voordat je kopieert — de app heeft al ingevuld wat ze weet.',
-  'guide.coverageBadge': '{n}/8 velden',
-  'guide.requestEditorHeading': 'Programmagegevens',
-  'guide.formOverwritesTextarea':
-    'Als je deze velden bewerkt, wordt de prompt bijgewerkt en worden handmatige tekstbewerkingen verworpen.',
-  'guide.field8Checkbox': 'Mijn voortgang opnemen ({n} sessies)',
   'guide.downloadsHeading': 'Is de prompt afgekapt bij het plakken?',
   'guide.downloadsBody': 'Download het volledige schema en voeg het handmatig aan de chat toe.',
   'guide.downloadAction': 'Downloaden',
   'guide.schemaDownloadLabel': 'Volledig schema (JSON)',
-  'guide.noRutina': 'Geen rutina.json?',
   'guide.fallbackHtml': '<p>De handleiding kon niet worden geladen.</p>',
 
   // ── muscle (muscleGroups.js) ─────────────────────────────────────────────
@@ -467,11 +447,8 @@ export default {
 
   // ── club (ClubPickerSheet.jsx, GuideOverlay.jsx — gym-directory-and-catalog) ──
   'club.pickerTitle': 'Kies je club',
-  'club.selectButton': 'Kies je club',
   'club.chooseCta': 'Club kiezen',
   'club.changeButton': 'Club wijzigen',
-  'club.fieldHeading': 'Veld 6 — je club',
-  'club.equipmentOverlayTrigger': 'Welke apparatuur heeft je club?',
   'club.country': 'Land',
   'club.city': 'Stad',
   'club.club': 'Club',

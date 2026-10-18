@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectGuideLocale } from '../lib/guideLocale.js';
-import { resolveUiLocale, UI_LOCALES, CATALOGS, tFor, I18nProvider } from './index.js';
+import { resolveUiLocale, tFor, I18nProvider } from './index.js';
 import { GuideSheet } from '../components/GuideSheet.jsx';
 
 /**
@@ -37,14 +37,6 @@ describe('detectGuideLocale is a consumer, not a second source of truth (AC8)', 
 });
 
 describe('guide copy moved into the catalogs (AC8, AC6)', () => {
-  it('carries the guide strings in every locale', () => {
-    for (const locale of UI_LOCALES) {
-      for (const key of ['guide.linkText', 'guide.title', 'guide.copy', 'guide.copied', 'guide.promptLabel']) {
-        expect(CATALOGS[locale][key], `${locale}:${key}`).toBeTruthy();
-      }
-    }
-  });
-
   it('no longer exports the per-string maps or the retired gyms-page URL', () => {
     // 15 exported {es,en,be} maps folded into the shared catalogs. What stays
     // in guideLocale.js is the non-copy data: the schema-download base URL

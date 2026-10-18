@@ -16,7 +16,6 @@ export default {
   'common.completedOfSpaced': '{done} / {total} completed',
   'common.unfinishedSuffix': 'unfinished session',
   'common.secondsFull': '{n} seconds',
-  'common.example': 'E.g.',
 
   // ── tab (BottomTabBar) ──────────────────────────────────────────────────
   'tab.home': 'Home',
@@ -116,7 +115,6 @@ export default {
   'onboarding.clubStep.body': "The assistant will match exercises to your club's available equipment.",
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
-  'promptRequest.field1.label': 'Program name',
   'promptRequest.field1.hint': 'Add a phase number, your name, or any context that helps you recognise this program.',
   'promptRequest.field1.example': 'Elena — Phase 2 of 3 (volume). 8 months training so far.',
   'promptRequest.field2.label': 'Primary goal',
@@ -125,33 +123,16 @@ export default {
   'promptRequest.field2.example':
     'I want more muscle in upper body, especially chest and shoulders. I love cable machines and Smith press — free weights feel less safe to me. I follow Jeff Nippard on YouTube, I like high-frequency evidence-based training. No cardio. I can go very intense if I get 2-3 min rest between sets.',
   'promptRequest.field3.label': 'Days per week',
-  'promptRequest.field3.hint': 'Choose how many days you can train each week.',
-  'promptRequest.field4.label': 'Session length',
-  'promptRequest.field4.hint': 'Real time available, including weekday vs weekend variation.',
   'promptRequest.field4.example': '45-60 min on weekdays, up to 80 min on Saturdays',
   'promptRequest.field5.label': 'Injuries or movements to avoid',
-  'promptRequest.field5.hint': 'Specific injuries, movements that hurt, limited range of motion, what does work.',
-  'promptRequest.field5.example':
-    'Patellar tendinitis in right knee (since 2024): no barbell squats or lunges, but leg press with partial range is fine. Left shoulder impingement: no overhead press, incline machine press is OK.',
   'promptRequest.field5.placeholder': 'none',
 
   // ── guide (guideLocale.js / GuideOverlay.jsx) ───────────────────────────
-  'guide.linkText': 'View the LLM creation guide →',
-  'guide.title': 'LLM creation guide',
   'guide.close': 'Close',
-  'guide.promptLabel': 'LLM prompt',
-  'guide.copy': 'Copy',
-  'guide.copied': 'Copied',
-  'guide.fillHint': 'Review and adjust the fields before copying — the app already filled in what it knows.',
-  'guide.coverageBadge': '{n}/8 fields',
-  'guide.requestEditorHeading': 'Program data',
-  'guide.formOverwritesTextarea': 'Editing these fields updates the prompt and discards any manual text edit.',
-  'guide.field8Checkbox': 'Include my progress ({n} sessions)',
   'guide.downloadsHeading': 'Did the chat truncate the prompt?',
   'guide.downloadsBody': 'Download the full schema and attach it to the chat manually.',
   'guide.downloadAction': 'Download',
   'guide.schemaDownloadLabel': 'Full schema (JSON)',
-  'guide.noRutina': "Don't have a rutina.json?",
   'guide.fallbackHtml': '<p>Could not load the guide.</p>',
 
   // ── muscle (muscleGroups.js) ─────────────────────────────────────────────
@@ -461,11 +442,8 @@ export default {
 
   // ── club (ClubPickerSheet.jsx, GuideOverlay.jsx — gym-directory-and-catalog) ──
   'club.pickerTitle': 'Choose your club',
-  'club.selectButton': 'Choose your club',
   'club.chooseCta': 'Choose club',
   'club.changeButton': 'Change club',
-  'club.fieldHeading': 'Field 6 — your club',
-  'club.equipmentOverlayTrigger': 'What equipment does your club have?',
   'club.country': 'Country',
   'club.city': 'City',
   'club.club': 'Club',

@@ -21,7 +21,6 @@ export default {
   'common.completedOfSpaced': '{done} / {total} terminés',
   'common.unfinishedSuffix': 'séance non terminée',
   'common.secondsFull': '{n} secondes',
-  'common.example': 'Ex',
 
   // ── tab (BottomTabBar) ──────────────────────────────────────────────────
   'tab.home': 'Accueil',
@@ -121,7 +120,6 @@ export default {
   'onboarding.clubStep.body': 'L’assistant adaptera les exercices à l’équipement disponible dans ton club.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
-  'promptRequest.field1.label': 'Nom / programme',
   'promptRequest.field1.hint': 'Tu peux ajouter une phase, un prénom ou du contexte sur ta progression.',
   'promptRequest.field1.example': 'Elena — Phase 2 sur 3 (volume). Cela fait 8 mois que je m’entraîne.',
   'promptRequest.field2.label': 'Objectif principal',
@@ -130,33 +128,16 @@ export default {
   'promptRequest.field2.example':
     'Je veux prendre du muscle dans le haut du corps, surtout pectoraux et épaules. J’adore les machines à poulie et le press Smith — les poids libres m’inspirent moins confiance. Je suis Jeff Nippard sur YouTube, j’aime son approche haute fréquence et technique propre. Pas de cardio. Je peux aller très intensif si j’ai un bon repos entre les séries (2-3 min).',
   'promptRequest.field3.label': 'Jours par semaine',
-  'promptRequest.field3.hint': 'Choisis combien de jours tu peux t’entraîner chaque semaine.',
-  'promptRequest.field4.label': 'Durée de la séance',
-  'promptRequest.field4.hint': 'Temps réel disponible pour t’entraîner, y compris les variations semaine/week-end.',
   'promptRequest.field4.example': '45-60 min en semaine, jusqu’à 80 min le samedi',
   'promptRequest.field5.label': 'Blessures ou mouvements à éviter',
-  'promptRequest.field5.hint': 'Blessures précises, mouvements qui font mal, amplitude limitée, ce qui fonctionne bien.',
-  'promptRequest.field5.example':
-    'Tendinite rotulienne au genou droit (depuis 2024) : pas de squat libre ni de fentes, mais la presse avec amplitude partielle va bien. Épaule gauche : conflit léger — pas de développé militaire, le développé incliné en machine ne dérange pas.',
   'promptRequest.field5.placeholder': 'aucune',
 
   // ── guide (guideLocale.js / GuideOverlay.jsx) ───────────────────────────
-  'guide.linkText': 'Voir le guide de création avec LLM →',
-  'guide.title': 'Guide de création avec LLM',
   'guide.close': 'Fermer',
-  'guide.promptLabel': 'Prompt pour le LLM',
-  'guide.copy': 'Copier',
-  'guide.copied': 'Copié',
-  'guide.fillHint': 'Vérifie et ajuste les champs avant de copier — l’app a déjà rempli ce qu’elle sait.',
-  'guide.coverageBadge': '{n}/8 champs',
-  'guide.requestEditorHeading': 'Données du programme',
-  'guide.formOverwritesTextarea': 'Modifier ces champs met à jour le prompt et annule toute édition manuelle du texte.',
-  'guide.field8Checkbox': 'Inclure ma progression ({n} séances)',
   'guide.downloadsHeading': 'Le prompt a-t-il été tronqué au collage ?',
   'guide.downloadsBody': 'Télécharge le schéma complet et joins-le manuellement au chat.',
   'guide.downloadAction': 'Télécharger',
   'guide.schemaDownloadLabel': 'Schéma complet (JSON)',
-  'guide.noRutina': 'Pas de rutina.json ?',
   'guide.fallbackHtml': '<p>Impossible de charger le guide.</p>',
 
   // ── muscle (muscleGroups.js) ─────────────────────────────────────────────
@@ -466,11 +447,8 @@ export default {
 
   // ── club (ClubPickerSheet.jsx, GuideOverlay.jsx — gym-directory-and-catalog) ──
   'club.pickerTitle': 'Sélectionne ton club',
-  'club.selectButton': 'Sélectionne ton club',
   'club.chooseCta': 'Choisir un club',
   'club.changeButton': 'Changer de club',
-  'club.fieldHeading': 'Champ 6 — ton club',
-  'club.equipmentOverlayTrigger': 'Quel équipement possède ton club ?',
   'club.country': 'Pays',
   'club.city': 'Ville',
   'club.club': 'Club',

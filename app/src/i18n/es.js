@@ -22,7 +22,6 @@ export default {
   'common.completedOfSpaced': '{done} / {total} completados',
   'common.unfinishedSuffix': 'sesión sin terminar',
   'common.secondsFull': '{n} segundos',
-  'common.example': 'Ej',
 
   // ── tab (BottomTabBar) ──────────────────────────────────────────────────
   'tab.home': 'Inicio',
@@ -122,7 +121,6 @@ export default {
   'onboarding.clubStep.body': 'El asistente adaptará los ejercicios al equipamiento disponible en tu club.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
-  'promptRequest.field1.label': 'Nombre / programa',
   'promptRequest.field1.hint': 'Puedes añadir fase, nombre propio o contexto de tu progreso.',
   'promptRequest.field1.example': 'Elena — Fase 2 de 3 (volumen). Llevo 8 meses entrenando.',
   'promptRequest.field2.label': 'Objetivo principal',
@@ -131,33 +129,16 @@ export default {
   'promptRequest.field2.example':
     'Quiero más músculo en tren superior, sobre todo pecho y hombros. Me encantan las máquinas de cable y el press en Smith, los pesos libres me dan menos confianza. Sigo a Jeff Nippard en YouTube — me mola el enfoque de alta frecuencia y técnica limpia. No me gusta el cardio. Puedo ir muy intenso si hay buen descanso entre series (2-3 min).',
   'promptRequest.field3.label': 'Días por semana',
-  'promptRequest.field3.hint': 'Elige cuántos días puedes entrenar cada semana.',
-  'promptRequest.field4.label': 'Duración de la sesión',
-  'promptRequest.field4.hint': 'Tiempo real disponible para entrenar, incluyendo variaciones entre semana/fin de semana.',
   'promptRequest.field4.example': '45-60 min entre semana, hasta 80 min los sábados',
   'promptRequest.field5.label': 'Lesiones o movimientos a evitar',
-  'promptRequest.field5.hint': 'Lesiones concretas, movimientos que duelen, rango de movimiento limitado, qué sí funciona.',
-  'promptRequest.field5.example':
-    'Tendinitis rotuliana en rodilla derecha (desde 2024): sin sentadilla libre ni zancadas, pero prensa con rango parcial va bien. Hombro izquierdo: impingement leve — sin press militar, el press inclinado en máquina no molesta.',
   'promptRequest.field5.placeholder': 'ninguna',
 
   // ── guide (guideLocale.js / GuideOverlay.jsx) ───────────────────────────
-  'guide.linkText': 'Ver la guía de creación con LLM →',
-  'guide.title': 'Guía de creación con LLM',
   'guide.close': 'Cerrar',
-  'guide.promptLabel': 'Prompt para el LLM',
-  'guide.copy': 'Copiar',
-  'guide.copied': 'Copiado',
-  'guide.fillHint': 'Revisa y ajusta los campos antes de copiar — la app ya rellenó lo que sabe.',
-  'guide.coverageBadge': '{n}/8 campos',
-  'guide.requestEditorHeading': 'Datos del programa',
-  'guide.formOverwritesTextarea': 'Editar estos campos actualiza el prompt y descarta cualquier edición manual del texto.',
-  'guide.field8Checkbox': 'Incluir mi progreso ({n} sesiones)',
   'guide.downloadsHeading': '¿Se truncó el prompt al pegarlo?',
   'guide.downloadsBody': 'Descarga el esquema completo y adjúntalo al chat manualmente.',
   'guide.downloadAction': 'Descargar',
   'guide.schemaDownloadLabel': 'Esquema completo (JSON)',
-  'guide.noRutina': '¿No tienes un rutina.json?',
   'guide.fallbackHtml': '<p>No se pudo cargar la guía.</p>',
 
   // ── muscle (muscleGroups.js) ─────────────────────────────────────────────
@@ -467,11 +448,8 @@ export default {
 
   // ── club (ClubPickerSheet.jsx, GuideOverlay.jsx — gym-directory-and-catalog) ──
   'club.pickerTitle': 'Selecciona tu club',
-  'club.selectButton': 'Selecciona tu club',
   'club.chooseCta': 'Elegir club',
   'club.changeButton': 'Cambiar club',
-  'club.fieldHeading': 'Campo 6 — tu club',
-  'club.equipmentOverlayTrigger': '¿Qué equipamiento tiene tu club?',
   'club.country': 'País',
   'club.city': 'Ciudad',
   'club.club': 'Club',
