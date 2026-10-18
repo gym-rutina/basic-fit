@@ -145,7 +145,7 @@ const fx = vi.hoisted(() => {
   const TOTAL_CLUBS = [...MADRID, ...BARCELONA, ...PARIS].length;
   const GYM_INDEX = { metadata: { totalClubs: TOTAL_CLUBS }, countries: COUNTRIES };
 
-  return { MADRID, BARCELONA, PARIS, CLUBS, CITIES, COUNTRIES, GYM_INDEX, TOTAL_CLUBS };
+  return { MADRID, BARCELONA, PARIS, CLUBS, CITIES, COUNTRIES, GYM_INDEX };
 });
 
 // Key-for-key against the D2 surface at tech-plan.md:130-138. Arities and
@@ -154,7 +154,6 @@ const fx = vi.hoisted(() => {
 vi.mock('../data/gyms.js', () => ({
   GYM_INDEX: fx.GYM_INDEX,
   COUNTRIES: fx.GYM_INDEX.countries, // same array, per the contract
-  TOTAL_CLUBS: fx.GYM_INDEX.metadata.totalClubs,
   citiesFor: (countryCode) => fx.CITIES[countryCode] ?? [],
   loadClubs: async (countryCode) => fx.CLUBS[countryCode] ?? [],
   findClubById: async (countryCode, id) => (fx.CLUBS[countryCode] ?? []).find((c) => c.id === id) ?? null,

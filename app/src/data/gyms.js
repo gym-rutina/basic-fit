@@ -12,7 +12,6 @@ import indexData from '../../../data/gyms/index.json';
 
 export const GYM_INDEX = indexData;
 export const COUNTRIES = GYM_INDEX.countries;
-export const TOTAL_CLUBS = GYM_INDEX.metadata.totalClubs; // AC45 — the Catálogo StatCard reads this, never GYMS.length or COUNTRIES.length
 
 // One Vite chunk per `data/gyms/<CC>.json` file. `??` matches exactly the
 // two-uppercase-letter country codes (NL/BE/FR/LU/ES/DE) — `index.json`

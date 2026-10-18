@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildVideoQuery } from './videoQuery.js';
+import { buildVideoQuery, buildVideoSearchUrl } from './videoQuery.js';
 
 /**
  * exercise-level-tracking (spec.md AC15, AC16).
@@ -99,5 +99,23 @@ describe('buildVideoQuery — languages', () => {
     // expand-ui-locales and resolve their own word tables above; only a
     // locale absent from CATALOGS exercises the es fallback (DEC-6).
     expect(buildVideoQuery({ name: 'Plancha', equipmentId: null }, null, 'it')).toBe('Plancha técnica');
+  });
+});
+
+describe('buildVideoSearchUrl', () => {
+  it('is the YouTube results URL for the composed query, URI-encoded', () => {
+    expect(buildVideoSearchUrl({ name: 'Prensa de Pecho', equipmentId: 'g3-s70' }, PRENSA_PECHO, 'en')).toBe(
+      'https://www.youtube.com/results?search_query=' +
+        encodeURIComponent(buildVideoQuery({ name: 'Prensa de Pecho', equipmentId: 'g3-s70' }, PRENSA_PECHO, 'en'))
+    );
+  });
+
+  it('defaults the language like buildVideoQuery and honours an authored videoQuery', () => {
+    expect(buildVideoSearchUrl({ name: 'Plancha', equipmentId: null }, null)).toBe(
+      'https://www.youtube.com/results?search_query=Plancha%20t%C3%A9cnica'
+    );
+    expect(buildVideoSearchUrl({ name: 'x', videoQuery: 'overhead press form' }, null)).toBe(
+      'https://www.youtube.com/results?search_query=overhead%20press%20form'
+    );
   });
 });

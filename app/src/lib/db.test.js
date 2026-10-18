@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import {
-  saveActiveRutina,
   getActiveRutina,
-  clearActiveRutina,
   saveSession,
   getActiveSession,
   listSessions,
@@ -38,15 +36,6 @@ beforeEach(async () => {
 });
 
 describe('db (IndexedDB wrapper)', () => {
-  it('round-trips the active rutina', async () => {
-    expect(await getActiveRutina()).toBeNull();
-    await saveActiveRutina(RUTINA);
-    const stored = await getActiveRutina();
-    expect(stored.rutina).toEqual(RUTINA);
-    await clearActiveRutina();
-    expect(await getActiveRutina()).toBeNull();
-  });
-
   it('saveSession + getActiveSession round-trips a status:active session', async () => {
     const session = {
       id: 'sess-1',

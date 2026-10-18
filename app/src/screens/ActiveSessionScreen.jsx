@@ -14,7 +14,7 @@ import { isReportable } from '../lib/equipmentReports.js';
 import { difficultyLevels, difficultyLabel } from '../lib/difficulty.js';
 import { getEquipmentById, mainImageUrl, equipmentDisplayName } from '../data/equipment.js';
 import { exerciseKey } from '../lib/exerciseKey.js';
-import { buildVideoQuery } from '../lib/videoQuery.js';
+import { buildVideoSearchUrl } from '../lib/videoQuery.js';
 import { useI18n } from '../i18n/index.js';
 
 /**
@@ -135,7 +135,7 @@ function EquipmentRow({ ex, extraEquipment, locale, t, reporting }) {
   const seriesPrefix = eq.series ? eq.series + ' ' : '';
   const displayName = seriesPrefix + eq.modelCode + ' — ' + equipmentDisplayName(eq, locale);
   const steps = ex.technique || [];
-  const videoHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(buildVideoQuery(ex, eq, locale));
+  const videoHref = buildVideoSearchUrl(ex, eq, locale);
   const videoLabel = t('program.watchTechnique', { name: ex.name });
 
   const reported = Boolean(reporting && reporting.reportedIds.has(eq.id));

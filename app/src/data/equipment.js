@@ -14,7 +14,6 @@
 import equipmentData from '../../../data/equipment.json';
 
 export const EQUIPMENT = equipmentData.equipment;
-export const EQUIPMENT_METADATA = equipmentData.metadata;
 export const LANGUAGES = equipmentData.metadata.languages; // real data, never hardcoded — see note above
 
 const byId = new Map(EQUIPMENT.map((item) => [item.id, item]));

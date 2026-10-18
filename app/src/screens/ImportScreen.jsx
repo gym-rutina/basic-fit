@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { validateImportedRutina } from '../lib/validateImport.js';
 import { formatErrorsForClipboard } from '../lib/importErrors.js';
 import { copyText } from '../lib/copyText.js';
 import { useHeadingFocus } from '../lib/useHeadingFocus.js';
+import { useCopyFeedback } from '../lib/useCopyFeedback.js';
 import { activateRutina, listRutinas, saveRutinaEntry } from '../lib/db.js';
 import exampleRutina from '../../../data/examples/phase1-monday.json';
 import { useI18n } from '../i18n/index.js';
@@ -40,9 +41,7 @@ export function ImportScreen({ onImported, onBack, onPreparePrompt }) {
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
   const headingRef = useHeadingFocus();
-  const [errorsCopied, setErrorsCopied] = useState(false);
-  const copiedTimer = useRef(null);
-  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+  const [errorsCopied, flashErrorsCopied] = useCopyFeedback();
   // Validated payload awaiting the user's activate/save-only choice (the
   // non-empty-library branch of D-G). null = panel hidden.
   const [validatedRutina, setValidatedRutina] = useState(null);
@@ -53,9 +52,7 @@ export function ImportScreen({ onImported, onBack, onPreparePrompt }) {
   async function handleCopyErrors() {
     const outcome = await copyText(formatErrorsForClipboard(errors));
     if (outcome !== 'copied') return; // denied: never a false confirmation
-    setErrorsCopied(true);
-    window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setErrorsCopied(false), 2000);
+    flashErrorsCopied();
   }
 
   function handleFilePick(e) {

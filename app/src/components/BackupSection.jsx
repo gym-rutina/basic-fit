@@ -6,6 +6,7 @@ import { readAllForBackup } from '../lib/db.js';
 import { readAllSettings } from '../lib/settingsRegistry.js';
 import { buildBackup } from '../lib/backupFormat.js';
 import { APP_VERSION } from '../lib/appVersion.js';
+import { downloadJson } from '../lib/downloadJson.js';
 import { readInviteUrl } from '../lib/inviteStorage.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -18,9 +19,9 @@ import { useI18n } from '../i18n/index.js';
  * stays a single render line.
  *
  * - "Descargar copia completa" (AC1/AC3/AC4/AC5/AC6): readAllForBackup() +
- *   readAllSettings() → buildBackup({ db, settings, appVersion }) → Blob →
- *   <a download="rutina-backup-YYYY-MM-DD.json"> (the ExportScreen.jsx:59-69
- *   idiom). Zero-sessions export is ALLOWED (no redirect). Busy label
+ *   readAllSettings() → buildBackup({ db, settings, appVersion }) →
+ *   downloadJson("rutina-backup-YYYY-MM-DD.json", envelope). Zero-sessions
+ *   export is ALLOWED (no redirect). Busy label
  *   backup.exportingLabel; failure → role="alert" backup.errExportFailed and
  *   the button re-enables.
  * - "Restaurar copia…" mounts <RestoreSheet onClose onRestored={reload}>.
@@ -44,15 +45,7 @@ export function BackupSection() {
       const db = await readAllForBackup();
       const settings = readAllSettings();
       const envelope = buildBackup({ db, settings, appVersion: APP_VERSION });
-      const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rutina-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadJson(`rutina-backup-${new Date().toISOString().slice(0, 10)}.json`, envelope);
     } catch {
       setExportFailed(true);
     } finally {

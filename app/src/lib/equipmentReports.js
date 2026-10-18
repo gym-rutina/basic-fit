@@ -1,4 +1,5 @@
 import { getEquipmentById } from '../data/equipment.js';
+import { newId as defaultNewId } from './uuid.js';
 
 /**
  * club-equipment-reporting — the anonymous equipment report (spec AC4/AC6/AC18,
@@ -17,17 +18,6 @@ import { getEquipmentById } from '../data/equipment.js';
 
 export const SIGNALS = Object.freeze(['present', 'absent']);
 export const METHODS = Object.freeze(['session', 'catalog']);
-
-function defaultNewId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
 
 function defaultNow() {
   return new Date().toISOString();

@@ -4,6 +4,9 @@ import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { listSessions } from '../lib/db.js';
 import { buildExportPayload } from '../lib/exportFormat.js';
+import { copyText } from '../lib/copyText.js';
+import { downloadJson } from '../lib/downloadJson.js';
+import { useCopyFeedback } from '../lib/useCopyFeedback.js';
 import { useI18n } from '../i18n/index.js';
 
 function isoDateDaysAgo(days, now = new Date()) {
@@ -19,7 +22,7 @@ export function ExportScreen() {
   const [sessions, setSessions] = useState(null); // null = loading
   const [range, setRange] = useState('all');
   const [clipboardError, setClipboardError] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, flashCopied] = useCopyFeedback();
 
   useEffect(() => {
     let cancelled = false;
@@ -46,26 +49,16 @@ export function ExportScreen() {
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(markdown);
+    if ((await copyText(markdown)) === 'copied') {
       setClipboardError(false);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
+      flashCopied();
+    } else {
       setClipboardError(true);
     }
   }
 
   function handleDownload() {
-    const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rutina-progreso-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadJson(`rutina-progreso-${new Date().toISOString().slice(0, 10)}.json`, json);
   }
 
   async function handleShare() {

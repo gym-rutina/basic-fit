@@ -12,7 +12,6 @@ import App from './App.jsx';
 
 vi.mock('./lib/db.js', () => ({
   getActiveRutina: vi.fn(),
-  saveActiveRutina: vi.fn(),
   getActiveSession: vi.fn().mockResolvedValue(null),
   listSessions: vi.fn().mockResolvedValue([]),
   listRutinas: vi.fn().mockResolvedValue([]),

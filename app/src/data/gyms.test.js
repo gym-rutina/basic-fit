@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   GYM_INDEX,
   COUNTRIES,
-  TOTAL_CLUBS,
   citiesFor,
   loadClubs,
   findClubById,
@@ -61,21 +60,18 @@ describe('COUNTRIES (D2)', () => {
   });
 });
 
-describe('TOTAL_CLUBS (AC45 — the Catálogo StatCard)', () => {
-  it('reads the network-wide total from the index metadata', () => {
-    expect(TOTAL_CLUBS).toBe(GYM_INDEX.metadata.totalClubs);
-  });
-
+describe('GYM_INDEX.metadata.totalClubs (AC1/AC5 — shipped-data invariants)', () => {
   it('is the real scraped total, not a country count or a placeholder', () => {
     // The live storefront reports 1,727 clubs (NL 255 · BE 243 · FR 911 ·
     // LU 10 · ES 246 · DE 62). AC1 requires >= 1,700. Asserting a floor
     // rather than the exact number keeps a genuine monthly refresh from
     // reddening the suite while still catching the failure that matters:
-    // TOTAL_CLUBS falling back to COUNTRIES.length (6) or to the old
+    // the total falling back to COUNTRIES.length (6) or to the old
     // GYMS.length (7).
-    expect(TOTAL_CLUBS).toBeGreaterThanOrEqual(1700);
-    expect(TOTAL_CLUBS).not.toBe(COUNTRIES.length);
-    expect(TOTAL_CLUBS).not.toBe(7);
+    const total = GYM_INDEX.metadata.totalClubs;
+    expect(total).toBeGreaterThanOrEqual(1700);
+    expect(total).not.toBe(COUNTRIES.length);
+    expect(total).not.toBe(7);
   });
 
   it('equals the sum of every country\'s per-city club counts (AC5)', () => {
@@ -83,7 +79,7 @@ describe('TOTAL_CLUBS (AC45 — the Catálogo StatCard)', () => {
       (total, country) => total + country.cities.reduce((n, city) => n + city.clubCount, 0),
       0
     );
-    expect(summed).toBe(TOTAL_CLUBS);
+    expect(summed).toBe(GYM_INDEX.metadata.totalClubs);
   });
 });
 

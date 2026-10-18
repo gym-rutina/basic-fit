@@ -8,9 +8,8 @@ import { mockClipboard } from '../test-utils/clipboard.js';
 
 vi.mock('../lib/db.js', () => ({
   // multi-rutina-library §3 surgery — the mock factory gained the library API
-  // (listRutinas/saveRutinaEntry/activateRutina); the legacy single-slot fns
-  // stay only because earlier describes' module graph still names them.
-  saveActiveRutina: vi.fn(),
+  // (listRutinas/saveRutinaEntry/activateRutina); the legacy single-slot
+  // reader getActiveRutina stays because the module graph still names it.
   getActiveRutina: vi.fn().mockResolvedValue(null),
   getActiveSession: vi.fn().mockResolvedValue(null),
   listSessions: vi.fn().mockResolvedValue([]),

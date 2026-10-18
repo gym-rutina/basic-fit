@@ -10,7 +10,7 @@ import { Button } from '../../../design-system/components/primitives/Button.jsx'
 import { getEquipmentById, mainImageUrl, equipmentDisplayName } from '../data/equipment.js';
 import { dayFocusLabels, muscleGroupLabels } from '../lib/muscleGroups.js';
 import { hasSeenLibraryNotice, markLibraryNoticeSeen } from '../lib/libraryNoticeStorage.js';
-import { buildVideoQuery } from '../lib/videoQuery.js';
+import { buildVideoSearchUrl } from '../lib/videoQuery.js';
 import { useI18n } from '../i18n/index.js';
 
 const wrap = { maxWidth: 760, margin: '0 auto', paddingInline: 'var(--page-pad-x)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-8)' };
@@ -274,7 +274,7 @@ function ProgramDayDetail({ rutina, dayIndex }) {
             const equipmentLabel = equipment
               ? equipmentSeriesPrefix + equipment.modelCode + ' — ' + equipmentDisplayName(equipment, locale)
               : exercise.equipmentId;
-            const videoHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(buildVideoQuery(exercise, equipment, locale));
+            const videoHref = buildVideoSearchUrl(exercise, equipment, locale);
 
             return (
               <ExerciseCard

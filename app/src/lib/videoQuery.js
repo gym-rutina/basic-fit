@@ -45,3 +45,17 @@ export function buildVideoQuery(exercise, equipment, lang = DEFAULT_LOCALE) {
 
   return parts.join(' ');
 }
+
+/**
+ * The YouTube results URL for an exercise's tutorial link — the one place the
+ * search endpoint is spelled out for app code. (scripts/normalize-equipment.js
+ * keeps its own copy: CommonJS, cannot import app modules.)
+ *
+ * @param {{name?: string, equipmentId?: string|null, videoQuery?: string}} exercise
+ * @param {object|null} equipment - see buildVideoQuery
+ * @param {string} [lang]
+ * @returns {string}
+ */
+export function buildVideoSearchUrl(exercise, equipment, lang) {
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(buildVideoQuery(exercise, equipment, lang));
+}

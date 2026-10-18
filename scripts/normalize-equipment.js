@@ -33,6 +33,7 @@ function resolveVideoPlaceholder(video, entryNames, lang) {
   }
   const match = typeof video.note === 'string' ? video.note.match(/['"]([^'"]+)['"]/) : null;
   const searchQuery = match ? match[1].trim() : (entryNames && entryNames[lang]) || (entryNames && entryNames.en) || '';
+  // Same endpoint as buildVideoSearchUrl in app/src/lib/videoQuery.js (CommonJS script: cannot import app code).
   return { ...video, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}` };
 }
 

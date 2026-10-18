@@ -37,7 +37,6 @@ const gymsFx = vi.hoisted(() => ({
 vi.mock('../../data/gyms.js', () => ({
   GYM_INDEX: { metadata: { totalClubs: 1 }, countries: gymsFx.COUNTRIES },
   COUNTRIES: gymsFx.COUNTRIES,
-  TOTAL_CLUBS: 1,
   citiesFor: () => [],
   loadClubs: async () => [],
   findClubById: async () => null,

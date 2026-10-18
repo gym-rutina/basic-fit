@@ -1,6 +1,7 @@
 import { openDB } from 'idb';
 import { exerciseKey } from './exerciseKey.js';
 import { reconcileLastWeights } from './backupFormat.js';
+import { newId } from './uuid.js';
 
 /**
  * IndexedDB wrapper (db name `basicfit-rutina`, version 5). Storage schema
@@ -65,18 +66,6 @@ import { reconcileLastWeights } from './backupFormat.js';
 const DB_NAME = 'basicfit-rutina';
 const DB_VERSION = 5;
 
-/** Mirrors sessionMachine.js's id helper — a local, non-security-sensitive record id. */
-function generateId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
 /**
  * multi-rutina-library D-A — the v3→v4 data migration, run INSIDE the
  * version-change transaction (`tx`) so IndexedDB's own atomicity covers all
@@ -106,7 +95,7 @@ async function migrateLegacyCurrentIntoLibrary(tx) {
   const current = await activeStore.get('current');
   if (!current || typeof current !== 'object' || !('rutina' in current)) return;
 
-  const migratedId = generateId();
+  const migratedId = newId();
   await tx.objectStore('rutinas').put({
     id: migratedId,
     rutina: current.rutina,
@@ -209,7 +198,7 @@ export async function saveRutinaEntry(rutina) {
     const store = tx.objectStore('rutinas');
     const existing = await store.getAll();
     const entry = {
-      id: generateId(),
+      id: newId(),
       rutina,
       importedAt: new Date().toISOString(),
       seq: existing.reduce((max, e) => Math.max(max, (e && e.seq) || 0), 0) + 1,
@@ -293,20 +282,6 @@ export async function deleteAndActivateRutina(deleteId, activateId) {
 // ── Legacy single-rutina shell API (kept for contract compatibility) ──────
 
 /**
- * DEPRECATED production-wise (multi-rutina-library moved imports onto
- * saveRutinaEntry + activateRutina) but kept working for the established
- * shell contract: saves the payload as a NEW library entry and points
- * 'current' at it. Two calls create two entries — this is an add, not an
- * overwrite, because silently replacing library data is what this feature
- * exists to stop.
- */
-export async function saveActiveRutina(rutina) {
-  const entry = await saveRutinaEntry(rutina);
-  await activateRutina(entry.id);
-  return entry;
-}
-
-/**
  * Shell compatibility (D-B): same name, same consumers, but now returns the
  * JOINED active entry — the legacy { key, rutina, importedAt } shape with the
  * entry's stable `id` (and `rutinaId`, `seq`) added. App.jsx reads `.rutina`
@@ -317,18 +292,6 @@ export async function getActiveRutina() {
   const entry = await getActiveEntry();
   if (!entry) return null;
   return { key: 'current', rutinaId: entry.id, ...entry };
-}
-
-/**
- * Clears the ACTIVE POINTER only. Library entries are never destroyed here —
- * deletion is a deliberate per-entry act on /library (AC5-AC7). With no
- * pointer, getActiveRutina()/getActiveEntry() read null and the Shell
- * redirects to /import.
- */
-export async function clearActiveRutina() {
-  return withDb(async (db) => {
-    await db.delete('activeRutina', 'current');
-  });
 }
 
 /**

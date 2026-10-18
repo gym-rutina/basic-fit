@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { GUIDE_PROMPT } from '../data/guideContent.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import { composePrompt } from './promptEquipment.js';
@@ -8,6 +8,7 @@ import { useClubExclusions } from './useClubExclusions.js';
 import { listSessions } from './db.js';
 import { buildExportPayload } from './exportFormat.js';
 import { copyText } from './copyText.js';
+import { useCopyFeedback } from './useCopyFeedback.js';
 import { tFor, useI18n } from '../i18n/index.js';
 
 /** Controlled-input-safe shape (never undefined for text fields) seeded from
@@ -41,8 +42,7 @@ export function usePromptComposer({ locale } = {}) {
   const [draft, setDraft] = useState(() => draftFromRecord(readPromptRequest()));
   const [club, setClubState] = useState(() => readClub());
   const { excludedIds } = useClubExclusions(club?.clubId ?? null);
-  const [copied, setCopied] = useState(false);
-  const copyTimer = useRef(null);
+  const [copied, flashCopied] = useCopyFeedback();
 
   // listSessions() is async; the prompt must not block first paint.
   // `sessions === null` means "still loading".
@@ -64,8 +64,6 @@ export function usePromptComposer({ locale } = {}) {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   const sessionsAvailable = Boolean(sessions && sessions.length > 0);
   const sessionsMarkdown = useMemo(() => {
@@ -113,13 +111,9 @@ export function usePromptComposer({ locale } = {}) {
 
   const copy = useCallback(async () => {
     const outcome = await copyText(promptText);
-    if (outcome === 'copied') {
-      setCopied(true);
-      window.clearTimeout(copyTimer.current);
-      copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
-    }
+    if (outcome === 'copied') flashCopied();
     return outcome;
-  }, [promptText]);
+  }, [promptText, flashCopied]);
 
   return {
     draft,

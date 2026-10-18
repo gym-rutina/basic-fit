@@ -1,3 +1,5 @@
+import { newId } from './uuid.js';
+
 /**
  * Session lifecycle: pure reducer, no I/O. lib/db.js persists whatever this
  * returns; the caller (screens/ActiveSessionScreen.jsx via App.jsx) owns the
@@ -15,20 +17,6 @@
  * after the session was created — both caused "Marcar completado" to no-op
  * or crash on the second+ card.
  */
-
-function generateId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  // Fallback for environments without the Web Crypto API (older Node in CI).
-  // Not cryptographically random — fine for a local, non-security-sensitive
-  // client-side record id.
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
 
 /**
  * Starts a new active session for a day. `exercises` is that day's
@@ -54,7 +42,7 @@ function generateId() {
 export function createSession(dayLabel, dayIndex, exercises, now, attribution) {
   const a = attribution || {};
   return {
-    id: generateId(),
+    id: newId(),
     dayLabel,
     dayIndex,
     status: 'active',
