@@ -17,8 +17,8 @@ describe('contract/ exists with its five documents (AC1)', () => {
     expect(exists('contract', f)).toBe(true);
   });
 
-  it('openapi.yaml declares info.version 0.3.0', () => {
-    expect(loadOpenApi().info.version).toBe('0.3.0');
+  it('openapi.yaml declares info.version 0.4.0', () => {
+    expect(loadOpenApi().info.version).toBe('0.4.0');
   });
 
   it('the CHANGELOG has a 0.3.0 entry covering every change from 0.2.0', () => {

@@ -115,6 +115,25 @@ and any in progress at export time), each with its full `exercises[]` detail: `w
 `difficulty`, `completedAt`, `dayIndex`, `rutinaId`, and the program-attribution snapshot.
 Written back verbatim on restore. Every entry has at least an `id`.
 
+### Sessions recorded on the watch
+
+Since contract 0.4.0 a session can also come from the Amazfit watch app, merged into the
+sync snapshot by the backend (`POST /v1/watch/sessions`) and from there into this store.
+Such a session has the same fields as a PWA session plus three more, all **optional** —
+a PWA-recorded session has none of them, and their absence means "recorded in the PWA":
+
+| Field | Type | Notes |
+|---|---|---|
+| `source` | `"watch"` | Present only on watch sessions. |
+| `heartRate` | `{ avg, max }` (integer bpm) or `null` | Summary of the watch's samples; `null` when there were none. Never estimated. |
+| `durationSec` | integer or `null` | Session length in seconds; `null` while the session is still active. |
+
+They change nothing else: `formatVersion` stays **1** (the schema already accepts unknown
+session fields), the exercise detail follows the same one-`weightUsed`-per-exercise model,
+and `lastWeights` is recomputed from these sessions on restore like from any other. A watch
+session never carries a device id, a device token or an account id. Full wire shape:
+`WatchSession` in [`contract/openapi.yaml`](../contract/openapi.yaml).
+
 ## `data.lastWeights[]`
 
 The per-exercise working-weight store (what the Active-session screen pre-fills).

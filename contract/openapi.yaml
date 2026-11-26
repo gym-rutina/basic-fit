@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gym-rutina — Backend API (multi-tenant, white-label)
-  version: 0.3.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
+  version: 0.4.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
   description: >
     Contract between the public PWA client (`gym-rutina/basic-fit`; BasicFit is the
     first tenant's client) and the private multi-tenant backend
@@ -14,6 +14,12 @@ info:
     that owns it lands. Operations marked `x-status: draft` have bodies that
     are a first sketch and WILL be refined (a MINOR bump); only the fields
     their tests pin are stable.
+
+    WATCH: a second client — the Zepp OS watch app (`amazfit-gym-rutina`) —
+    talks to the `devices` and `watch` operations only. It never signs in: it
+    is linked to an account by a pairing code the user enters in the PWA, and
+    then holds a scoped, revocable device token (`deviceAuth`). The watch's
+    HTTP calls are made by its side-service inside the Zepp phone app.
 
     MULTI-TENANCY: every request carries `X-Tenant-Id` (see components.parameters
     TenantId), except `GET /v1/health` (tenant optional) and
@@ -54,6 +60,8 @@ tags:
   - name: generation    # LLM rutina generation with auto-retry loop
   - name: sync          # restore/backup transport (requires Plus)
   - name: club-equipment  # anonymous collector (club-equipment-reporting)
+  - name: devices       # watch pairing + linked-device management (requires Plus)
+  - name: watch         # watch bundle pull + watch session push (device token)
   - name: webhooks
   - name: meta
 
@@ -85,7 +93,7 @@ paths:
                 required: [status, contractVersion]
                 properties:
                   status: { type: string, enum: [ok] }
-                  contractVersion: { type: string, example: "0.3.0" }
+                  contractVersion: { type: string, example: "0.4.0" }
                   equipmentCatalogueVersion:
                     type: [string, 'null']
                     description: >
@@ -536,6 +544,255 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # plus_required
 
+  # ─────────────────────────── devices (pairing) ───────────────────────
+  /v1/devices/pairings:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    post:
+      tags: [devices]
+      x-status: draft
+      summary: A not-yet-linked watch asks for a pairing code. No account, no token.
+      description: >
+        Returns a short numeric `code` the user types into the PWA
+        (Account → Devices → `POST /v1/devices/claim`) and a `pollSecret` that
+        only the requesting watch holds; the watch polls
+        `POST /v1/devices/pairings/{pairingId}/token` with it. A code is
+        single-use and short-lived (`expiresAt`; draft: 10 minutes). The request
+        carries nothing that identifies a person or a piece of hardware:
+        platform, model, app version and an optional display name the user
+        sees in the device list. Abuse limiting is in-memory only, as for the
+        club-equipment collector.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PairingRequest' }
+      responses:
+        '201':
+          description: Pairing opened.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PairingTicket' }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request, unknown_tenant
+        '429': { $ref: '#/components/responses/Error' }   # rate_limited
+
+  /v1/devices/pairings/{pairingId}/token:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+      - in: path
+        name: pairingId
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [devices]
+      x-status: draft
+      summary: The watch polls for its device token.
+      description: >
+        `202` while the code is unclaimed — poll again after `retryAfter`
+        seconds. `200` once the user has claimed the code: the device token is
+        delivered exactly ONCE. Every other case — an unknown `pairingId`, a
+        wrong `pollSecret`, a code past `expiresAt`, a token already delivered —
+        is the same `410 pairing_expired`, so the endpoint is no oracle; the
+        watch simply opens a new pairing.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pollSecret]
+              additionalProperties: false
+              properties:
+                pollSecret: { type: string, minLength: 16 }
+      responses:
+        '200':
+          description: Claimed — the device credential, delivered once.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceCredential' }
+        '202':
+          description: Not claimed yet.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PairingPending' }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request
+        '410': { $ref: '#/components/responses/Error' }   # pairing_expired
+        '429': { $ref: '#/components/responses/Error' }   # rate_limited
+
+  /v1/devices/claim:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    post:
+      tags: [devices]
+      x-status: draft
+      summary: The signed-in PWA user claims a pairing code shown on their watch.
+      description: >
+        Links the watch to the caller's account. Requires Plus and sync enabled:
+        the watch reads from and merges into the account's sync snapshot, so
+        without sync there is nothing to link to. An unknown, expired or
+        already-claimed code is one indistinguishable `invalid_pairing_code`.
+        Claim attempts are rate-limited per account (`rate_limited`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              additionalProperties: false
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '201':
+          description: Linked.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Device' }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_pairing_code, invalid_request
+        '401': { $ref: '#/components/responses/Error' }
+        '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
+        '429': { $ref: '#/components/responses/Error' }   # rate_limited
+
+  /v1/devices:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    get:
+      tags: [devices]
+      x-status: draft
+      summary: The caller's linked devices (Account → Devices).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices]
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: '#/components/schemas/Device' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /v1/devices/{deviceId}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+      - in: path
+        name: deviceId
+        required: true
+        schema: { type: string }
+    delete:
+      tags: [devices]
+      x-status: draft
+      summary: Revoke a linked device. Idempotent.
+      description: >
+        The device token stops working at once; the watch's next call answers
+        `401 unauthorized` and the watch wipes its local account data. Sessions
+        already pushed stay in the snapshot. Sessions still queued on the watch
+        are lost — the server cannot know about them. Answers 204 for an
+        unknown or already-revoked id too.
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Error' }
+
+  # ──────────────────────────────── watch ──────────────────────────────
+  /v1/watch/bundle:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    get:
+      tags: [watch]
+      x-status: draft
+      summary: >
+        The small read model the watch trains from offline, derived from the
+        account's latest sync snapshot.
+      description: >
+        Only the ACTIVE rutina, a short session tail for next-day rotation and
+        per-exercise stats for weight pre-fill and the last-3 trend. Never the
+        backup envelope, never `settings` (so never the club invite link), never
+        other rutinas. `If-None-Match` with the `revision` the watch already
+        holds answers `304` with no body — the transfer goes over Bluetooth.
+        Requires Plus.
+      security:
+        - deviceAuth: []
+      parameters:
+        - in: header
+          name: If-None-Match
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Bundle.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WatchBundle' }
+        '304': { description: Unchanged since the given revision. }
+        '401': { $ref: '#/components/responses/Error' }   # unauthorized — revoked or unknown device token
+        '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '404': { $ref: '#/components/responses/Error' }   # no_snapshot — the PWA has not pushed yet
+        '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
+
+  /v1/watch/sessions:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    post:
+      tags: [watch]
+      x-status: draft
+      summary: Push sessions recorded on the watch; the server merges them into the sync snapshot.
+      description: >
+        SERVER-SIDE MERGE, the one place the server edits a snapshot. Atomic per
+        request. For each pushed session, by `id`:
+          * id not in `data.sessions` → appended;
+          * id present with `source: "watch"` → replaced, EXCEPT that a
+            terminal stored status (`completed`, `abandoned`) is never
+            overwritten by `active` (accepted as a no-op);
+          * id present without `source: "watch"` → not touched, listed in
+            `rejected` with `id_conflict`.
+        It never touches `rutinas`, `activeRutinaId`, `settings` or
+        `lastWeights` (the PWA recomputes working weights from sessions), never
+        deletes a session, and accepts a session whose rutina has since been
+        deleted (history outlives the rutina, as in the PWA). Any change bumps
+        the snapshot `revision`. Idempotent: re-pushing an accepted session
+        changes nothing. The watch drops a session from its queue only once its
+        id is in `accepted`. Requires Plus.
+      security:
+        - deviceAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessions]
+              additionalProperties: false
+              properties:
+                sessions:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items: { $ref: '#/components/schemas/WatchSession' }
+      responses:
+        '200':
+          description: Merged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WatchPushResult' }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request
+        '401': { $ref: '#/components/responses/Error' }   # unauthorized — revoked or unknown device token
+        '402': { $ref: '#/components/responses/Error' }   # plus_required — keep the queue
+        '404': { $ref: '#/components/responses/Error' }   # no_snapshot — keep the queue
+        '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled — keep the queue
+        '413': { $ref: '#/components/responses/Error' }   # snapshot_too_large
+
   # ──────────────────────── club-equipment collector ───────────────────
   /v1/club-equipment/reports:
     parameters:
@@ -576,6 +833,14 @@ components:
       type: http
       scheme: bearer
       description: Session token from POST /v1/account or POST /v1/account/session.
+    deviceAuth:
+      type: http
+      scheme: bearer
+      description: >
+        Device token from `POST /v1/devices/pairings/{pairingId}/token`. Scoped
+        to the `watch` operations; every other operation rejects it with
+        `unauthorized`. Revocable via `DELETE /v1/devices/{deviceId}`. Never
+        written into a backup or a sync snapshot.
 
   parameters:
     TenantId:
@@ -654,6 +919,8 @@ components:
             - health_consent_required
             - consent_required              # checkout without the express-consent record
             - not_implemented               # endpoint exists in the contract, handler not built yet
+            - invalid_pairing_code          # claim: unknown / expired / already-claimed code (one answer for all three)
+            - pairing_expired               # watch poll: open a new pairing
             - provider_unavailable
             - internal
         message: { type: string }
@@ -896,6 +1163,222 @@ components:
           properties:
             revision: { type: string, description: Opaque; use in If-Match on PUT. }
             storedAt: { type: string, format: date-time }
+
+    PairingRequest:
+      type: object
+      required: [platform, model, appVersion]
+      additionalProperties: false      # nothing that identifies a person or the hardware
+      properties:
+        platform: { type: string, enum: [zepp-os] }
+        model: { type: string, maxLength: 64, example: amazfit-bip-max }
+        appVersion: { type: string, maxLength: 32 }
+        deviceName:
+          type: string
+          maxLength: 40
+          description: Optional label shown in the user's device list.
+
+    PairingTicket:
+      type: object
+      required: [pairingId, code, pollSecret, expiresAt, pollIntervalSec]
+      properties:
+        pairingId: { type: string, format: uuid }
+        code: { type: string, pattern: '^[0-9]{6}$', description: Shown on the watch; typed into the PWA. }
+        pollSecret: { type: string, minLength: 16, description: Kept on the watch; never shown. }
+        expiresAt: { type: string, format: date-time }
+        pollIntervalSec: { type: integer, minimum: 1 }
+
+    PairingPending:
+      type: object
+      required: [status, retryAfter]
+      properties:
+        status: { type: string, enum: [pending] }
+        retryAfter: { type: integer, minimum: 1 }
+
+    DeviceCredential:
+      type: object
+      required: [status, deviceToken, device]
+      properties:
+        status: { type: string, enum: [claimed] }
+        deviceToken: { type: string, description: Bearer for deviceAuth. Delivered once. }
+        device: { $ref: '#/components/schemas/Device' }
+
+    Device:
+      type: object
+      required: [deviceId, platform, model, deviceName, linkedAt, lastSeenAt]
+      properties:
+        deviceId: { type: string }
+        platform: { type: string, enum: [zepp-os] }
+        model: { type: string }
+        deviceName: { type: [string, 'null'] }
+        linkedAt: { type: string, format: date-time }
+        lastSeenAt:
+          type: [string, 'null']
+          format: date-time
+          description: Last successful watch call (pull or push); null until the first one.
+
+    WatchBundle:
+      type: object
+      required: [bundleFormat, revision, generatedAt, rutina, recentSessions, exerciseStats]
+      additionalProperties: false      # no settings, no other rutinas, no envelope
+      properties:
+        bundleFormat: { type: integer, enum: [1] }
+        revision: { type: string, description: The snapshot revision this bundle derives from; send it as If-None-Match. }
+        generatedAt: { type: string, format: date-time }
+        rutina:
+          oneOf:
+            - { $ref: '#/components/schemas/WatchRutina' }
+            - { type: 'null' }
+          description: The active rutina, or null when the library is empty.
+        recentSessions:
+          type: array
+          maxItems: 20
+          description: >
+            Newest-first sessions of the ACTIVE rutina — enough for the PWA's
+            next-day rule (the day after the last completed one).
+          items:
+            type: object
+            required: [id, dayIndex, status, endedAt]
+            additionalProperties: false
+            properties:
+              id: { type: string }
+              dayIndex: { type: integer, minimum: 0 }
+              status: { type: string, enum: [active, completed, abandoned] }
+              endedAt: { type: [string, 'null'], format: date-time }
+        exerciseStats:
+          type: array
+          description: >
+            One entry per exercise key of the active rutina, computed over ALL
+            sessions (every rutina), as the PWA's working weights and History
+            trend are.
+          items:
+            type: object
+            required: [exerciseKey, lastWeight, lastAt, recent]
+            additionalProperties: false
+            properties:
+              exerciseKey: { type: string }
+              lastWeight: { type: [number, 'null'], minimum: 0 }
+              lastAt: { type: [string, 'null'], format: date-time }
+              recent:
+                type: array
+                maxItems: 3
+                description: Newest-first.
+                items:
+                  type: object
+                  required: [weight, difficulty, at]
+                  additionalProperties: false
+                  properties:
+                    weight: { type: number, minimum: 0 }
+                    difficulty: { type: [string, 'null'], enum: [easy, normal, hard, null] }
+                    at: { type: string, format: date-time }
+
+    WatchRutina:
+      type: object
+      required: [rutinaId, name, phaseName, phaseNumber, days]
+      additionalProperties: false
+      description: >
+        The active rutina reduced to what a session needs. Text is the user's
+        own content, verbatim in whatever language it was authored — never
+        translated, never localised by the server.
+      properties:
+        rutinaId: { type: string }
+        name: { type: string }
+        phaseName: { type: [string, 'null'] }
+        phaseNumber: { type: [integer, 'null'] }
+        days:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [label, exercises]
+            additionalProperties: false
+            properties:
+              label: { type: string }
+              exercises:
+                type: array
+                items: { $ref: '#/components/schemas/WatchExercise' }
+
+    WatchExercise:
+      type: object
+      required: [exerciseKey, equipmentId, name, sets, reps, restSeconds, technique, intensity]
+      additionalProperties: false
+      properties:
+        exerciseKey:
+          type: string
+          description: >
+            Computed server-side with the client's `exerciseKey()` — the watch
+            never derives keys itself, so the two can never disagree.
+        equipmentId: { type: [string, 'null'], description: 'null means a bodyweight exercise.' }
+        name: { type: string }
+        sets: { type: integer, minimum: 1 }
+        reps: { type: string, description: 'As authored, e.g. "10", "10-12", "30s".' }
+        restSeconds: { type: integer, minimum: 0 }
+        technique: { type: array, items: { type: string }, description: Empty when the rutina has none. }
+        intensity: { type: [string, 'null'] }
+
+    WatchSession:
+      type: object
+      description: >
+        A session recorded on the watch: the PWA session shape (see
+        docs/backup-format.md `data.sessions[]`) plus `source`, `heartRate` and
+        `durationSec`. Stored in the snapshot as sent. Carries no device id,
+        token or account id.
+      required: [id, source, rutinaId, rutinaName, phaseName, phaseNumber, dayIndex, dayLabel, status, startedAt, endedAt, exercises, heartRate, durationSec]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        source: { type: string, enum: [watch] }
+        rutinaId: { type: string }
+        rutinaName: { type: string }
+        phaseName: { type: [string, 'null'] }
+        phaseNumber: { type: [integer, 'null'] }
+        dayIndex: { type: integer, minimum: 0 }
+        dayLabel: { type: string }
+        status: { type: string, enum: [active, completed, abandoned] }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+        exercises:
+          type: array
+          items:
+            type: object
+            required: [equipmentId, name, sets, reps, weightUsed, difficulty, completedAt]
+            additionalProperties: false
+            properties:
+              equipmentId: { type: [string, 'null'] }
+              name: { type: string }
+              sets: { type: integer, minimum: 1 }
+              reps: { type: string }
+              weightUsed: { type: [number, 'null'], minimum: 0, description: kg; one working weight per exercise (the PWA model). }
+              difficulty: { type: [string, 'null'], enum: [easy, normal, hard, null] }
+              completedAt: { type: [string, 'null'], format: date-time }
+        heartRate:
+          description: Summary of the watch's samples; null when there were none — never estimated.
+          oneOf:
+            - type: object
+              required: [avg, max]
+              additionalProperties: false
+              properties:
+                avg: { type: integer, minimum: 1 }
+                max: { type: integer, minimum: 1 }
+            - { type: 'null' }
+        durationSec: { type: [integer, 'null'], minimum: 0, description: null while active. }
+
+    WatchPushResult:
+      type: object
+      required: [accepted, rejected, revision]
+      properties:
+        accepted:
+          type: array
+          items: { type: string }
+          description: Ids now in the snapshot (including no-op re-pushes). The watch dequeues exactly these.
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [id, reason]
+            properties:
+              id: { type: string }
+              reason: { type: string, enum: [id_conflict] }
+        revision: { type: string, description: Snapshot revision after the merge. }
 
     ClubEquipmentReport:
       type: object
