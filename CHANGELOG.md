@@ -5,6 +5,36 @@ client repo (`gym-rutina/basic-fit`), followed by the backend repo
 (`gym-rutina/backend`) pulling the `contract/` subtree to that commit (see
 `README.md` — cross-repo change protocol).
 
+## 0.4.0 — 2026-11-26 — watch pairing and watch sync
+
+A second client: the Zepp OS watch app (`amazfit-gym-rutina`, Plus only). All
+new operations are `x-status: draft`.
+
+- **New security scheme `deviceAuth`:** a device token, scoped to the `watch`
+  operations, revocable, never written into a backup or snapshot.
+- **Pairing (new `devices` tag):** `POST /v1/devices/pairings` (watch opens a
+  pairing: six-digit `code` + private `pollSecret`, no account),
+  `POST /v1/devices/pairings/{pairingId}/token` (watch polls: `202` pending,
+  `200` device credential delivered once, otherwise `410`),
+  `POST /v1/devices/claim` (signed-in PWA user enters the code; needs Plus and
+  sync enabled), `GET /v1/devices`, `DELETE /v1/devices/{deviceId}` (revoke,
+  idempotent).
+- **Watch sync (new `watch` tag):** `GET /v1/watch/bundle` — active rutina,
+  newest 20 session stubs for next-day rotation, per-exercise last weight and
+  last-3 trend; `exerciseKey` computed server-side; `If-None-Match` → `304`.
+  `POST /v1/watch/sessions` — up to 20 sessions per call, **merged server-side**
+  into the sync snapshot by id (append; replace only watch-sourced sessions; a
+  terminal status never regresses to `active`; foreign ids → `id_conflict`;
+  never touches rutinas, settings or `lastWeights`).
+- **Session shape gains three optional fields** (written only by the watch):
+  `source: "watch"`, `heartRate: {avg, max} | null`, `durationSec`. The backup
+  `formatVersion` stays **1** (unknown session fields were already allowed);
+  documented in `docs/backup-format.md`.
+- **Two new error codes:** **`invalid_pairing_code`** (400, claim form) and
+  **`pairing_expired`** (410, watch opens a new pairing). errors.md gains a
+  watch rule: `unauthorized` on a device token wipes the watch; `plus_required`,
+  `sync_not_enabled`, `no_snapshot` keep its upload queue.
+
 ## 0.3.0 — 2026-10-17 — backend bootstrap
 
 - **`ClubEquipmentReport` shrinks to exactly the six fields the shipped client

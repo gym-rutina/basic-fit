@@ -3,6 +3,9 @@
 The single source of truth for what the public PWA (`gym-rutina/basic-fit`) and
 the private multi-tenant backend (`gym-rutina/backend`, not built yet — nothing is deployed) say to each other. It
 lives in the **public** repo; the backend is to vendor it with `git subtree`.
+The Zepp OS watch app (`amazfit-gym-rutina`, contract ≥ 0.4.0) is a second
+consumer of the `devices` and `watch` operations and vendors `contract/` the
+same way, from the same `contract-dist` branch.
 
 | File | What it is |
 |---|---|

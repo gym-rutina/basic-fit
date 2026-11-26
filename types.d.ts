@@ -1,5 +1,5 @@
 /**
- * TypeScript mirror of openapi.yaml (contract v0.3.0). Hand-maintained; keep in
+ * TypeScript mirror of openapi.yaml (contract v0.4.0). Hand-maintained; keep in
  * step with the contract SemVer (see README.md). These are the WIRE shapes:
  * what travels between the client and the backend. The client-side
  * `BackendClient` interface that returns them lives in the client repo, in
@@ -33,6 +33,8 @@ export type ContractErrorCode =
   | 'health_consent_required'
   | 'consent_required'
   | 'not_implemented'
+  | 'invalid_pairing_code'
+  | 'pairing_expired'
   | 'provider_unavailable'
   | 'internal'
   | 'backend_unavailable';
@@ -183,6 +185,120 @@ export interface BackupEnvelope {
 export interface SyncSnapshot extends BackupEnvelope {
   revision: string;
   storedAt: string;
+}
+
+/** POST /v1/devices/pairings: what a not-yet-linked watch sends. Nothing identifying. */
+export interface PairingRequest {
+  platform: 'zepp-os';
+  model: string;
+  appVersion: string;
+  deviceName?: string;
+}
+
+export interface PairingTicket {
+  pairingId: string;
+  /** Six digits, shown on the watch, typed into the PWA. */
+  code: string;
+  /** Kept on the watch; never shown. */
+  pollSecret: string;
+  expiresAt: string;
+  pollIntervalSec: number;
+}
+
+export interface PairingPending {
+  status: 'pending';
+  retryAfter: number;
+}
+
+/** Delivered once by POST /v1/devices/pairings/{pairingId}/token. */
+export interface DeviceCredential {
+  status: 'claimed';
+  deviceToken: string;
+  device: Device;
+}
+
+export interface Device {
+  deviceId: string;
+  platform: 'zepp-os';
+  model: string;
+  deviceName: string | null;
+  linkedAt: string;
+  lastSeenAt: string | null;
+}
+
+export type Difficulty = 'easy' | 'normal' | 'hard';
+export type SessionStatus = 'active' | 'completed' | 'abandoned';
+
+export interface WatchExercise {
+  /** Computed server-side with the client's exerciseKey(). */
+  exerciseKey: string;
+  equipmentId: string | null;
+  name: string;
+  sets: number;
+  reps: string;
+  restSeconds: number;
+  technique: string[];
+  intensity: string | null;
+}
+
+export interface WatchRutina {
+  rutinaId: string;
+  name: string;
+  phaseName: string | null;
+  phaseNumber: number | null;
+  days: Array<{ label: string; exercises: WatchExercise[] }>;
+}
+
+/** GET /v1/watch/bundle. Active rutina only; never settings or the envelope. */
+export interface WatchBundle {
+  bundleFormat: 1;
+  revision: string;
+  generatedAt: string;
+  rutina: WatchRutina | null;
+  /** Newest-first, active rutina only, at most 20. */
+  recentSessions: Array<{ id: string; dayIndex: number; status: SessionStatus; endedAt: string | null }>;
+  exerciseStats: Array<{
+    exerciseKey: string;
+    lastWeight: number | null;
+    lastAt: string | null;
+    /** Newest-first, at most 3. */
+    recent: Array<{ weight: number; difficulty: Difficulty | null; at: string }>;
+  }>;
+}
+
+/** One session recorded on the watch: the PWA session shape + source, heartRate, durationSec. */
+export interface WatchSession {
+  id: string;
+  source: 'watch';
+  rutinaId: string;
+  rutinaName: string;
+  phaseName: string | null;
+  phaseNumber: number | null;
+  dayIndex: number;
+  dayLabel: string;
+  status: SessionStatus;
+  startedAt: string;
+  endedAt: string | null;
+  exercises: Array<{
+    equipmentId: string | null;
+    name: string;
+    sets: number;
+    reps: string;
+    weightUsed: number | null;
+    difficulty: Difficulty | null;
+    completedAt: string | null;
+  }>;
+  /** null when the watch had no samples — never estimated. */
+  heartRate: { avg: number; max: number } | null;
+  durationSec: number | null;
+}
+
+/** POST /v1/watch/sessions response. */
+export interface WatchPushResult {
+  /** The watch dequeues exactly these ids. */
+  accepted: string[];
+  rejected: Array<{ id: string; reason: 'id_conflict' }>;
+  revision: string;
 }
 
 /**
