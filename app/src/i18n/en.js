@@ -72,7 +72,7 @@ export default {
   'backup.disclosureBody':
     'The backup contains everything: routines, sessions and settings. Restoring REPLACES what is on this device. Works offline.',
   'backup.bearerWarning':
-    'The file includes your club access link — anyone who has it can get into the gym. Treat it like a key.',
+    'The file includes your club access link — anyone who has it can get in. Treat it like a key.',
   'backup.confirmTitle': 'Restore backup',
   'backup.confirmContents':
     'This file contains: {rutinas} routines ({activa} active), {sesiones} sessions, exported on {fecha}.',
@@ -111,7 +111,7 @@ export default {
   'onboarding.step3.glossJson': 'The reply arrives in JSON format, but it is just text: copy and paste, nothing more.',
   'onboarding.step3.outcome1': '✓ If the app accepts the reply, your routine is ready',
   'onboarding.step3.outcome2': '✗ If something fails, the app tells you what to fix and you try again',
-  'onboarding.clubStep.title': 'Your gym',
+  'onboarding.clubStep.title': 'Your club',
   'onboarding.clubStep.body': "The assistant will match exercises to your club's available equipment.",
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
@@ -196,7 +196,7 @@ export default {
 
   // ── catalog (CatalogScreen.jsx) ──────────────────────────────────────────
   'catalog.title': 'Equipment catalog',
-  'catalog.subtitle': 'Standard equipment across your Basic-Fit gyms',
+  'catalog.subtitle': 'Standard equipment across your Basic-Fit clubs',
   'catalog.resultsCount': 'Equipment: {n}',
   'catalog.onlyMyClubPill': 'Only my club',
   'catalog.clubFilterEmpty':

@@ -150,7 +150,7 @@ describe('OnboardingOverlay — overall shape (AC1, AC8)', () => {
     const user = userEvent.setup();
     renderOverlay();
     await next(user, 2); // now on step 3 — club
-    expect(screen.getByText(/tu gimnasio/i)).toBeInTheDocument();
+    expect(screen.getByText(/^tu club$/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /atrás/i }));
     expect(screen.getByText(/paso 2 de 3/i)).toBeInTheDocument();
@@ -252,7 +252,7 @@ describe('OnboardingOverlay — switching the UI locale mid-onboarding (AC42)', 
     await user.click(screen.getByRole('radio', { name: /english/i }));
 
     await next(user, 2);
-    expect(screen.getByText(/your gym/i)).toBeInTheDocument();
+    expect(screen.getByText(/^your club$/i)).toBeInTheDocument();
   });
 });
 

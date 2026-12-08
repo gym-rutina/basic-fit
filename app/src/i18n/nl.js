@@ -77,7 +77,7 @@ export default {
   'backup.disclosureBody':
     'De back-up bevat alles: routines, sessies en instellingen. Herstellen VERVANGT wat op dit apparaat staat. Werkt offline.',
   'backup.bearerWarning':
-    'Het bestand bevat je clubtoegangslink — wie het bestand heeft, kan de sportschool in. Behandel het als een sleutel.',
+    'Het bestand bevat je clubtoegangslink — wie het bestand heeft, kan naar binnen. Behandel het als een sleutel.',
   'backup.confirmTitle': 'Back-up herstellen',
   'backup.confirmContents':
     'Dit bestand bevat: {rutinas} routines ({activa} actief), {sesiones} sessies, geëxporteerd op {fecha}.',
@@ -116,7 +116,7 @@ export default {
   'onboarding.step3.glossJson': 'Het antwoord komt in JSON-formaat, maar is gewoon tekst: kopiëren en plakken, meer niet.',
   'onboarding.step3.outcome1': '✓ Als de app het antwoord accepteert, is je routine klaar',
   'onboarding.step3.outcome2': '✗ Als iets mislukt, zegt de app wat je moet corrigeren en probeer je opnieuw',
-  'onboarding.clubStep.title': 'Je sportschool',
+  'onboarding.clubStep.title': 'Je club',
   'onboarding.clubStep.body': 'De assistent past de oefeningen aan op de apparatuur die in je club beschikbaar is.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───

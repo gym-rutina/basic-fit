@@ -188,7 +188,7 @@ the backup structurally cannot carry credentials, tokens, or account identifiers
 ### Bearer-capability warning
 
 If `rutina:clubInviteUrl` is set, the backup file contains a link that opens your club's
-access QR code. **Anyone who opens the file can enter your gym.** The Settings section
+access QR code. **Anyone who opens the file can enter your club.** The Settings section
 states this in plain language before you download, and the file should be treated like a
 key. This disclosure is not tied to the deferred encryption decision — it ships whenever
 the invite link does.

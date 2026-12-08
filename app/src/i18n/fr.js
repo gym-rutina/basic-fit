@@ -77,7 +77,7 @@ export default {
   'backup.disclosureBody':
     'La sauvegarde contient tout : programmes, séances et réglages. La restauration REMPLACE ce qui se trouve sur cet appareil. Fonctionne hors ligne.',
   'backup.bearerWarning':
-    'Le fichier inclut ton lien d’accès au club — quiconque le possède peut entrer dans la salle. Traite-le comme une clé.',
+    'Le fichier inclut ton lien d’accès au club — quiconque le possède peut entrer. Traite-le comme une clé.',
   'backup.confirmTitle': 'Restaurer une sauvegarde',
   'backup.confirmContents':
     'Ce fichier contient : {rutinas} programmes ({activa} actif), {sesiones} séances, exporté le {fecha}.',
@@ -116,7 +116,7 @@ export default {
   'onboarding.step3.glossJson': 'La réponse arrive au format JSON, mais ce n’est que du texte : copier-coller, rien de plus.',
   'onboarding.step3.outcome1': '✓ Si l’app accepte la réponse, ta routine est prête',
   'onboarding.step3.outcome2': '✗ Si quelque chose échoue, l’app te dit quoi corriger et tu réessaies',
-  'onboarding.clubStep.title': 'Ta salle de sport',
+  'onboarding.clubStep.title': 'Ton club',
   'onboarding.clubStep.body': 'L’assistant adaptera les exercices à l’équipement disponible dans ton club.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───

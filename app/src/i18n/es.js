@@ -78,7 +78,7 @@ export default {
   'backup.disclosureBody':
     'La copia contiene todo: rutinas, sesiones y ajustes. Restaurar REEMPLAZA lo que hay en este dispositivo. Funciona sin conexión.',
   'backup.bearerWarning':
-    'El archivo incluye el enlace de acceso al club — quien lo tenga puede entrar al gimnasio. Trátalo como una llave.',
+    'El archivo incluye el enlace de acceso al club — quien lo tenga puede entrar. Trátalo como una llave.',
   'backup.confirmTitle': 'Restaurar copia',
   'backup.confirmContents':
     'Este archivo contiene: {rutinas} rutinas ({activa} activa), {sesiones} sesiones, exportada el {fecha}.',
@@ -117,7 +117,7 @@ export default {
   'onboarding.step3.glossJson': 'La respuesta llega en formato JSON, pero es solo texto: copiar y pegar, nada más.',
   'onboarding.step3.outcome1': '✓ Si la app acepta la respuesta, tu rutina está lista',
   'onboarding.step3.outcome2': '✗ Si algo falla, la app te dice qué corregir y lo intentas de nuevo',
-  'onboarding.clubStep.title': 'Tu gimnasio',
+  'onboarding.clubStep.title': 'Tu club',
   'onboarding.clubStep.body': 'El asistente adaptará los ejercicios al equipamiento disponible en tu club.',
 
   // ── promptRequest (PromptPreferencesScreen / GuideOverlay form) ───
@@ -202,7 +202,7 @@ export default {
 
   // ── catalog (CatalogScreen.jsx) ──────────────────────────────────────────
   'catalog.title': 'Catálogo de equipamiento',
-  'catalog.subtitle': 'Equipamiento estándar de tus gimnasios Basic-Fit',
+  'catalog.subtitle': 'Equipamiento estándar de tus clubes Basic-Fit',
   'catalog.resultsCount': 'Equipos: {n}',
   'catalog.onlyMyClubPill': 'Solo mi club',
   'catalog.clubFilterEmpty':
