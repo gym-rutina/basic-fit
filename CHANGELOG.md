@@ -5,6 +5,15 @@ client repo (`gym-rutina/basic-fit`), followed by the backend repo
 (`gym-rutina/backend`) pulling the `contract/` subtree to that commit (see
 `README.md` — cross-repo change protocol).
 
+## 0.4.0 addendum — 2026-12-08 — session-core (no wire change)
+
+- New generated folder `contract/session-core/` (CommonJS, no dependencies):
+  `resolveNextDayIndex`, `sessionReducer`, `exerciseKey`, `slugifyExerciseName`,
+  built from the PWA sources by `npm run build:contract`, next to `rutina-core/`.
+- There is no wire change: `openapi.yaml` is untouched and the contract version
+  stays **0.4.0**; consumers need no version pin change, only a subtree pull.
+- A drift test fails if the committed copy is stale.
+
 ## 0.4.0 — 2026-11-26 — watch pairing and watch sync
 
 A second client: the Zepp OS watch app (`amazfit-gym-rutina`, Plus only). All
