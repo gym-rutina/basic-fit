@@ -93,11 +93,9 @@ basicfit-rutina/
 ├── data/
 │   ├── equipment.json              # Complete equipment catalog (52 items: 31 machine / 16 free-weight / 5 accessory)
 │   ├── club-equipment.json         # Team-merged per-club equipment defaults (ids confirmed absent/present per club; ships empty) — checked by validate-data
-│   ├── gyms.json                   # Legacy 7 hand-entered Malaga gyms (still the app's only club source pre-Build B)
 │   ├── gyms/                       # Scraped multi-country club directory (1,727 clubs, 6 countries) — see below
 │   │   ├── index.json              #   per-country totals + per-city club counts
 │   │   └── <CC>.json               #   one file per country (NL/BE/FR/LU/ES/DE)
-│   ├── user-weights.json           # Default weights per equipment
 │   ├── examples/
 │   │   └── phase1-monday.json      # Example rutina.json for first-run import (incl. a gear + a bodyweight exercise)
 │   └── schema/
@@ -238,7 +236,7 @@ Scrapes BasicFit's storefront (`basic-fit.com`'s internal `Store-FinderMap`/`Sto
 - `data/gyms/index.json` — per-country totals and per-city club counts
 - `data/gyms/<CC>.json` (one per country) — `{ id, name, city, address, legacyId? }` per club. `cityKey`, `coordinates`, `hours`, and `url` are deliberately never stored (`hours`/`url` alone are ~59% of the raw payload; `cityKey` and `coordinates` had no downstream reader).
 
-**`data/gyms/` is populated with real data** — 1,727 clubs total: NL 255, BE 243, FR 911, LU 10, ES 246, DE 62. The PWA's Club Picker (see "Selecting your club" below) reads this directory directly; it is a bundled build-time module, not a runtime fetch. There is no scheduled job re-running the scrape yet (that's a separate, not-yet-built piece) — re-run `npm run scrape-gyms` by hand whenever the directory needs a refresh. The legacy 7-gym `data/gyms.json` file still exists alongside it as a historical record of the original hand-entered clubs; neither the PWA nor any script reads it any more.
+**`data/gyms/` is populated with real data** — 1,727 clubs total: NL 255, BE 243, FR 911, LU 10, ES 246, DE 62. The PWA's Club Picker (see "Selecting your club" below) reads this directory directly; it is a bundled build-time module, not a runtime fetch. There is no scheduled job re-running the scrape yet (that's a separate, not-yet-built piece) — re-run `npm run scrape-gyms` by hand whenever the directory needs a refresh.
 
 The script is split across two files on purpose, and that boundary matters for anyone touching it:
 
@@ -493,7 +491,7 @@ ZSL-TDYM-0250 TPE Deluxe Yoga Mats · ZVO-SPSB-6882 Slam Balls · ZVO-SPPB-6387 
 
 ## Gym Locations
 
-The 7 originally hand-entered Málaga gyms below are `data/gyms.json`'s legacy list, kept for legacy `rutina.json` files whose `gymId` is a small integer (see "Legacy club ids" above). **For anything current, use the PWA's Club Picker** ("Selecting your club" above), which searches the full 1,727-club, 6-country directory in `data/gyms/`.
+The 7 originally hand-entered Málaga gyms below are the legacy list behind the small-integer `gymId` values (1–7) in older `rutina.json` files (see "Legacy club ids" above; the integer → club-id mapping is the frozen `LEGACY_CLUBS` table in `scripts/lib/gym-scrape-core.js`). **For anything current, use the PWA's Club Picker** ("Selecting your club" above), which searches the full 1,727-club, 6-country directory in `data/gyms/`.
 
 1. Armengual de la Mota — Calle Armengual de la Mota 26, 29007 (Centro)
 2. Héroe de Sostoa — Calle Héroe de Sostoa 51

@@ -1,6 +1,6 @@
 {
   "name": "basicfit-rutina",
-  "version": "1.32.0",
+  "version": "1.33.0",
   "description": "BasicFit Equipment Catalog and Routine Generator",
   "scripts": {
     "extract-images": "node scripts/extract-matrix-images-puppeteer.js",

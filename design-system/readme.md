@@ -7,7 +7,7 @@ A design system for building **training-routine SPAs** (rutina pages, equipment 
 - **Brand reference:** https://www.basic-fit.com/es-es/home (public marketing site, es-ES locale). Palette, tone and layout conventions were derived from it.
 - **Attached codebase:** `basicfit-rutina/` (local mount) — a personal multilingual (EN/ES/BE) toolset for BasicFit gyms:
   - `equipment-catalog.html` (historical) — the filterable catalog of 27 Matrix Aura machines this design system's `EquipmentCard`/catalog patterns were originally derived from (language switch EN/ES/BE, category filters, equipment cards with images, muscle tags, instructions, video/manual links, gym badges). **Deleted from the source repo** in the 2026-08-09 gym-directory-and-catalog feature — its 48-item, 8-category successor now lives only in the PWA's `app/src/screens/CatalogScreen.jsx` + `EquipmentCard.jsx`. The patterns below still hold; the file they were traced from no longer exists on disk.
-  - `data/equipment.json`, `data/gyms.json`, `data/user-weights.json` — the data model these apps embed.
+  - `data/equipment.json` — the data model these apps embed. (`data/gyms.json` and `data/user-weights.json` were part of it originally; both were deleted from the source repo in the 2026-10 tech-debt cleanup — the club directory now lives in `data/gyms/`.)
 - Equipment imagery comes from the Matrix CDN (`images.jhtassets.com`); it is hot-linked, not stored locally.
 
 **This design system's component inventory = the UI patterns of those two apps**, restyled from their original generic purple-gradient theme into Basic-Fit's brand, plus the layout conventions of basic-fit.com.
