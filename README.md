@@ -100,7 +100,8 @@ basicfit-rutina/
 │       ├── rutina.schema.json      # Schema for training programs
 │       └── backup.schema.json      # Full-data backup envelope schema (draft-07, additionalProperties: true)
 ├── contract/                       # Client ⇄ backend contract: openapi.yaml, errors.md, types.d.ts, CHANGELOG.md — see contract/README.md
-│   └── rutina-core/                #   GENERATED copy of the rutina validator + schema for the backend (npm run build:contract)
+│   ├── rutina-core/                #   GENERATED copy of the rutina validator + schema for the backend (npm run build:contract)
+│   └── session-core/               #   GENERATED copy of next-day / session reducer / exerciseKey for the watch and backend (npm run build:contract)
 ├── design-system/                  # Component library (tokens, primitives, composites)
 ├── scripts/                        # Node.js build and scraping scripts
 │   ├── lib/
@@ -327,7 +328,7 @@ With `VITE_BACKEND_URL` unset (the default, and what ships today) **nothing chan
 
 The anonymous "this machine is not at my club" reports (Catalog and active session) keep their own single queue and transport (`reportOutbox` → `reportFlush`). They are sent only when `VITE_BACKEND_URL` is valid, carry exactly six fields (`reportId`, `clubId`, `equipmentId`, `signal`, `method`, `reportedAt`) and nothing that identifies a person or a device.
 
-The wire format — endpoints, error codes, the report shape — is defined once, in [`contract/`](contract/README.md) (versioned with SemVer). The backend is a separate private repository (`gym-rutina/backend`) that is not built yet; when it exists it will vendor `contract/` with `git subtree`. Nothing is deployed and `servers:` in the contract is a placeholder host. This repository never contains server code, keys or a live URL.
+The wire format — endpoints, error codes, the report shape — is defined once, in [`contract/`](contract/README.md) (versioned with SemVer). `contract/` also carries two generated cores, `rutina-core/` (the rutina validator + schema) and `session-core/` (next-day rotation, session reducer, exercise key), both rebuilt by `npm run build:contract`. The backend is a separate private repository (`gym-rutina/backend`) that is not built yet; when it exists it will vendor `contract/` with `git subtree`. Nothing is deployed and `servers:` in the contract is a placeholder host. This repository never contains server code, keys or a live URL.
 
 ## Languages
 

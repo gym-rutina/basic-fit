@@ -14,6 +14,7 @@ same way, from the same `contract-dist` branch.
 | `types.d.ts` | TypeScript mirror of the wire shapes (hand-maintained). |
 | `CHANGELOG.md` | One entry per contract version. |
 | `rutina-core/` | **Generated** copy of the shared rutina validator + its JSON schema (see below). Do not edit by hand. |
+| `session-core/` | **Generated** copy of the shared session logic: next-day rotation, session reducer, exercise key (see below). Do not edit by hand. |
 
 Nothing in here is a secret, a credential or a live URL. `servers:` in
 `openapi.yaml` is a placeholder host that cannot resolve.
@@ -44,7 +45,10 @@ the `Error.code` enum in `openapi.yaml` and to `types.d.ts`, then bump the versi
    it) in a pull request to `gym-rutina/basic-fit`. The contract tests in
    `scripts/contract/` must pass: the OpenAPI file parses, every `$ref`
    resolves, the three error-code lists agree, the shipped report builder
-   conforms to `ClubEquipmentReport`, and `rutina-core/` is not stale.
+   conforms to `ClubEquipmentReport`, and `rutina-core/` and `session-core/`
+   are not stale. If a source behind a generated core changed, run
+   `npm run build:contract` and commit the regenerated `rutina-core/` and
+   `session-core/` before the subtree split; a stale copy fails the drift tests.
 2. **Then the backend pulls it** with `git subtree pull` (below) and adapts its
    handlers; the backend's own tests assert that its responses and its accepted
    request bodies match the vendored contract.
@@ -86,3 +90,36 @@ that points at the schema (it sits next to the validator in the copy). A vitest
 drift test regenerates the copy in memory and fails if the committed files differ,
 so after changing the validator or the schema, run `npm run build:contract` and
 commit the result. The generator uses only `fs` and `path`: it adds no dependency.
+
+## `session-core/` — one session logic, never a fork
+
+The watch and the backend must pick the next training day, update a session and
+build exercise keys exactly as the PWA does. The sources live in `app/src/lib/`
+(`nextDay.js`, `exerciseKey.js`, `sessionReducer.js`), outside `contract/`, so a
+subtree split would not carry them. `scripts/build-contract.js` emits a
+**generated** CommonJS copy under `contract/session-core/` (no dependencies; the
+PWA never imports from it):
+
+```bash
+npm run build:contract      # regenerates contract/rutina-core/ and contract/session-core/
+```
+
+The folder is not edited by hand: change the PWA source, then regenerate and
+commit. A vitest drift test regenerates the copy in memory and fails if the
+committed files differ; a parity test checks the copy against the PWA modules.
+The generator throws if a source gains an `import`, an `export default`/re-export
+or a `require`, so the copy stays self-contained.
+
+`session-core/index.js` exports exactly four functions:
+
+| Export | What it does |
+|---|---|
+| `resolveNextDayIndex` | Picks the next day index from the session history. |
+| `sessionReducer` | Applies a session action (set weight, notes, finish, …) and returns the new session. |
+| `exerciseKey` | Stable key of an exercise, used to match exercises across sessions. |
+| `slugifyExerciseName` | Name normalisation used by `exerciseKey`. |
+
+`createSession` (it needs a uuid) stays in the PWA and is not part of the core.
+
+Consumers: the **watch** app (`src/lib/core.js` re-exports from the vendored
+copy) and the **backend** (`exerciseKey` for `GET /v1/watch/bundle`).

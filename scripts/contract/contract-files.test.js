@@ -57,6 +57,73 @@ describe('contract/README.md states the cross-repo protocol (AC8)', () => {
   });
 });
 
+/**
+ * session-core (step 0c, spec AC9) — the second generated core. The docs are the
+ * only place a consumer learns that the folder is generated, how to refresh it,
+ * and what it exports, so the facts they must state are pinned here.
+ */
+describe('contract/README.md documents contract/session-core (session-core AC9)', () => {
+  const section = () => {
+    const md = read('contract', 'README.md');
+    const start = md.search(/^## `session-core\/`/m);
+    expect(start, 'README needs a "## `session-core/`" section').toBeGreaterThanOrEqual(0);
+    const rest = md.slice(start + 1);
+    const next = rest.search(/^## /m);
+    return rest.slice(0, next === -1 ? undefined : next);
+  };
+
+  it('has a session-core/ section that says it is generated, how to regenerate it, and that a drift test guards it', () => {
+    const text = section();
+    expect(text).toMatch(/generated/i);
+    expect(text).toContain('npm run build:contract');
+    expect(text).toMatch(/drift/i);
+    expect(text).toMatch(/do not edit|never edit|not edited by hand/i);
+  });
+
+  it('lists the four exports and says createSession stays in the PWA', () => {
+    const text = section();
+    for (const name of ['resolveNextDayIndex', 'sessionReducer', 'exerciseKey', 'slugifyExerciseName']) expect(text, name).toContain(name);
+    expect(text).toContain('createSession');
+  });
+
+  it('names both consumers: the watch and the backend', () => {
+    const text = section();
+    expect(text).toMatch(/watch/i);
+    expect(text).toMatch(/backend/i);
+  });
+
+  it('the "order of a cross-cutting change" regenerates the cores before the split', () => {
+    const md = read('contract', 'README.md');
+    const from = md.search(/^## Order of a cross-cutting change/m);
+    expect(from).toBeGreaterThanOrEqual(0);
+    const rest = md.slice(from + 1);
+    const next = rest.search(/^## /m);
+    const order = rest.slice(0, next === -1 ? undefined : next);
+    expect(order).toContain('session-core');
+    expect(order).toContain('build:contract');
+  });
+
+  it('the root README lists session-core as a generated core', () => {
+    expect(read('README.md')).toMatch(/session-core/);
+  });
+});
+
+describe('contract/CHANGELOG.md records session-core without a wire bump (session-core AC9, OQ4)', () => {
+  it('has a dated session-core entry stating there is no wire change and that openapi.yaml is untouched', () => {
+    const log = read('contract', 'CHANGELOG.md');
+    const heading = log.match(/^## .*session-core.*$/m);
+    expect(heading, 'CHANGELOG needs a "## … session-core …" heading').not.toBeNull();
+    expect(heading[0]).toMatch(/2026-12-08/);
+    const rest = log.slice(log.indexOf(heading[0]) + heading[0].length);
+    const next = rest.search(/^## /m);
+    const entry = rest.slice(0, next === -1 ? undefined : next);
+    expect(entry).toMatch(/no wire change/i);
+    expect(entry).toContain('openapi.yaml');
+    expect(entry).toContain('0.4.0');
+    expect(entry).toContain('npm run build:contract');
+  });
+});
+
 describe('no wrong names, no stale route (AC9, spec D2)', () => {
   function walk(dir, out = []) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
