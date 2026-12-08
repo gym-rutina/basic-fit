@@ -9,8 +9,7 @@ import { validateInviteUrl } from './inviteUrl.js';
 // — never a denylist, never a regex on the scheme (tech-plan.md D-A; Bagnik
 // fails any denylist implementation).
 //
-// Failures here are expected until Cmok implements inviteUrl.js (red-first,
-// onboardingStorage.test.js precedent).
+// Written test-first (onboardingStorage.test.js precedent) against inviteUrl.js.
 
 describe('validateInviteUrl — accepts valid https URLs (AC7)', () => {
   it('accepts a plain https URL and returns the input verbatim', () => {
@@ -106,7 +105,7 @@ describe('validateInviteUrl — trims before validating and storing (AC6)', () =
  * together with surrounding message text. Extraction finds https:// tokens,
  * strips trailing prose punctuation, and runs each through the SAME
  * https-allowlist validator — nothing reaches storage that didn't pass it.
- * RED until Cmok adds the function.
+ * Written test-first (TDD) against extractInviteUrl.
  */
 import { extractInviteUrl } from './inviteUrl.js';
 

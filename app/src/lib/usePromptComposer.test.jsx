@@ -7,8 +7,8 @@ import * as db from './db.js';
 import { I18nProvider } from '../i18n/index.js';
 import { mockClipboard } from '../test-utils/clipboard.js';
 
-// import-flow-guided-first (tech-plan AD-1, §4) — RED until Cmok extracts the
-// hook from GuideOverlay.jsx. Migrated coverage: prompt copy, prompt reflects
+// import-flow-guided-first (tech-plan AD-1, §4) — the hook extracted from
+// GuideOverlay.jsx. Migrated coverage: prompt copy, prompt reflects
 // club/answers (AC36/40), session history (R4), defensive storage (AC10).
 
 vi.mock('./db.js', () => ({

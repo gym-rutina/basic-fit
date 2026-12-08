@@ -14,7 +14,7 @@ import { postProcessBundle } from './dsBundlePostprocess.mjs';
  *      `components/<group>/<Name>/<Name>.<ext>` → `components/<group>/<Name>.<ext>`;
  *  (c) ensure `"format":4` is present in the header.
  *
- * Red-first: fails until Cmok writes scripts/lib/dsBundlePostprocess.mjs.
+ * Written test-first (TDD) against scripts/lib/dsBundlePostprocess.mjs.
  */
 
 const OPTS = { globalName: 'BasicFitDesignSystem_1cb8a2', projectId: '1cb8a2' };

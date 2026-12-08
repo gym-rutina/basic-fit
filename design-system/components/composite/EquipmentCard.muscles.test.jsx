@@ -11,7 +11,7 @@ import { EquipmentCard } from './EquipmentCard.jsx';
 // (2026-08-26 F3) extended vitest.config.js's include glob to design-system/**
 // — like SelectField's test, it previously sat under app/src/components/.
 //
-// RED until Cmok edits EquipmentCard.jsx internals.
+// Written test-first (TDD) for the EquipmentCard.jsx internals.
 
 const CARD = {
   name: 'Prensa de Pecho',

@@ -9,7 +9,7 @@ import { staleSources } from './dsBundleFreshness.mjs';
  * `scripts/ds-bundle-freshness.mjs` shell does the glob + `fs.stat` and exits
  * non-zero when this returns a non-empty list.
  *
- * Red-first: fails until Cmok writes scripts/lib/dsBundleFreshness.mjs.
+ * Written test-first (TDD) against scripts/lib/dsBundleFreshness.mjs.
  */
 
 const BUNDLE = 1_000_000;

@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { ImportFork } from './ImportFork.jsx';
 import * as db from '../lib/db.js';
 
-// import-flow-guided-first F1/F2 (AC2, AC9, AC12, AC13) — RED until Cmok
-// creates ImportFork.jsx. Restore-entry and onboarding-revisit coverage moved
+// import-flow-guided-first F1/F2 (AC2, AC9, AC12, AC13) — ImportFork.jsx.
+// Restore-entry and onboarding-revisit coverage moved
 // here from ImportScreen.test.jsx (tech-plan §5).
 
 vi.mock('../lib/db.js', () => ({

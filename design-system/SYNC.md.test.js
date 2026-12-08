@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
  * the prose is good — that's a review judgement. One `it` per point so a
  * missing section names itself (Bagnik A2).
  *
- * Red-first: fails until Cmok authors design-system/SYNC.md.
+ * Written test-first (TDD) against design-system/SYNC.md.
  */
 const path = fileURLToPath(new URL('./SYNC.md', import.meta.url));
 const md = () => (existsSync(path) ? readFileSync(path, 'utf8') : '');

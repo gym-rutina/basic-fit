@@ -2,10 +2,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { hasSeenOnboarding, markOnboardingSeen } from './onboardingStorage.js';
 
-// onboarding-screens (AC2, AC9-equivalent): pending Cmok implementation — see
-// tech-plan.md Decision 1 (localStorage, not idb) for why this is a plain
-// module rather than a db.js-style idb wrapper. Failures here are expected
-// until Cmok implements onboardingStorage.js.
+// onboarding-screens (AC2, AC9-equivalent): see tech-plan.md Decision 1
+// (localStorage, not idb) for why this is a plain module rather than a
+// db.js-style idb wrapper.
 describe('onboardingStorage', () => {
   beforeEach(() => {
     localStorage.clear();

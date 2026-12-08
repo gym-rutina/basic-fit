@@ -227,10 +227,9 @@ describe('SettingsScreen — the Mi club section (move-club-picker-to-settings, 
 /**
  * pill-overflow-ux — S3: the UI-language radiogroup becomes a SelectField
  * (native <select>, user-ratified OQ1). These describes are the REPLACEMENTS
- * for the radio-based suites above; Cmok deletes those per AC21 when the
- * markup swaps (tech-plan §4 step 6). RED until then — the current screen
- * still renders pills, so every combobox query below fails at the right
- * assertion.
+ * for the radio-based suites that AC21 deleted when the markup swapped
+ * (tech-plan §4 step 6); every combobox query below fails at the right
+ * assertion if the pills ever return.
  */
 describe('SettingsScreen — UI language select (pill-overflow-ux S3, AC8/AC9)', () => {
   it('renders a labelled combobox instead of a pill radiogroup', () => {

@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StepHeader } from './StepHeader.jsx';
 
-// import-flow-guided-first AC7/AC13 (tech-plan AD-5) — RED until Cmok creates
-// StepHeader.jsx. Back button + "Paso N de T" + segmented progress bar.
+// import-flow-guided-first AC7/AC13 (tech-plan AD-5) — StepHeader.jsx.
+// Back button + "Paso N de T" + segmented progress bar.
 describe('StepHeader', () => {
   it('announces "Paso N de T" in a polite live region', () => {
     render(<StepHeader step={1} total={2} onBack={() => {}} />);

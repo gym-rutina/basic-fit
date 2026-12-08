@@ -7,8 +7,8 @@ import { PROMPT_REQUEST_KEY } from '../lib/promptRequestStorage.js';
 import * as db from '../lib/db.js';
 import { mockClipboard } from '../test-utils/clipboard.js';
 
-// import-flow-guided-first W2a-W2f, G1 (AC4, AC7, AC13, AC16) — RED until Cmok
-// creates PromptCopyScreen.jsx (+ GuideSheet). Migrated from GuideOverlay's
+// import-flow-guided-first W2a-W2f, G1 (AC4, AC7, AC13, AC16) —
+// PromptCopyScreen.jsx (+ GuideSheet), migrated from GuideOverlay's
 // prompt-copy / club-picker / session-history describes (tech-plan §4).
 
 vi.mock('../lib/db.js', () => ({ listSessions: vi.fn().mockResolvedValue([]) }));

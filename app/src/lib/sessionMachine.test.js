@@ -146,7 +146,7 @@ describe('sessionReducer', () => {
  * multi-rutina-library D-C — createSession stamps immutable attribution
  * (rutinaId + display snapshot) AND a planned sets/reps snapshot per exercise
  * (the C2 root-cause fix: progress no longer needs the active rutina to know
- * a historical session's planned volume). RED until the 5th param lands.
+ * a historical session's planned volume). Written test-first for the 5th param.
  */
 describe('createSession — attribution + planned-volume snapshot (multi-rutina-library)', () => {
   const DAY = [{

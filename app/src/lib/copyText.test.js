@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { copyText } from './copyText.js';
 import { mockClipboard } from '../test-utils/clipboard.js';
 
-// import-flow-guided-first AD-4 — RED until Cmok creates copyText.js. The one
+// import-flow-guided-first AD-4 — copyText.js is the one
 // place that owns navigator.clipboard and its denial handling.
 describe('copyText', () => {
   afterEach(() => {

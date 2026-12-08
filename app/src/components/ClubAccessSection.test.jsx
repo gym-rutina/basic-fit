@@ -10,9 +10,8 @@ import { INVITE_KEY } from '../lib/inviteStorage.js';
 // localStorage here — the component's contract IS the storage interaction,
 // so mocking inviteStorage would test nothing.
 //
-// Failures are expected until Cmok implements ClubAccessSection.jsx + the
-// i18n keys together (red-first convention; t() falls back to the key string
-// so half-landed states fail at the right assertion).
+// Written test-first: ClubAccessSection.jsx + the i18n keys land together (t()
+// falls back to the key string so half-landed states fail at the right assertion).
 
 const URL_A = 'https://invite.basic-fit.com/xKb92a1c';
 const URL_B = 'https://invite.basic-fit.com/replaced99';
@@ -205,7 +204,7 @@ describe('ClubAccessSection — storage degraded (frame D, D-B honest failure)',
 
 /**
  * club-invite-amendments — A1/A3/A4: extract-on-save, audience explainer.
- * RED until Cmok wires extraction + the hint line.
+ * Written test-first (TDD); extraction and the hint line have since shipped.
  */
 describe('ClubAccessSection — paste-with-text extraction (club-invite-amendments A1/A3)', () => {
   it('saves the BARE link from mixed text and shows it as the draft (AC-A1)', async () => {

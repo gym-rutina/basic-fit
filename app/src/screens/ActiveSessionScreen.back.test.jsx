@@ -7,6 +7,7 @@ import { HashRouter } from '../test-utils/router.jsx';
 import { ActiveSessionScreen } from './ActiveSessionScreen.jsx';
 import * as db from '../lib/db.js';
 import { pressSystemBack, settleHistory, resetHashTo } from '../test-utils/history.js';
+import { makeActiveSession } from '../test-utils/sessions.js';
 
 /**
  * back-closes-dialogs-and-wizard-polish AC1/AC6/AC7 at the screen the spec names:
@@ -24,23 +25,7 @@ const RUTINA = {
   days: [{ label: 'Lunes', exercises: [{ equipmentId: 'g3-s70', name: 'Prensa', sets: 3, reps: 10, restSeconds: 75 }] }],
 };
 
-function makeSession() {
-  return {
-    id: 'sess-1',
-    dayLabel: 'Lunes',
-    dayIndex: 0,
-    status: 'active',
-    startedAt: '2026-08-01T10:00:00.000Z',
-    endedAt: null,
-    exercises: RUTINA.days[0].exercises.map((ex) => ({
-      equipmentId: ex.equipmentId,
-      name: ex.name,
-      weightUsed: null,
-      difficulty: null,
-      completedAt: null,
-    })),
-  };
-}
+const makeSession = () => makeActiveSession(RUTINA.days[0].exercises);
 
 function PathProbe() {
   return <output data-testid="path">{useLocation().pathname}</output>;

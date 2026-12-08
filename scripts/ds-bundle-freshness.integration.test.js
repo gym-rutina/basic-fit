@@ -16,7 +16,7 @@ import { run } from './ds-bundle-freshness.mjs';
  * `EquipmentCard.muscles.test.jsx` / `SelectField.test.jsx` in the actual repo,
  * and `*.prompt.md` sits next to every component — neither is a bundle source.
  *
- * Red-first: fails until Cmok implements scripts/ds-bundle-freshness.mjs.
+ * Written test-first (TDD) against scripts/ds-bundle-freshness.mjs.
  */
 
 const SCRIPT = fileURLToPath(new URL('./ds-bundle-freshness.mjs', import.meta.url));

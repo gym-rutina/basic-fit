@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { enqueueReport, enqueueImplicitPresent, listPendingReports } from './reportOutbox.js';
 import { listReports, getReport } from './db.js';
+import { resetDb } from '../test-utils/db.js';
 
 /**
  * club-equipment-reporting AC2/AC3/AC5/AC6/AC7/AC8/AC18 (tech-plan.md §2
@@ -21,15 +22,6 @@ const ids = (() => {
   return () => `rid-${++n}`;
 })();
 const deps = { now: () => '2026-09-29T10:00:00.000Z', newId: ids };
-
-function resetDb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase('basicfit-rutina');
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => resolve();
-  });
-}
 
 beforeEach(async () => {
   await resetDb();

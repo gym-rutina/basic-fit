@@ -12,23 +12,16 @@ import {
   listSessions,
   getLastWeight,
   setLastWeight,
+  DB_NAME,
 } from './db.js';
 import { exerciseKey } from './exerciseKey.js';
+import { resetDb } from '../test-utils/db.js';
 
 const K = (equipmentId, name = equipmentId) => exerciseKey({ equipmentId, name });
 
 /** Same harness pattern as db.test.js: fake-indexeddb persists across tests
  *  within this file's worker, and every assertion below pins exact entry
  *  counts — so each test must start from a deleted database. */
-function resetDb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase('basicfit-rutina');
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => resolve();
-  });
-}
-
 beforeEach(async () => {
   await resetDb();
 });
@@ -43,7 +36,7 @@ beforeEach(async () => {
  * snapshots onto legacy sessions (OQ-6) and preserves the original
  * `importedAt` (AC4).
  *
- * RED until Cmok implements the store + API.
+ * Written test-first (TDD) for the store + API.
  */
 const V3_RUTINA = {
   schemaVersion: 1,
@@ -67,12 +60,8 @@ function makeSession(id, startedAt, overrides = {}) {
 /** Seeds a genuine VERSION-3 database with old-shape data, then closes it —
  *  the next db.js call opens at 4 and runs the real upgrade path. */
 async function seedV3({ withCurrent = true, sessions = [] } = {}) {
-  await new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase('basicfit-rutina');
-    req.onsuccess = resolve;
-    req.onerror = () => reject(req.error);
-  });
-  const db = await openDB('basicfit-rutina', 3, {
+  await resetDb();
+  const db = await openDB(DB_NAME, 3, {
     upgrade(d) {
       d.createObjectStore('activeRutina', { keyPath: 'key' });
       const s = d.createObjectStore('sessions', { keyPath: 'id' });

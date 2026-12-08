@@ -6,8 +6,8 @@ import { PROMPT_REQUEST_KEY, readPromptRequest } from '../lib/promptRequestStora
 import { writeClub, clearClub, readClub } from '../lib/clubStorage.js';
 import { EQUIPMENT } from '../data/equipment.js';
 
-// import-flow-guided-first W1a/W1b/W1c (AC3, AC7, AC13, AC14) — RED until Cmok
-// creates PromptPreferencesScreen.jsx. Migrated from GuideOverlay's REQUEST
+// import-flow-guided-first W1a/W1b/W1c (AC3, AC7, AC13, AC14) —
+// PromptPreferencesScreen.jsx, migrated from GuideOverlay's REQUEST
 // EDITOR describe (R3.x, AC13-AC18).
 
 vi.mock('../lib/db.js', () => ({ listSessions: vi.fn().mockResolvedValue([]) }));

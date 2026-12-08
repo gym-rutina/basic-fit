@@ -214,14 +214,14 @@ describe('HomeScreen — day proposal after deletion (AC25)', () => {
  * The fix: rotation from the most recently COMPLETED session, plus an inline
  * day-picker disclosure and a 2-card recent-sessions list.
  *
- * Status notes per test group:
- * - Rotation tests asserting FINAL behaviour are RED until Cmok swaps in
- *   nextDay.js (the weekday-matching "Hoy" path still exists today, and the
- *   fallback math differs). The AC25 block above keeps passing throughout.
+ * Notes per test group:
+ * - Rotation tests assert FINAL behaviour (nextDay.js replaced the
+ *   weekday-matching "Hoy" path and its fallback math). The AC25 block above
+ *   kept passing throughout the change.
  * - Picker / recent-list tests assert the approved UI copy ("Elegir",
- *   "Últimas sesiones") — RED until Cmok lands component + i18n
- *   keys together (t() falls back to the key string, so half-landed states
- *   fail at the right assertion, not with undefined renders).
+ *   "Últimas sesiones"); component + i18n keys landed together (t() falls
+ *   back to the key string, so half-landed states fail at the right
+ *   assertion, not with undefined renders).
  */
 
 const TWO_RECENT = [
@@ -480,7 +480,7 @@ describe('HomeScreen — recent sessions list (home-next-workout-and-picker §C)
  * value that reached localStorage by any path other than our save flow must
  * never become an href.
  *
- * RED until Cmok lands the HomeScreen conditional + i18n keys together.
+ * Written test-first (TDD); the HomeScreen conditional + i18n keys landed together.
  */
 
 describe('HomeScreen — club access button (club-invite-link)', () => {
@@ -551,7 +551,7 @@ describe('HomeScreen — club access button (club-invite-link)', () => {
  * club-invite-amendments — A2 (pinned placement) + A3 (qr-code icon).
  * The button moves from inline grid row to a fixed wrapper attached above the
  * tab bar; root padding compensates so ÚLTIMAS SESIONES is never covered.
- * RED until Cmok lands the wrapper + icon registry entry.
+ * Written test-first (TDD) for the wrapper + icon registry entry.
  */
 describe('HomeScreen — club access button, pinned placement (club-invite-amendments)', () => {
   const INVITE = 'https://invite.basic-fit.com/xKb92a1c';
@@ -608,8 +608,7 @@ describe('HomeScreen — club access button, pinned placement (club-invite-amend
  * multi-rutina-library AC18/C1 — rotation considers ONLY the active rutina's
  * sessions. HomeScreen receives rutina (now carrying .id) and filters
  * pastSessions by strict rutinaId equality before resolving the proposal;
- * nextDay.js stays pure and untouched. RED until Cmok adds the call-site
- * filter.
+ * nextDay.js stays pure and untouched; the filter lives at the call site.
  */
 describe('HomeScreen — cross-rutina rotation guard (multi-rutina-library AC18)', () => {
   const RUTINA_A = {

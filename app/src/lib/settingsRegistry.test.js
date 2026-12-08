@@ -19,7 +19,7 @@ import { PROMPT_REQUEST_KEY } from './promptRequestStorage.js';
  * how session tokens / the club-equipment outbox stay out of a backup file
  * (spec AC14, cloud AC7) by construction.
  *
- * Red-first: fails until Cmok writes app/src/lib/settingsRegistry.js.
+ * Written test-first (TDD) against app/src/lib/settingsRegistry.js.
  */
 
 beforeEach(() => localStorage.clear());

@@ -4,10 +4,9 @@ import { GUIDE_PROMPT } from './guideContent.js';
 /**
  * onboarding-request-fields R6.4, R6.5, R7.1 (tech-plan.md §2.5, AC33, AC36).
  *
- * Pending Cmok implementation — see tech-plan.md. Failures here are expected
- * until Cmok edits docs/llm-rutina-prompt-template.txt (REQUEST removed,
- * DATA SOURCES narrowed, SCHEMA section added) and re-runs
- * `npm run build-guide` to regenerate this file's GUIDE_PROMPT export.
+ * Pins the docs/llm-rutina-prompt-template.txt edits (REQUEST removed,
+ * DATA SOURCES narrowed, SCHEMA section added) as regenerated into this
+ * file's GUIDE_PROMPT export by `npm run build-guide` (see tech-plan.md).
  *
  * This asserts against the REAL generated GUIDE_PROMPT (no mock), the same
  * way guideLocale.test.js and guideConsumer.test.jsx already exercise real

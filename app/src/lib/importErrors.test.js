@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { formatErrorsForClipboard } from './importErrors.js';
 
-// import-flow-guided-first AC15 (tech-plan AD-4) — RED until Cmok creates
-// importErrors.js. The text the user pastes back into their AI chat.
+// import-flow-guided-first AC15 (tech-plan AD-4) — importErrors.js builds
+// the text the user pastes back into their AI chat.
 describe('formatErrorsForClipboard', () => {
   it('renders one "- " bullet per error, newline separated', () => {
     expect(formatErrorsForClipboard(['program.phaseName: required', 'equipmentId "g3-xx" no existe']))

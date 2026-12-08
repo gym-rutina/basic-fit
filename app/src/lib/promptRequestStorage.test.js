@@ -4,8 +4,8 @@ import { PROMPT_REQUEST_KEY, readPromptRequest, writePromptRequest, clearPromptR
 /**
  * onboarding-request-fields R2.1-R2.4, R1.7, R1.8 (tech-plan.md §2.1).
  *
- * Pending Cmok implementation — see tech-plan.md. Failures here are expected
- * until Cmok implements promptRequestStorage.js with this exact shape.
+ * Written test-first (TDD) to pin promptRequestStorage.js's exact shape
+ * (see tech-plan.md).
  *
  * Mirrors clubStorage.js's contract on purpose (same rutina: namespace, same
  * synchronous/defensive/never-throws convention) — R2.2's whole reason is

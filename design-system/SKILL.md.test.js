@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
  * primitives / composite / sections; the stale line listed
  * core / data / routine / catalog / navigation.
  *
- * Red-first: fails until Cmok corrects design-system/SKILL.md.
+ * Written test-first (TDD) against design-system/SKILL.md.
  */
 const skill = readFileSync(fileURLToPath(new URL('./SKILL.md', import.meta.url)), 'utf8');
 

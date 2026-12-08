@@ -229,8 +229,8 @@ describe('buildPrompt — the instruction rewrite (AC40, AC42, R6.5, R6.6)', () 
 /**
  * onboarding-request-fields R1.4, R6.1-R6.6, AC4, AC30-AC32, AC35 (tech-plan.md §2.2).
  *
- * Pending Cmok implementation — see tech-plan.md. Failures here are expected
- * until Cmok adds composeRequestBlock/composePrompt to promptEquipment.js.
+ * Written test-first (TDD) against composeRequestBlock/composePrompt in
+ * promptEquipment.js (see tech-plan.md).
  *
  * composeRequestBlock is the ONE place the 8-line REQUEST block is built at
  * runtime (the template's own copy of it is deleted — tech-plan.md §2.5).

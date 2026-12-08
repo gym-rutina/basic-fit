@@ -12,7 +12,7 @@ import {
  * and returns the envelope; parseBackup takes text + an injected rutina
  * validator. This is the module the future backend reuses verbatim (spec D4).
  *
- * Red-first: fails until Cmok writes app/src/lib/backupFormat.js +
+ * Written test-first (TDD) against app/src/lib/backupFormat.js +
  * data/schema/backup.schema.json.
  */
 

@@ -6,6 +6,7 @@ import { MemoryRouter } from '../test-utils/router.jsx';
 import { ActiveSessionScreen } from './ActiveSessionScreen.jsx';
 import * as db from '../lib/db.js';
 import { getEquipmentById, equipmentDisplayName } from '../data/equipment.js';
+import { makeActiveSession } from '../test-utils/sessions.js';
 
 vi.mock('../lib/db.js');
 
@@ -56,24 +57,7 @@ const RUTINA = {
   ],
 };
 
-function makeSession(overrides = {}) {
-  return {
-    id: 'sess-1',
-    dayLabel: 'Lunes',
-    dayIndex: 0,
-    status: 'active',
-    startedAt: '2026-08-01T10:00:00.000Z',
-    endedAt: null,
-    exercises: RUTINA.days[0].exercises.map((ex) => ({
-      equipmentId: ex.equipmentId,
-      name: ex.name,
-      weightUsed: null,
-      difficulty: null,
-      completedAt: null,
-    })),
-    ...overrides,
-  };
-}
+const makeSession = (overrides = {}) => makeActiveSession(RUTINA.days[0].exercises, overrides);
 
 function renderSession() {
   return render(

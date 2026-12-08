@@ -12,7 +12,7 @@ import { I18nProvider } from '../i18n/index.js';
 // lib/clubFilter.js's foldForSearch — OQ3 answered with an existing tested
 // primitive instead of new matching code.
 //
-// RED until Cmok creates ExercisePickerSheet.jsx.
+// Written test-first (TDD) against ExercisePickerSheet.jsx.
 
 const ITEMS = [
   { key: 'prensa-pecho-g3s10', label: 'Prensa de Pecho · G3-S10' },

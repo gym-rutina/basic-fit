@@ -7,6 +7,7 @@ import {
   buildFrequencyStats,
   localDateKey,
 } from './progress.js';
+import { makeSession as session } from '../test-utils/sessions.js';
 
 const RUTINA = {
   days: [
@@ -19,19 +20,6 @@ const RUTINA = {
     },
   ],
 };
-
-function session(partial) {
-  return {
-    id: 's',
-    dayLabel: 'Lunes',
-    dayIndex: 0,
-    status: 'completed',
-    startedAt: '2026-07-06T09:00:00.000Z',
-    endedAt: '2026-07-06T09:50:00.000Z',
-    exercises: [],
-    ...partial,
-  };
-}
 
 describe('localDateKey', () => {
   it('formats a Date as YYYY-MM-DD in local time', () => {
@@ -560,7 +548,7 @@ describe('buildSessionVolumes — exercise-level rutina join (AC11)', () => {
  * Matrix (tech-plan D-D): snapshot-first → scoped legacy join (same rutina)
  * → honest exclusion (other rutina, no snapshot). Zero bars remain possible
  * only for genuinely weightless sessions.
- * RED until Cmok implements the three-tier resolution.
+ * Written test-first (TDD) for the three-tier resolution.
  */
 describe('buildSessionVolumes — multiple rutinas (multi-rutina-library AC19)', () => {
   const ACTIVE = {

@@ -10,7 +10,7 @@ import { SelectField } from './SelectField.jsx';
 // — before that, a test here would silently never run, and this file lived
 // under app/src/components/ as an undocumented workaround.
 //
-// RED until Cmok creates SelectField.jsx.
+// Written test-first (TDD) for SelectField.jsx.
 
 const LOCALES = [
   { value: 'es', label: 'Español' },

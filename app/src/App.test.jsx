@@ -3,9 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
 
-// onboarding-screens (AC1, AC2): pending Cmok implementation — see
-// tech-plan.md. Failures here are expected until Cmok wires
-// hasSeenOnboarding()/OnboardingOverlay into Shell. HomeScreen is stubbed so
+// onboarding-screens (AC1, AC2): Shell gates on hasSeenOnboarding() and mounts
+// OnboardingOverlay (tech-plan.md). HomeScreen is stubbed so
 // this file stays scoped to Shell's gating logic, not HomeScreen's own
 // rendering/fixture needs (out of scope for this feature).
 
@@ -97,7 +96,7 @@ describe('App / Shell — onboarding gating', () => {
 });
 
 // import-flow-guided-first (spec D2, AC1/AC5/AC7/AC8/AC13, tech-plan AD-2) —
-// RED until Cmok adds the /import/* routes to App.jsx.
+// the /import/* routes in App.jsx.
 describe('App / Shell — import flow routing', () => {
   beforeEach(() => {
     vi.clearAllMocks();

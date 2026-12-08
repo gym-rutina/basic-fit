@@ -8,8 +8,7 @@ import phase1Monday from '../../data/examples/phase1-monday.json';
 /**
  * onboarding-request-fields R5.1-R5.4, D2, D3 (tech-plan.md §2.3).
  *
- * Pending Cmok implementation — see tech-plan.md. Failures here are expected
- * until Cmok implements scripts/lib/stripSchema.js.
+ * Written test-first (TDD) against scripts/lib/stripSchema.js (see tech-plan.md).
  *
  * The subtle case this file exists to catch: the schema has a PROPERTY
  * literally named "title" (notes[].title, at

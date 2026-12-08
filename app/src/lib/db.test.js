@@ -10,8 +10,10 @@ import {
   deleteSessions,
   getClubExclusions,
   setClubExclusions,
+  DB_NAME,
 } from './db.js';
 import { exerciseKey } from './exerciseKey.js';
+import { resetDb } from '../test-utils/db.js';
 
 const RUTINA = { schemaVersion: 1, program: { name: 'Test' }, days: [{ label: 'Lunes', exercises: [] }] };
 
@@ -21,15 +23,6 @@ const RUTINA = { schemaVersion: 1, program: { name: 'Test' }, days: [{ label: 'L
  * this helper spells out the key the store actually holds.
  */
 const K = (equipmentId, name = equipmentId) => exerciseKey({ equipmentId, name });
-
-function resetDb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase('basicfit-rutina');
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => resolve();
-  });
-}
 
 beforeEach(async () => {
   await resetDb();
@@ -293,7 +286,7 @@ function loggedEx(equipmentId, name, weightUsed, completedAt) {
 /** Opens the CURRENT database version without upgrading it. */
 async function openCurrent() {
   const { openDB } = await import('idb');
-  return openDB('basicfit-rutina');
+  return openDB(DB_NAME);
 }
 
 async function allLastWeights() {
@@ -448,7 +441,7 @@ describe('db — v1 to v2 migration (AC6)', () => {
   /** Recreates the shipped v1 schema and seeds it, as an existing device holds it. */
   async function seedV1() {
     const { openDB } = await import('idb');
-    const db = await openDB('basicfit-rutina', 1, {
+    const db = await openDB(DB_NAME, 1, {
       upgrade(d) {
         d.createObjectStore('activeRutina', { keyPath: 'key' });
         const sessions = d.createObjectStore('sessions', { keyPath: 'id' });
@@ -579,7 +572,7 @@ describe('db — v2 to v3 migration (D4)', () => {
   /** Recreates the shipped v2 schema exactly and seeds all three stores. */
   async function seedV2() {
     const { openDB } = await import('idb');
-    const db = await openDB('basicfit-rutina', 2, {
+    const db = await openDB(DB_NAME, 2, {
       upgrade(d) {
         d.createObjectStore('activeRutina', { keyPath: 'key' });
         const sessions = d.createObjectStore('sessions', { keyPath: 'id' });

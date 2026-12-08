@@ -22,9 +22,9 @@ import { resolveNextDayIndex } from './nextDay.js';
  *   leave old completed sessions pointing past `dayCount` — those are
  *   ignored (fall back to 0) rather than crashing or proposing nonsense.
  *
- * Status: RED until Cmok creates nextDay.js (module does not exist yet).
- * Cmok also deletes today.js / today.test.js / today.locale.test.js in the
- * same change (tech-plan.md File Surgery).
+ * Written test-first (TDD) for nextDay.js, which replaced today.js /
+ * today.test.js / today.locale.test.js in the same change (tech-plan.md File
+ * Surgery).
  */
 
 describe('resolveNextDayIndex', () => {

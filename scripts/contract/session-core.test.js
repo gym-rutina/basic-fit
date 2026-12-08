@@ -18,8 +18,8 @@ import { createSession, sessionReducer as pwaSessionReducer, MAX_NOTES_LENGTH } 
  * apply the SAME next-day rotation, exercise key and session transitions as
  * the PWA. Like contract/rutina-core/, contract/session-core/ is a GENERATED
  * copy (CommonJS, self-contained) of three zero-I/O PWA modules, kept honest by
- * a drift test (AC4) and a parity test (AC5). Tests here are written
- * RED-FIRST: they fail until `npm run build:contract` emits the folder.
+ * a drift test (AC4) and a parity test (AC5). Tests here were written
+ * test-first, before `npm run build:contract` emitted the folder.
  */
 
 const CORE_DIR = path.join(ROOT, 'contract', 'session-core');

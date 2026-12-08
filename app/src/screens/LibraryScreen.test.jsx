@@ -14,7 +14,7 @@ vi.mock('../lib/db.js');
 // Delete variants: D-del-inactive / D-del-active-pick (radiogroup, disabled
 // until pick) / D-del-last. Empty state is UNREACHABLE by design (redirect).
 //
-// RED until Cmok creates LibraryScreen.jsx + the library.* i18n keys.
+// Written test-first (TDD) for LibraryScreen.jsx + the library.* i18n keys.
 
 const E1 = {
   id: 'r-1',

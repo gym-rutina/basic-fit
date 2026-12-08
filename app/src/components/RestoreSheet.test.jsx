@@ -14,7 +14,7 @@ import validExample from '../../../data/examples/phase1-monday.json';
  * db.js is mocked; parseBackup + the real rutina validator + the real
  * settingsRegistry (real jsdom localStorage) run for real.
  *
- * Red-first: fails until Cmok writes RestoreSheet.jsx + backupFormat.js +
+ * Written test-first (TDD) against RestoreSheet.jsx + backupFormat.js +
  * settingsRegistry.js (writeAllSettings) + the backup.* i18n keys.
  */
 

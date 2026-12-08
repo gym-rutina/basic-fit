@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { hasAnsweredFields } from './promptRequestMode.js';
 
-// import-flow-guided-first AC14 (tech-plan AD-3) — RED until Cmok creates
-// promptRequestMode.js. Decides whether wizard step 1 opens as a blank form
+// import-flow-guided-first AC14 (tech-plan AD-3) — promptRequestMode.js
+// decides whether wizard step 1 opens as a blank form
 // ("Tu objetivo") or a pre-filled review ("Revisa tus respuestas").
 describe('hasAnsweredFields', () => {
   it('is false for an empty record', () => {

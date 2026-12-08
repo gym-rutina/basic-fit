@@ -456,7 +456,7 @@ describe('HistoryScreen — per-exercise trends (AC9)', () => {
  * distinct rutinaIds; single-rutina UI stays byte-identical. Names resolve
  * library-first, then the session's denormalised snapshot, else "programa
  * desconocido". Filter is view state (AC17); stats stay global (AC20).
- * RED until Cmok lands both.
+ * Written test-first (TDD) for both.
  */
 const MULTI = [
   {

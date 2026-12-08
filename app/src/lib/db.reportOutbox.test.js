@@ -9,7 +9,9 @@ import {
   setClubExclusions,
   readAllForBackup,
   saveSession,
+  DB_NAME,
 } from './db.js';
+import { resetDb } from '../test-utils/db.js';
 
 /**
  * club-equipment-reporting AC7 (tech-plan.md §2 D5/D6) — the local report
@@ -19,15 +21,6 @@ import {
  * `getClubExclusions` returns [] for BOTH "no record" and "empty record",
  * and AC12's seeding must tell them apart.
  */
-
-function resetDb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase('basicfit-rutina');
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => resolve();
-  });
-}
 
 beforeEach(async () => {
   await resetDb();
@@ -85,7 +78,7 @@ describe('DB_VERSION 5 upgrade', () => {
   it('creates the reportOutbox store (keyPath key) on a fresh install and on upgrade from v4, keeping v4 data', async () => {
     // seed a v4 database with a session, then let db.js upgrade it
     await new Promise((resolve, reject) => {
-      const open = indexedDB.open('basicfit-rutina', 4);
+      const open = indexedDB.open(DB_NAME, 4);
       open.onupgradeneeded = () => {
         const d = open.result;
         d.createObjectStore('activeRutina', { keyPath: 'key' });
@@ -111,7 +104,7 @@ describe('DB_VERSION 5 upgrade', () => {
     expect(await listReports()).toEqual([]); // any db.js call runs the upgrade
 
     const db = await new Promise((resolve, reject) => {
-      const open = indexedDB.open('basicfit-rutina');
+      const open = indexedDB.open(DB_NAME);
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error);
     });

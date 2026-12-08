@@ -63,7 +63,7 @@ import { newId } from './uuid.js';
  * silently diverge from reality.
  */
 
-const DB_NAME = 'basicfit-rutina';
+export const DB_NAME = 'basicfit-rutina';
 const DB_VERSION = 5;
 
 /**

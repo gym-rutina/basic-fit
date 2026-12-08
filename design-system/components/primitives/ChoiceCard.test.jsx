@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ChoiceCard } from './ChoiceCard.jsx';
 
-// import-flow-guided-first AC2/AC13 (tech-plan AD-5) — RED until Cmok creates
-// ChoiceCard.jsx. The whole card is ONE button; the badge is part of its name.
+// import-flow-guided-first AC2/AC13 (tech-plan AD-5) — ChoiceCard.jsx.
+// The whole card is ONE button; the badge is part of its name.
 describe('ChoiceCard', () => {
   const base = { title: 'Prepara un prompt', body: 'Responde unas preguntas', ctaLabel: 'Preparar prompt' };
 

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildSessionVolumes, parseRepsCount } from './progress.js';
+import { makeExercise, makeSession } from '../test-utils/sessions.js';
 
 /**
  * progress-volume-fix (spec.md AC1-AC6).
@@ -23,26 +24,15 @@ const WHEN = '2026-07-06T09:10:00.000Z';
 
 /** A logged exercise that carries the creation-time sets/reps snapshot. */
 function snapEx(name, { sets, reps, weightUsed, equipmentId = 'g3-s10' }) {
-  return { equipmentId, name, sets, reps, weightUsed, difficulty: 'normal', completedAt: WHEN };
+  return makeExercise({ equipmentId, name, sets, reps, weightUsed, completedAt: WHEN });
 }
 
 /** A logged exercise WITHOUT a snapshot (legacy rows): joined against the rutina. */
 function legacyEx(name, weightUsed, equipmentId = 'g3-s10') {
-  return { equipmentId, name, weightUsed, difficulty: 'normal', completedAt: WHEN };
+  return makeExercise({ equipmentId, name, weightUsed, completedAt: WHEN });
 }
 
-function sess(id, exercises, over = {}) {
-  return {
-    id,
-    dayLabel: 'Lunes',
-    dayIndex: 0,
-    status: 'completed',
-    startedAt: '2026-07-06T09:00:00.000Z',
-    endedAt: '2026-07-06T09:50:00.000Z',
-    exercises,
-    ...over,
-  };
-}
+const sess = (id, exercises, over = {}) => makeSession({ id, exercises, ...over });
 
 const ACTIVE = (exercises) => ({ id: 'r-active', days: [{ label: 'Lunes', exercises }] });
 

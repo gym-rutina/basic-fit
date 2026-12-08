@@ -9,6 +9,7 @@ import {
   readAllForBackup,
   restoreFromBackup,
 } from './db.js';
+import { resetDb } from '../test-utils/db.js';
 
 /**
  * full-data-backup — db.js bulk read + ATOMIC bulk-replace (tech-plan.md
@@ -17,17 +18,9 @@ import {
  * from the restored sessions (AC8). A mid-restore failure must leave the prior
  * DB fully intact (AC9).
  *
- * Red-first: fails until Cmok adds readAllForBackup + restoreFromBackup to db.js.
+ * Written test-first (TDD); green since full-data-backup shipped.
  */
 
-function resetDb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.deleteDatabase('basicfit-rutina');
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => resolve();
-  });
-}
 beforeEach(async () => { await resetDb(); });
 
 const RUTINA = (name) => ({ schemaVersion: 1, program: { name }, days: [{ label: 'Lunes', exercises: [] }] });

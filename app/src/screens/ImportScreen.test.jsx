@@ -31,7 +31,7 @@ vi.mock('../lib/onboardingStorage.js', () => ({
  * import-flow-guided-first (spec D2/D3/D4, AC5/AC6/AC8/AC10/AC15): ImportScreen
  * is now the JSON screen (J) only. The guide link, onboarding link and restore
  * button moved out — see ImportFork.test.jsx / PromptCopyScreen.test.jsx.
- * Tests here are RED until Cmok edits ImportScreen.jsx (tech-plan §2).
+ * Written test-first against the ImportScreen.jsx rewrite (tech-plan §2).
  */
 describe('ImportScreen (J) — guided-path entry and removed entry points (AC6, AC8, AC10)', () => {
   beforeEach(() => {

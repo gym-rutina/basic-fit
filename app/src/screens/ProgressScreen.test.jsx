@@ -244,7 +244,7 @@ describe('ProgressScreen — exercise-level picker through the sheet (AC10 linea
  * pill-overflow-ux — S4: the unbounded exercise-pill row becomes a trigger
  * button + searchable ExercisePickerSheet (tech-plan D-D). Data layer
  * (listLoggedExercises/collisionSuffix/selectedId) untouched; only the
- * presentation is replaced. RED until Cmok lands the sheet + trigger.
+ * presentation is replaced. Written test-first for the sheet + trigger.
  *
  * Fixture: TWO machines share the name "Prensa de Pecho" (g3-s10 / g3-s20),
  * so every label must carry collision disambiguation (AC10). The suffix's
