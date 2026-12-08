@@ -4,16 +4,18 @@ import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { listSessions } from '../lib/db.js';
 import { buildExportPayload } from '../lib/exportFormat.js';
+import { localDateKey } from '../lib/progress.js';
 import { copyText } from '../lib/copyText.js';
 import { downloadJson } from '../lib/downloadJson.js';
 import { useCopyFeedback } from '../lib/useCopyFeedback.js';
 import { useI18n } from '../i18n/index.js';
 import { PageShell } from '../components/PageShell.jsx';
 
-function isoDateDaysAgo(days, now = new Date()) {
+/** Local calendar day `days` days before `now` (setDate keeps it DST-safe). */
+function localDateDaysAgo(days, now = new Date()) {
   const d = new Date(now);
   d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
+  return localDateKey(d);
 }
 
 /** States: success | error (clipboard write failure) — ux-design.md. Unreachable with zero sessions (History hides the button); redirects defensively if reached anyway. */
@@ -41,7 +43,7 @@ export function ExportScreen() {
 
   const { json, markdown } = useMemo(() => {
     if (!sessions) return { json: { exercises: {} }, markdown: '' };
-    const from = range === '30d' ? isoDateDaysAgo(30) : undefined;
+    const from = range === '30d' ? localDateDaysAgo(30) : undefined;
     return buildExportPayload(sessions, { from }, { t, locale });
   }, [sessions, range, t, locale]);
 
@@ -59,7 +61,7 @@ export function ExportScreen() {
   }
 
   function handleDownload() {
-    downloadJson(`rutina-progreso-${new Date().toISOString().slice(0, 10)}.json`, json);
+    downloadJson(`rutina-progreso-${localDateKey()}.json`, json);
   }
 
   async function handleShare() {

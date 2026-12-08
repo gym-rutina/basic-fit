@@ -6,6 +6,7 @@ import { readAllForBackup } from '../lib/db.js';
 import { readAllSettings } from '../lib/settingsRegistry.js';
 import { buildBackup } from '../lib/backupFormat.js';
 import { APP_VERSION } from '../lib/appVersion.js';
+import { localDateKey } from '../lib/progress.js';
 import { downloadJson } from '../lib/downloadJson.js';
 import { readInviteUrl } from '../lib/inviteStorage.js';
 import { useI18n } from '../i18n/index.js';
@@ -45,7 +46,7 @@ export function BackupSection() {
       const db = await readAllForBackup();
       const settings = readAllSettings();
       const envelope = buildBackup({ db, settings, appVersion: APP_VERSION });
-      downloadJson(`rutina-backup-${new Date().toISOString().slice(0, 10)}.json`, envelope);
+      downloadJson(`rutina-backup-${localDateKey()}.json`, envelope);
     } catch {
       setExportFailed(true);
     } finally {

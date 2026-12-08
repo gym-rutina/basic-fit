@@ -15,7 +15,7 @@ rather than the source.
 (the settings allowlist), `app/src/lib/db.js` (`readAllForBackup`, `restoreFromBackup`),
 `data/schema/backup.schema.json` (the envelope JSON Schema).
 
-**Filename:** `rutina-backup-YYYY-MM-DD.json` — deterministic, sorted-friendly, and chosen
+**Filename:** `rutina-backup-YYYY-MM-DD.json` (the day is the local calendar day the backup was made) — deterministic, sorted-friendly, and chosen
 so it never collides with the LLM export's `rutina-progreso-YYYY-MM-DD.json`.
 
 ---

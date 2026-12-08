@@ -13,7 +13,7 @@ import { UI_LANG_KEY } from '../lib/uiLangStorage.js';
  * check IS a storage interaction); db.js is mocked so the export path is
  * observable without fake-indexeddb here.
  *
- * Red-first: fails until Cmok writes BackupSection.jsx + backupFormat.js +
+ * Written test-first (TDD) against BackupSection.jsx + backupFormat.js +
  * settingsRegistry.js + appVersion.js + the backup.* i18n keys.
  */
 
@@ -69,13 +69,13 @@ describe('BackupSection — idle (frame A, AC16)', () => {
 describe('BackupSection — bearer warning (AC13)', () => {
   it('is absent when no invite URL is stored', () => {
     renderSection();
-    expect(screen.queryByText(/quien lo tenga puede entrar al gimnasio/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/enlace de acceso al club/i)).not.toBeInTheDocument();
   });
 
   it('appears when inviteStorage holds a value', () => {
     localStorage.setItem(INVITE_KEY, 'https://invite.basic-fit.com/xKb92a1c');
     renderSection();
-    expect(screen.getByText(/quien lo tenga puede entrar al gimnasio/i)).toBeInTheDocument();
+    expect(screen.getByText(/enlace de acceso al club/i)).toBeInTheDocument();
     expect(screen.getByText(/trátalo como una llave/i)).toBeInTheDocument();
   });
 });

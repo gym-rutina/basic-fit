@@ -1,4 +1,5 @@
 import { exerciseKey } from './exerciseKey.js';
+import { localDateKey } from './progress.js';
 
 /**
  * Per-exercise trend list for the History screen ("Por ejercicio": last N
@@ -13,6 +14,10 @@ import { exerciseKey } from './exerciseKey.js';
  * Grouped by exercise key, not equipmentId (exercise-level-tracking AC9): one
  * machine hosting two exercises now produces two groups. An exercise whose
  * key is `null` (not trackable) is excluded, same as everywhere else.
+ *
+ * Each entry's `date` is the LOCAL calendar day (localDateKey), the same day the
+ * Progress screen uses; newest-first ordering still follows the completedAt
+ * instant. The export's per-entry date stays UTC by contract (exportFormat.js).
  */
 
 /**
@@ -37,7 +42,7 @@ export function buildExerciseTrends(sessions = [], { limit = 3 } = {}) {
         order.push(key);
       }
       byKey.get(key).entries.push({
-        date: ex.completedAt.slice(0, 10),
+        date: localDateKey(new Date(ex.completedAt)),
         weightUsed: ex.weightUsed,
         difficulty: ex.difficulty,
         completedAt: ex.completedAt,

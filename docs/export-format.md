@@ -220,6 +220,21 @@ and every app setting. For a complete, restorable copy of everything the app kno
   log. If you exported with a date range filter, entries outside that range are simply
   absent (the filter is applied before serialisation, not recorded in the file).
 
+### Dates: export entries are UTC, the range edge and file names are local
+
+The per-entry `date` in both the Markdown and the JSON export is the **UTC** day of
+`completedAt`, and that is part of the format contract — it does not change with the
+device's time zone. The Export screen's **last 30 days** range, however, starts at the
+**local** calendar day 30 days ago, and the download file name
+(`rutina-progreso-YYYY-MM-DD.json`) carries today's **local** day.
+
+Because the range start (a local day) is compared against export dates (UTC days), an
+entry completed within a few hours of local midnight **at the very edge of the range**
+can be off by at most one day: in zones east of UTC it can be left out of the range, in
+zones west of UTC it can be included although it falls one local day outside. Entries
+away from the edge, and the "all sessions" range, are unaffected. This is accepted and
+not corrected — export dates stay UTC by contract.
+
 ### Worked example (same three sessions as above)
 
 ```json
