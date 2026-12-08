@@ -61,6 +61,12 @@ h1, h2 {
    style already (paddingBottom), this is just the safe-area floor. */
 :root {
   --tab-bar-height: 58px;
+  /* Overlay dim behind bottom sheets (= --bf-ink at 50%). */
+  --scrim: rgba(45, 45, 45, 0.5);
+  /* Elevation of the fixed bottom tab bar (casts upward). */
+  --shadow-bar: 0 -2px 12px rgba(0, 0, 0, 0.18);
+  /* Elevation of small popovers (equipment sheet «more» menu). */
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 /* SessionInProgressBanner's pulsing dot (spec.md AC14) — static under

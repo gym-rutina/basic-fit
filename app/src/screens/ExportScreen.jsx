@@ -8,6 +8,7 @@ import { copyText } from '../lib/copyText.js';
 import { downloadJson } from '../lib/downloadJson.js';
 import { useCopyFeedback } from '../lib/useCopyFeedback.js';
 import { useI18n } from '../i18n/index.js';
+import { PageShell } from '../components/PageShell.jsx';
 
 function isoDateDaysAgo(days, now = new Date()) {
   const d = new Date(now);
@@ -70,7 +71,7 @@ export function ExportScreen() {
   }
 
   return (
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 100 }}>
+    <PageShell bottomPad={100}>
       <div style={{ background: 'var(--bf-white)', borderBottom: '1px solid var(--border-default)', paddingBlock: 'var(--space-6) var(--space-5)', paddingInline: 'var(--page-pad-x)' }}>
         <h1 style={{ font: 'var(--text-h2)', textTransform: 'uppercase', color: 'var(--bf-ink)', margin: 0 }}>{t('export.title')}</h1>
         <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('export.subtitle')}</p>
@@ -132,6 +133,6 @@ export function ExportScreen() {
           )}
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

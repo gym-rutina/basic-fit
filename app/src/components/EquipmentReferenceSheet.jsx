@@ -157,7 +157,7 @@ export function EquipmentReferenceSheet({ name, imageUrl, steps, videoHref, vide
                   background: 'var(--bf-white)',
                   border: '1px solid var(--border-control)',
                   borderRadius: 'var(--radius-control)',
-                  boxShadow: '0 4px 16px rgba(0,0,0,.12)',
+                  boxShadow: 'var(--shadow-pop)',
                 }}
               >
                 <button

@@ -4,6 +4,10 @@ import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { ConfirmSheet } from '../components/ConfirmSheet.jsx';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { PageShell } from '../components/PageShell.jsx';
+import { CenteredState } from '../components/CenteredState.jsx';
+import { OptionButton } from '../components/OptionButton.jsx';
+import { Z } from '../lib/zLayers.js';
 import { listSessions, deleteSessions, listRutinas } from '../lib/db.js';
 import { buildExerciseTrends } from '../lib/trends.js';
 import { difficultyLabel } from '../lib/difficulty.js';
@@ -135,15 +139,7 @@ export function HistoryScreen() {
     filterId === null ? pastSessions : pastSessions.filter((s) => s.rutinaId === filterId);
 
   if (pastSessions.length === 0) {
-    return (
-      <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBlock: 'var(--page-gutter)', paddingInline: 'var(--page-pad-x)', textAlign: 'center' }}>
-        <div style={{ color: 'var(--text-muted)', marginBottom: 12 }}>
-          <Icon name="bar-chart-2" size={36} />
-        </div>
-        <h2 style={{ font: 'var(--text-h3)', color: 'var(--bf-ink)', margin: '0 0 6px' }}>{t('history.emptyTitle')}</h2>
-        <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', maxWidth: 280 }}>{t('history.emptyBody')}</p>
-      </div>
-    );
+    return <CenteredState icon="bar-chart-2" title={t('history.emptyTitle')} body={t('history.emptyBody')} />;
   }
 
   const allSelected = selectedIds.size > 0 && selectedIds.size === visibleSessions.length;
@@ -201,7 +197,7 @@ export function HistoryScreen() {
   }
 
   return (
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: selectionMode ? 160 : 100 }}>
+    <PageShell bottomPad={selectionMode ? 160 : 100}>
       <ScreenHeader
         title={selectionMode ? undefined : t('tab.history')}
         onSettings={selectionMode ? undefined : () => navigate('/settings')}
@@ -258,26 +254,15 @@ export function HistoryScreen() {
                     ? String(attribution.name) + ' · ' + t('program.phaseLabel', { n: attribution.phaseNumber || 0 })
                     : t('history.desconocido');
               return (
-                <button
+                <OptionButton
                   key={id === null ? '__all' : String(id)}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  onClick={() => setFilterId(checked ? null : id)}
-                  style={{
-                    minHeight: 44,
-                    padding: '8px 14px',
-                    font: '700 13px/1.2 var(--font-sans)',
-                    letterSpacing: '.02em',
-                    borderRadius: 'var(--radius-control)',
-                    border: checked ? '2px solid var(--bf-purple)' : '1px solid var(--border-control)',
-                    background: checked ? 'var(--bf-purple-tint)' : 'var(--bf-white)',
-                    color: checked ? 'var(--bf-purple-dark)' : 'var(--bf-ink)',
-                    cursor: 'pointer',
-                  }}
+                  selected={checked}
+                  onSelect={() => setFilterId(checked ? null : id)}
+                  padding="8px 14px"
+                  style={{ font: '700 13px/1.2 var(--font-sans)', letterSpacing: '.02em' }}
                 >
                   {label}
-                </button>
+                </OptionButton>
               );
             })}
           </div>
@@ -438,7 +423,7 @@ export function HistoryScreen() {
             borderTop: '1px solid var(--border-default)',
             paddingBlock: 'var(--space-4)',
             paddingInline: 'var(--page-pad-x)',
-            zIndex: 150,
+            zIndex: Z.pinnedBar,
           }}
         >
           <Button
@@ -488,6 +473,6 @@ export function HistoryScreen() {
           error={deleteError}
         />
       )}
-    </div>
+    </PageShell>
   );
 }

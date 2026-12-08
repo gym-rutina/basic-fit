@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
 import { SectionBanner } from '../../../design-system/components/composite/SectionBanner.jsx';
 import { ExerciseCard } from '../../../design-system/components/composite/ExerciseCard.jsx';
 import { RuleItem } from '../../../design-system/components/primitives/RuleItem.jsx';
@@ -74,7 +75,7 @@ function ProgramOverview({ rutina }) {
 
   return (
     <>
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 90 }}>
+    <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader
         title={<span dir="auto">{program.name}</span>}
         subtitle={
@@ -205,7 +206,7 @@ function ProgramOverview({ rutina }) {
           </div>
         </div>
       </div>
-    </div>
+    </PageShell>
     </>
   );
 }
@@ -227,7 +228,7 @@ function ProgramDayDetail({ rutina, dayIndex }) {
   }
 
   return (
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 90 }}>
+    <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader
         title={<span dir="auto">{day.label}</span>}
         subtitle={day.intro ? <span dir="auto">{day.intro}</span> : undefined}
@@ -296,6 +297,6 @@ function ProgramDayDetail({ rutina, dayIndex }) {
           })}
         </section>
       </div>
-    </div>
+    </PageShell>
   );
 }

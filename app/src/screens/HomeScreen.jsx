@@ -4,6 +4,9 @@ import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { Badge } from '../../../design-system/components/primitives/Badge.jsx';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
+import { CenteredState } from '../components/CenteredState.jsx';
+import { Z } from '../lib/zLayers.js';
 import { resolveNextDayIndex } from '../lib/nextDay.js';
 import { createSession } from '../lib/sessionMachine.js';
 import { getActiveSession, listSessions, saveSession } from '../lib/db.js';
@@ -79,18 +82,17 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
 
   if (loadError) {
     return (
-      <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBlock: 'var(--page-gutter)', paddingInline: 'var(--page-pad-x)', textAlign: 'center' }}>
-        <div style={{ color: 'var(--bf-danger)', marginBottom: 12 }}>
-          <Icon name="alert-triangle" size={36} />
-        </div>
-        <h2 style={{ font: 'var(--text-h3)', color: 'var(--bf-ink)', margin: '0 0 8px' }}>{t('home.loadErrorTitle')}</h2>
-        <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', maxWidth: 320, margin: '0 0 20px' }}>
-          {t('home.loadErrorBody')}
-        </p>
-        <Button variant="primary" onClick={onGoImport}>
-          {t('home.importAction')}
-        </Button>
-      </div>
+      <CenteredState
+        icon="alert-triangle"
+        tone="danger"
+        title={t('home.loadErrorTitle')}
+        body={t('home.loadErrorBody')}
+        action={
+          <Button variant="primary" onClick={onGoImport}>
+            {t('home.importAction')}
+          </Button>
+        }
+      />
     );
   }
 
@@ -132,7 +134,7 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
     // club-invite-amendments A2 — root clearance compensates for the pinned
     // Acceso layer (158 ≈ 48px button row + bottom offset above tab bar) so
     // ÚLTIMAS SESIONES is never permanently covered; unset keeps today's 90px.
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: invite ? 158 : 90 }}>
+    <PageShell bottomPad={invite ? 158 : PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader
         title={<span dir="auto">{rutina.program.name}</span>}
         trailing={<Badge tone="brand">{t('program.phaseLabel', { n: rutina.program.phaseNumber })}</Badge>}
@@ -320,7 +322,7 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
           session-db health — and structurally absent when nothing valid is
           stored (AC8). The full-screen loadError early return above stays
           untouched. The FIXED wrapper attaches the button above the tab bar
-          (90px clearance + safe-area inset, z 150 below the bar's 200): gate
+          (PAGE_BOTTOM_CLEARANCE + safe-area inset, Z.pinnedBar below the tab bar's Z.tabBar): gate
           access is Inicio's terminal action, not an inline row. The wrapper is
           pointerEvents:none so its dead side-gutters never eat taps; the
           button re-enables hits for itself. */}
@@ -331,8 +333,8 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
             position: 'fixed',
             left: 0,
             right: 0,
-            bottom: 'calc(90px + env(safe-area-inset-bottom, 0px))',
-            zIndex: 150,
+            bottom: 'calc(' + PAGE_BOTTOM_CLEARANCE + 'px + env(safe-area-inset-bottom, 0px))',
+            zIndex: Z.pinnedBar,
             paddingInline: 'var(--page-pad-x)',
             pointerEvents: 'none',
           }}
@@ -342,6 +344,6 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
           </Button>
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

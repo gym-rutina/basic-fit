@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { useI18n } from '../i18n/index.js';
+import { Z } from '../lib/zLayers.js';
 
 /**
  * Fixed bottom nav — ux-design.md's deliberate departure from the
@@ -51,14 +52,14 @@ export function BottomTabBar() {
         left: 0,
         right: 0,
         bottom: 0,
-        zIndex: 200,
+        zIndex: Z.tabBar,
         background: 'var(--bf-ink)',
         display: 'flex',
         paddingLeft: 'env(safe-area-inset-left, 0px)',
         paddingRight: 'env(safe-area-inset-right, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         borderTop: '1px solid rgba(255,255,255,.08)',
-        boxShadow: '0 -2px 12px rgba(0,0,0,.18)',
+        boxShadow: 'var(--shadow-bar)',
       }}
     >
       {TABS.map((tab) => (

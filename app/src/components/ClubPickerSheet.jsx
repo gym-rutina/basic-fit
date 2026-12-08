@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { SheetShell, SheetCloseButton } from './sheet/SheetShell.jsx';
+import { ComboboxField } from './club/ComboboxField.jsx';
 import { COUNTRIES, citiesFor, loadClubs } from '../data/gyms.js';
 import { filterClubs, foldForSearch } from '../lib/clubFilter.js';
 import { writeClub } from '../lib/clubStorage.js';
@@ -167,39 +167,6 @@ export function ClubPickerSheet({ onSelect, onClose, returnFocusTo }) {
     }
   }
 
-  const labelStyle = {
-    font: 'var(--text-label)',
-    letterSpacing: 'var(--tracking-label)',
-    textTransform: 'uppercase',
-    color: 'var(--text-muted)',
-    display: 'block',
-    marginBottom: 8,
-  };
-  const inputWrap = (disabled) => ({
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    border: '1px solid ' + (disabled ? 'var(--border-default)' : 'var(--border-control)'),
-    borderRadius: 'var(--radius-control)',
-    padding: '11px 14px',
-    background: disabled ? 'var(--bf-grey-1)' : 'var(--bf-white)',
-  });
-  const inputStyle = {
-    border: 'none',
-    outline: 'none',
-    flex: 1,
-    minWidth: 0,
-    background: 'transparent',
-    font: '400 15px/1.3 var(--font-sans)',
-    color: 'var(--bf-ink)',
-  };
-  const optionRow = (highlighted) => ({
-    padding: '10px 12px',
-    cursor: 'pointer',
-    borderRadius: 'var(--radius-control)',
-    background: highlighted ? 'var(--bf-purple-tint)' : 'transparent',
-  });
-
   return (
     <SheetShell
       onClose={onClose}
@@ -224,223 +191,151 @@ export function ClubPickerSheet({ onSelect, onClose, returnFocusTo }) {
         <SheetCloseButton ref={closeRef} onClick={onClose} />
       </div>
 
-        {/* ── COUNTRY ──────────────────────────────────────────────────── */}
-      <div style={{ marginTop: 'var(--space-5)' }}>
-        <label style={labelStyle} htmlFor="club-picker-country">
-          {t('club.country')}
-        </label>
-        <div style={inputWrap(false)}>
-          <Icon name="search" size={18} style={{ color: 'var(--bf-purple)', flexShrink: 0 }} />
-          <input
-            id="club-picker-country"
-            role="combobox"
-            aria-label={t('club.country')}
-            aria-expanded={expandedField === 'country'}
-            aria-controls="club-picker-country-listbox"
-            aria-activedescendant={
-              expandedField === 'country' && countryActive >= 0 ? `club-picker-country-option-${countryActive}` : undefined
-            }
-            value={countryQuery}
-            onFocus={() => {
-              setExpandedField('country');
-              setCountryActive(-1);
-            }}
-            onChange={(e) => {
-              setCountryQuery(e.target.value);
-              if (countryCode) resetCountry();
-              setExpandedField('country');
-            }}
-            onKeyDown={(e) =>
-              fieldKeyDown(e, {
-                options: countryOptions,
-                active: countryActive,
-                setActive: setCountryActive,
-                onSelectOption: pickCountry,
-                fieldName: 'country',
-              })
-            }
-            style={inputStyle}
-          />
-          {countryCode && (
+      {/* ── COUNTRY ──────────────────────────────────────────────────── */}
+      <ComboboxField
+        fieldName="country"
+        label={t('club.country')}
+        value={countryQuery}
+        onValueChange={(text) => {
+          setCountryQuery(text);
+          if (countryCode) resetCountry();
+          setExpandedField('country');
+        }}
+        onFocus={() => {
+          setExpandedField('country');
+          setCountryActive(-1);
+        }}
+        onKeyDown={(e) =>
+          fieldKeyDown(e, {
+            options: countryOptions,
+            active: countryActive,
+            setActive: setCountryActive,
+            onSelectOption: pickCountry,
+            fieldName: 'country',
+          })
+        }
+        expanded={expandedField === 'country'}
+        activeIndex={countryActive}
+        options={countryOptions}
+        optionKey={(c) => c.code}
+        isSelected={(c) => countryCode === c.code}
+        onPick={pickCountry}
+        renderOption={(c) => (
+          <span style={{ font: '600 14px/1.3 var(--font-sans)', color: 'var(--bf-ink)' }}>{c.names[locale] || c.names.es}</span>
+        )}
+        listMaxHeight={180}
+        trailing={
+          countryCode && (
             <button type="button" onClick={resetCountry} style={{ font: 'var(--text-caption)', color: 'var(--text-link)', background: 'none', border: 'none', cursor: 'pointer' }}>
               {t('club.change')}
             </button>
-          )}
-        </div>
-        {expandedField === 'country' && (
-          <div id="club-picker-country-listbox" role="listbox" aria-label={t('club.country')} style={{ marginTop: 6, maxHeight: 180, overflowY: 'auto' }}>
-            {countryOptions.map((c, i) => (
-              <div
-                key={c.code}
-                id={`club-picker-country-option-${i}`}
-                role="option"
-                aria-selected={countryCode === c.code}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => pickCountry(c)}
-                style={optionRow(i === countryActive)}
-              >
-                <span style={{ font: '600 14px/1.3 var(--font-sans)', color: 'var(--bf-ink)' }}>{c.names[locale] || c.names.es}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {/* Persistent, not gated on `expandedField === 'country'`: a
-            selection collapses the field (pickCountry sets expandedField
-            null) in the SAME render as the option count changing, and a
-            live region that unmounts in that instant announces nothing —
-            screen readers need the node to still exist to read the update
-            (R5.4/AC46, "on every filter change"). */}
-        <div className="sr-only" aria-live="polite">
-          {t('club.resultsCount', { n: countryOptions.length })}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* ── CITY ─────────────────────────────────────────────────────── */}
-      <div style={{ marginTop: 'var(--space-5)' }}>
-        <label style={labelStyle} htmlFor="club-picker-city">
-          {t('club.city')}
-        </label>
-        <div style={inputWrap(!countryCode)}>
-          <Icon name="search" size={18} style={{ color: countryCode ? 'var(--bf-purple)' : 'var(--text-muted)', flexShrink: 0 }} />
-          <input
-            id="club-picker-city"
-            role="combobox"
-            aria-label={t('club.city')}
-            aria-expanded={expandedField === 'city'}
-            aria-controls="club-picker-city-listbox"
-            aria-disabled={!countryCode}
-            disabled={!countryCode}
-            aria-activedescendant={expandedField === 'city' && cityActive >= 0 ? `club-picker-city-option-${cityActive}` : undefined}
-            value={cityQuery}
-            placeholder={countryCode ? t('club.cityPlaceholder') : t('club.cityPlaceholderDisabled')}
-            onFocus={() => {
-              setExpandedField('city');
-              setCityActive(-1);
-            }}
-            onChange={(e) => {
-              setCityQuery(e.target.value);
-              if (cityKey) {
-                setCityKey(null);
-                setClubQuery('');
-              }
-              setExpandedField('city');
-            }}
-            onKeyDown={(e) =>
-              fieldKeyDown(e, { options: cityOptions, active: cityActive, setActive: setCityActive, onSelectOption: pickCity, fieldName: 'city' })
-            }
-            style={inputStyle}
-          />
-        </div>
-        {!countryCode && (
-          <p style={{ font: 'var(--text-caption)', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('club.selectCountryFirst')}</p>
-        )}
-        {expandedField === 'city' && countryCode && (
-          <div id="club-picker-city-listbox" role="listbox" aria-label={t('club.city')} style={{ marginTop: 6, maxHeight: 180, overflowY: 'auto' }}>
-            {cityOptions.map((c, i) => (
-              <div
-                key={c.key}
-                id={`club-picker-city-option-${i}`}
-                role="option"
-                aria-selected={cityKey === c.key}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => pickCity(c)}
-                style={{ ...optionRow(i === cityActive), display: 'flex', justifyContent: 'space-between' }}
-              >
-                <span style={{ font: '600 14px/1.3 var(--font-sans)', color: 'var(--bf-ink)' }}>{c.name}</span>
-                <span style={{ font: 'var(--text-caption)', color: 'var(--text-muted)' }}>{c.clubCount}</span>
-              </div>
-            ))}
-            {cityOptions.length === 0 && (
-              <div style={{ padding: '10px 12px', font: 'var(--text-body-sm)', color: 'var(--text-muted)' }}>{t('club.noCitiesFound')}</div>
-            )}
-          </div>
-        )}
-        {/* Persistent — see the country field's identical comment above. */}
-        {countryCode && (
-          <div className="sr-only" aria-live="polite">
-            {t('club.resultsCount', { n: cityOptions.length })}
-          </div>
-        )}
-      </div>
-
-      {/* ── CLUB ─────────────────────────────────────────────────────── */}
-      <div style={{ marginTop: 'var(--space-5)' }}>
-        <label style={labelStyle} htmlFor="club-picker-club">
-          {t('club.club')}
-        </label>
-        <div style={inputWrap(!cityKey)}>
-          <Icon name="search" size={18} style={{ color: cityKey ? 'var(--bf-purple)' : 'var(--text-muted)', flexShrink: 0 }} />
-          <input
-            id="club-picker-club"
-            role="combobox"
-            aria-label={t('club.club')}
-            aria-expanded={expandedField === 'club'}
-            aria-controls="club-picker-club-listbox"
-            aria-disabled={!cityKey}
-            disabled={!cityKey}
-            aria-activedescendant={expandedField === 'club' && clubActive >= 0 ? `club-picker-club-option-${clubActive}` : undefined}
-            value={clubQuery}
-            placeholder={cityKey ? t('club.clubPlaceholder') : t('club.clubPlaceholderDisabled')}
-            onFocus={() => {
-              setExpandedField('club');
-              setClubActive(-1);
-            }}
-            onChange={(e) => {
-              setClubQuery(e.target.value);
-              setExpandedField('club');
-            }}
-            onKeyDown={(e) =>
-              fieldKeyDown(e, { options: clubOptions, active: clubActive, setActive: setClubActive, onSelectOption: pickClub, fieldName: 'club' })
-            }
-            style={inputStyle}
-          />
-        </div>
-        {!cityKey && countryCode && (
-          <p style={{ font: 'var(--text-caption)', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('club.selectCityFirst')}</p>
-        )}
-        {expandedField === 'club' && cityKey && (
+      <ComboboxField
+        fieldName="city"
+        label={t('club.city')}
+        value={cityQuery}
+        placeholder={countryCode ? t('club.cityPlaceholder') : t('club.cityPlaceholderDisabled')}
+        disabled={!countryCode}
+        onValueChange={(text) => {
+          setCityQuery(text);
+          if (cityKey) {
+            setCityKey(null);
+            setClubQuery('');
+          }
+          setExpandedField('city');
+        }}
+        onFocus={() => {
+          setExpandedField('city');
+          setCityActive(-1);
+        }}
+        onKeyDown={(e) =>
+          fieldKeyDown(e, { options: cityOptions, active: cityActive, setActive: setCityActive, onSelectOption: pickCity, fieldName: 'city' })
+        }
+        expanded={expandedField === 'city'}
+        activeIndex={cityActive}
+        options={cityOptions}
+        optionKey={(c) => c.key}
+        isSelected={(c) => cityKey === c.key}
+        onPick={pickCity}
+        optionStyle={{ display: 'flex', justifyContent: 'space-between' }}
+        renderOption={(c) => (
           <>
-            <div id="club-picker-club-listbox" role="listbox" aria-label={t('club.club')} style={{ marginTop: 6, maxHeight: 280, overflowY: 'auto' }}>
-              {clubOptions.map((c, i) => (
-                <div
-                  key={c.id}
-                  id={`club-picker-club-option-${i}`}
-                  role="option"
-                  aria-selected={false}
-                  aria-label={`${c.name}, ${c.address}`}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => pickClub(c)}
-                  style={{ ...optionRow(i === clubActive), borderBottom: '1px solid var(--bf-grey-2)' }}
-                >
-                  <div style={{ font: '600 14px/1.3 var(--font-sans)', color: 'var(--bf-ink)' }}>{c.name}</div>
-                  <div style={{ font: 'var(--text-body-sm)', color: 'var(--bf-ink-2)' }}>{c.address}</div>
-                </div>
-              ))}
-            </div>
-            {clubOptions.length === 0 && (
-              <div style={{ padding: 'var(--space-4) 0', textAlign: 'center' }}>
-                <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', margin: '0 0 6px' }}>{t('club.noClubsFound')}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExpandedField(null);
-                    onClose && onClose();
-                  }}
-                  style={{ font: '600 14px/1.2 var(--font-sans)', color: 'var(--text-link)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-                >
-                  {t('club.editField6Manually')}
-                </button>
-              </div>
-            )}
+            <span style={{ font: '600 14px/1.3 var(--font-sans)', color: 'var(--bf-ink)' }}>{c.name}</span>
+            <span style={{ font: 'var(--text-caption)', color: 'var(--text-muted)' }}>{c.clubCount}</span>
           </>
         )}
-        {/* Persistent — see the country field's identical comment above. */}
-        {cityKey && (
-          <div className="sr-only" aria-live="polite">
-            {t('club.resultsCount', { n: clubOptions.length })}
-          </div>
+        listMaxHeight={180}
+        hint={
+          !countryCode && (
+            <p style={{ font: 'var(--text-caption)', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('club.selectCountryFirst')}</p>
+          )
+        }
+        emptyState={
+          <div style={{ padding: '10px 12px', font: 'var(--text-body-sm)', color: 'var(--text-muted)' }}>{t('club.noCitiesFound')}</div>
+        }
+      />
+
+      {/* ── CLUB ─────────────────────────────────────────────────────── */}
+      <ComboboxField
+        fieldName="club"
+        label={t('club.club')}
+        value={clubQuery}
+        placeholder={cityKey ? t('club.clubPlaceholder') : t('club.clubPlaceholderDisabled')}
+        disabled={!cityKey}
+        onValueChange={(text) => {
+          setClubQuery(text);
+          setExpandedField('club');
+        }}
+        onFocus={() => {
+          setExpandedField('club');
+          setClubActive(-1);
+        }}
+        onKeyDown={(e) =>
+          fieldKeyDown(e, { options: clubOptions, active: clubActive, setActive: setClubActive, onSelectOption: pickClub, fieldName: 'club' })
+        }
+        expanded={expandedField === 'club'}
+        activeIndex={clubActive}
+        options={clubOptions}
+        optionKey={(c) => c.id}
+        isSelected={() => false}
+        optionAriaLabel={(c) => `${c.name}, ${c.address}`}
+        onPick={pickClub}
+        optionStyle={{ borderBottom: '1px solid var(--bf-grey-2)' }}
+        renderOption={(c) => (
+          <>
+            <div style={{ font: '600 14px/1.3 var(--font-sans)', color: 'var(--bf-ink)' }}>{c.name}</div>
+            <div style={{ font: 'var(--text-body-sm)', color: 'var(--bf-ink-2)' }}>{c.address}</div>
+          </>
         )}
-      </div>
+        listMaxHeight={280}
+        hint={
+          !cityKey &&
+          countryCode && (
+            <p style={{ font: 'var(--text-caption)', color: 'var(--text-muted)', margin: '6px 0 0' }}>{t('club.selectCityFirst')}</p>
+          )
+        }
+        afterList={
+          clubOptions.length === 0 && (
+            <div style={{ padding: 'var(--space-4) 0', textAlign: 'center' }}>
+              <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', margin: '0 0 6px' }}>{t('club.noClubsFound')}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedField(null);
+                  onClose && onClose();
+                }}
+                style={{ font: '600 14px/1.2 var(--font-sans)', color: 'var(--text-link)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                {t('club.editField6Manually')}
+              </button>
+            </div>
+          )
+        }
+      />
     </SheetShell>
   );
 }

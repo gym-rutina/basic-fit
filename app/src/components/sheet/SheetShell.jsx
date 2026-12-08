@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Icon } from '../../../../design-system/components/primitives/Icon.jsx';
 import { useI18n } from '../../i18n/index.js';
+import { Z } from '../../lib/zLayers.js';
 import { useBackClosesDialog } from '../../lib/useBackClosesDialog.js';
 
 /**
@@ -16,7 +17,7 @@ import { useBackClosesDialog } from '../../lib/useBackClosesDialog.js';
  * and parameterised only where sheets genuinely differ.
  *
  * What the shell owns:
- *   - scrim   — fixed full-viewport dim (`rgba(45,45,45,.5)`, zIndex 300),
+ *   - scrim   — fixed full-viewport dim (`--scrim`, `Z.sheet`),
  *               bottom-anchored panel, click-to-close (see `scrimCloses`).
  *   - panel   — `role`/`aria-modal`/`aria-labelledby`, white, top-rounded,
  *               safe-area bottom padding; `maxHeight`+`scrollable` for
@@ -54,8 +55,8 @@ import { useBackClosesDialog } from '../../lib/useBackClosesDialog.js';
 const SCRIM_STYLE = {
   position: 'fixed',
   inset: 0,
-  background: 'rgba(45,45,45,.5)',
-  zIndex: 300,
+  background: 'var(--scrim)',
+  zIndex: Z.sheet,
   display: 'flex',
   alignItems: 'flex-end',
 };

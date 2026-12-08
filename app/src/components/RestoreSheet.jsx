@@ -8,6 +8,7 @@ import { validateImportedRutina } from '../lib/validateImport.js';
 import { readAllForBackup, restoreFromBackup } from '../lib/db.js';
 import { writeAllSettings } from '../lib/settingsRegistry.js';
 import { useI18n } from '../i18n/index.js';
+import { Z } from '../lib/zLayers.js';
 
 /**
  * full-data-backup S2 — the restore flow (ux-design.md §3, mockup C/D/E).
@@ -110,7 +111,7 @@ export function RestoreSheet({ onClose, onRestored }) {
           font: 'var(--text-body-sm)',
           color: 'var(--bf-ink)',
           textAlign: 'center',
-          zIndex: 300,
+          zIndex: Z.sheet,
         }}
       >
         {t('backup.doneAnnouncement')}

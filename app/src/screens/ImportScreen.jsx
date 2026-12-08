@@ -9,6 +9,7 @@ import { useCopyFeedback } from '../lib/useCopyFeedback.js';
 import { activateRutina, listRutinas, saveRutinaEntry } from '../lib/db.js';
 import exampleRutina from '../../../data/examples/phase1-monday.json';
 import { useI18n } from '../i18n/index.js';
+import { PageShell } from '../components/PageShell.jsx';
 
 /**
  * First-run empty state, and reachable later (from Home or /library's Import
@@ -146,7 +147,17 @@ export function ImportScreen({ onImported, onBack, onPreparePrompt }) {
   }
 
   return (
-    <div style={{ background: 'var(--bf-white)', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingBlock: onBack ? 'var(--space-4) 100px' : 'var(--space-10) 100px', paddingInline: 'var(--page-pad-x)' }}>
+    <PageShell
+      bottomPad="100px"
+      background="white"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        paddingTop: onBack ? 'var(--space-4)' : 'var(--space-10)',
+        paddingInline: 'var(--page-pad-x)',
+      }}
+    >
       {onBack && (
         <div style={{ width: '100%', maxWidth: 420, marginBottom: 'var(--space-4)' }}>
           <button
@@ -291,6 +302,6 @@ export function ImportScreen({ onImported, onBack, onPreparePrompt }) {
         )}
 
       </div>
-    </div>
+    </PageShell>
   );
 }

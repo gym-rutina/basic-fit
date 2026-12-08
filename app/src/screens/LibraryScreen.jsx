@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
-import { ScreenHeader } from './ScreenHeader.jsx';
-import { ConfirmSheet } from './ConfirmSheet.jsx';
+import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { ConfirmSheet } from '../components/ConfirmSheet.jsx';
+import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
+import { OptionButton } from '../components/OptionButton.jsx';
 import { activateRutina, deleteAndActivateRutina, deleteRutina, getActiveSession, listRutinas } from '../lib/db.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -70,7 +72,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
 
   if (loadError) {
     return (
-      <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 90 }}>
+      <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
         <ScreenHeader
           title={t('library.title')}
           leading={<BackButton onClick={() => navigate(-1)} />}
@@ -83,7 +85,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
             {t('common.retry')}
           </Button>
         </div>
-      </div>
+      </PageShell>
     );
   }
 
@@ -182,7 +184,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
     : null;
 
   return (
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 90 }}>
+    <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader
         title={t('library.title')}
         leading={<BackButton onClick={() => navigate(-1)} />}
@@ -317,27 +319,16 @@ export function LibraryScreen({ activeId = null, onActivated }) {
             style={{ display: 'grid', gap: 8, margin: '0 0 var(--space-5)' }}
           >
             {sheet.successors.map((e) => (
-              <button
+              <OptionButton
                 key={e.id}
-                type="button"
-                role="radio"
-                aria-checked={pickedSuccessorId === e.id}
-                onClick={() => setPickedSuccessorId(e.id)}
-                style={{
-                  minHeight: 44,
-                  padding: '10px 12px',
-                  textAlign: 'left',
-                  font: '600 14px/1.3 var(--font-sans)',
-                  borderRadius: 'var(--radius-control)',
-                  border: pickedSuccessorId === e.id ? '2px solid var(--bf-purple)' : '1px solid var(--border-control)',
-                  background: pickedSuccessorId === e.id ? 'var(--bf-purple-tint)' : 'var(--bf-white)',
-                  color: pickedSuccessorId === e.id ? 'var(--bf-purple-dark)' : 'var(--bf-ink)',
-                  cursor: 'pointer',
-                }}
+                selected={pickedSuccessorId === e.id}
+                onSelect={() => setPickedSuccessorId(e.id)}
+                padding="10px 12px"
+                style={{ textAlign: 'left', font: '600 14px/1.3 var(--font-sans)' }}
               >
                 <span dir="auto">{program(e).name}</span>
                 {' · ' + phaseLabel(e)}
-              </button>
+              </OptionButton>
             ))}
           </div>
         </ConfirmSheet>
@@ -355,7 +346,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
           danger={false}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 

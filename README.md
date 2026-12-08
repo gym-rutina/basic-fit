@@ -50,7 +50,11 @@ basicfit-rutina/
 │       │   ├── ClubMembershipChip.jsx  # Catalog per-card "En mi club" / "Fuera de mi club" toggle (presentational; the screen owns the one write path)
 │       │   ├── BackupSection.jsx  # Settings "Copia de seguridad" section (download a full backup, opens RestoreSheet)
 │       │   ├── RestoreSheet.jsx   # Pick file → parse+validate → count-bearing confirm → atomic restore
-│       │   ├── LibraryScreen.jsx  # /library — "Mis rutinas": activate/delete imported rutinas (exactly one active)
+│       │   ├── PageShell.jsx       # Full-height page wrapper (grey/white background, per-screen bottom clearance) + PAGE_BOTTOM_CLEARANCE
+│       │   ├── CenteredState.jsx   # Full-height centred empty/error state (icon, title, body, action)
+│       │   ├── OptionButton.jsx    # Single-choice option button (role="radio", purple selected look)
+│       │   ├── club/ComboboxField.jsx  # One country/city/club combobox field of ClubPickerSheet
+│       │   ├── session/            # DifficultyPicker, EquipmentRow, ExerciseLogCard — leaves of ActiveSessionScreen
 │       │   └── InstallBanner.jsx   # "Add to Home Screen" banner (beforeinstallprompt)
 │       ├── hooks/
 │       │   └── useInstallPrompt.js # Captures beforeinstallprompt; drives InstallBanner
@@ -63,8 +67,10 @@ basicfit-rutina/
 │       │   ├── ProgressScreen.jsx  # Weight/volume/frequency progress charts
 │       │   ├── ExportScreen.jsx    # JSON + Markdown export
 │       │   ├── CatalogScreen.jsx   # Equipment catalog (52 items, EN/ES/BE/FR/NL/DE) + "Solo mi club" filter + per-card club chip
-│       │   └── SettingsScreen.jsx  # Settings screen (UI language switcher, backup/restore, club access link, my club + club equipment)
+│       │   ├── SettingsScreen.jsx  # Settings screen (UI language switcher, backup/restore, club access link, my club + club equipment)
+│       │   └── LibraryScreen.jsx   # /library — "Mis rutinas": activate/delete imported rutinas (exactly one active)
 │       ├── lib/
+│       │   ├── zLayers.js          # Z — the numeric stacking scale (sticky / pinnedBar / tabBar / sheet / onboarding)
 │       │   ├── db.js               # IndexedDB wrapper (idb): rutinas library + activeRutina pointer, sessions, lastWeights, clubEquipment; readAllForBackup + atomic restoreFromBackup
 │       │   ├── sessionMachine.js   # Pure session-state reducer
 │       │   ├── progress.js         # Session aggregators for Progress charts (no new store)

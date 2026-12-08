@@ -7,6 +7,7 @@ import { readClub } from '../lib/clubStorage.js';
 import { LanguageSheet } from './LanguageSheet.jsx';
 import { ClubPickerSheet } from './ClubPickerSheet.jsx';
 import { useI18n, LOCALE_AUTONYMS } from '../i18n/index.js';
+import { Z } from '../lib/zLayers.js';
 import { useBackClosesDialog } from '../lib/useBackClosesDialog.js';
 
 /** Decorative-only step position (dots) — aria-hidden, real progress is the sr-only text below. */
@@ -221,7 +222,7 @@ export function OnboardingOverlay({ onClose, guideOnly = false }) {
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 400,
+        zIndex: Z.onboarding,
         background: 'var(--bf-white)',
         display: 'flex',
         flexDirection: 'column',

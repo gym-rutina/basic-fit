@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
 import { BackupSection } from '../components/BackupSection.jsx';
 import { ClubAccessSection } from '../components/ClubAccessSection.jsx';
 import { MiClubSection } from '../components/MiClubSection.jsx';
@@ -27,7 +28,7 @@ export function SettingsScreen() {
   const { locale, setLocale, t } = useI18n();
 
   return (
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 90 }}>
+    <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader
         title={t('settings.title')}
         leading={
@@ -82,6 +83,6 @@ export function SettingsScreen() {
             wrap, not a move. Self-contained; owns its trailing separator. */}
         <MiClubSection />
       </div>
-    </div>
+    </PageShell>
   );
 }

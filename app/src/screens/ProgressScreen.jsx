@@ -26,14 +26,15 @@ import {
   FrequencyHeatmap,
 } from '../components/ProgressCharts.jsx';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { PageShell } from '../components/PageShell.jsx';
+import { CenteredState } from '../components/CenteredState.jsx';
 import { ExercisePickerSheet } from '../components/ExercisePickerSheet.jsx';
 import { collisionSuffix } from '../lib/machineLabel.js';
 import { useI18n } from '../i18n/index.js';
 
+// Shell defaults (grey page, 100vh, bottom clearance) come from PageShell;
+// these are this screen's extras: never let a wide chart widen the page.
 const PAGE_STYLE = {
-  background: 'var(--bf-grey-1)',
-  minHeight: '100vh',
-  paddingBottom: 100,
   minWidth: 0,
   maxWidth: '100%',
   overflowX: 'hidden',
@@ -74,31 +75,7 @@ export function ProgressScreen({ rutina }) {
   const pastSessions = sessions.filter((s) => s.status !== 'active');
 
   if (pastSessions.length === 0) {
-    return (
-      <div
-        style={{
-          background: 'var(--bf-grey-1)',
-          minHeight: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingBlock: 'var(--page-gutter)',
-          paddingInline: 'var(--page-pad-x)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ color: 'var(--text-muted)', marginBottom: 12 }}>
-          <Icon name="trending-up" size={36} />
-        </div>
-        <h2 style={{ font: 'var(--text-h3)', color: 'var(--bf-ink)', margin: '0 0 6px' }}>
-          {t('progress.emptyTitle')}
-        </h2>
-        <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', maxWidth: 280 }}>
-          {t('progress.emptyBody')}
-        </p>
-      </div>
-    );
+    return <CenteredState icon="trending-up" title={t('progress.emptyTitle')} body={t('progress.emptyBody')} />;
   }
 
   const exercises = listLoggedExercises(sessions);
@@ -127,7 +104,7 @@ export function ProgressScreen({ rutina }) {
     pickerItems.find((it) => it.key === activeId)?.label ?? pickerItems[0]?.label ?? '';
 
   return (
-    <div style={PAGE_STYLE}>
+    <PageShell bottomPad={100} style={PAGE_STYLE}>
       <ScreenHeader title={t('tab.progress')} onSettings={() => navigate('/settings')} />
 
       <div style={{ paddingBlock: 'var(--space-5)', paddingInline: 'var(--page-pad-x)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
@@ -259,6 +236,6 @@ export function ProgressScreen({ rutina }) {
           returnFocusTo={triggerRef}
         />
       )}
-    </div>
+    </PageShell>
   );
 }

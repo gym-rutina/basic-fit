@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
 import { FilterPill } from '../../../design-system/components/primitives/FilterPill.jsx';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { SelectField } from '../../../design-system/components/primitives/SelectField.jsx';
@@ -130,7 +131,7 @@ export function CatalogScreen() {
   }
 
   return (
-    <div style={{ background: 'var(--bf-grey-1)', minHeight: '100vh', paddingBottom: 90 }}>
+    <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader title={t('catalog.title')} subtitle={t('catalog.subtitle')} onSettings={() => navigate('/settings')} />
 
       {/* move-club-picker-to-settings AC4/S2: the club identity row, the
@@ -301,16 +302,16 @@ export function CatalogScreen() {
             // out (pill off / Settings). Focus moves to the pill (effect above).
             <div
               role="status"
-              style={{ gridColumn: '1 / -1', background: '#fff', borderRadius: 12, padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}
+              style={{ gridColumn: '1 / -1', background: 'var(--bf-white)', borderRadius: 12, padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}
             >
               {t('catalog.clubFilterEmpty')}
             </div>
           ) : (
-            <div style={{ gridColumn: '1 / -1', background: '#fff', borderRadius: 12, padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
+            <div style={{ gridColumn: '1 / -1', background: 'var(--bf-white)', borderRadius: 12, padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
               {t('catalog.noResults')}
             </div>
           ))}
       </div>
-    </div>
+    </PageShell>
   );
 }
