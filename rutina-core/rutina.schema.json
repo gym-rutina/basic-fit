@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Rutina Schema",
-  "description": "A training program (rutina): phases, days, exercises, warmup/cooldown, rules, and notes. This is the data contract an LLM produces (see docs/llm-rutina-prompt.md) and rutina-pwa consumes. Exercise equipment references are validated separately, by id, against data/equipment.json (not expressible in JSON Schema alone — see scripts/validate-rutina.js). No summaryTable field exists here on purpose: a program's summary table is derived from `days` at render time, never authored separately.",
+  "description": "A training program (rutina): phases, days, exercises, warmup/cooldown, rules, and notes. This is the data contract an LLM produces (see docs/llm-rutina-prompt-template.txt) and rutina-pwa consumes. Exercise equipment references are validated separately, by id, against data/equipment.json (not expressible in JSON Schema alone — see scripts/validate-rutina.js). No summaryTable field exists here on purpose: a program's summary table is derived from `days` at render time, never authored separately.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "program", "phaseInfo", "warmup", "cooldown", "days", "rules", "notes"],
