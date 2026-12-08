@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
-import { GUIDE_HTML } from '../data/guideContent.js';
+import { GUIDE_HTML, GUIDE_SCHEMA_BYTES } from '../data/guideContent.js';
 import { GUIDE_SCHEMA_DOWNLOAD, GUIDE_DATA_FILES_BASE_URL } from '../lib/guideLocale.js';
 import { SheetShell } from './sheet/SheetShell.jsx';
 import { tFor, useI18n } from '../i18n/index.js';
@@ -193,7 +193,7 @@ export function GuideSheet({ onClose, locale, returnFocusTo }) {
                   className="guide-downloads-row-size"
                   style={{ font: 'var(--text-caption)', color: 'var(--text-muted)' }}
                 >
-                  {' '}· {formatKb(GUIDE_SCHEMA_DOWNLOAD.bytes)}
+                  {' '}· {formatKb(GUIDE_SCHEMA_BYTES)}
                 </span>
               </span>
               <span

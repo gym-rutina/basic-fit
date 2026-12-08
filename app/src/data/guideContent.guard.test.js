@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
-import { GUIDE_HTML } from './guideContent.js';
+import { GUIDE_HTML, GUIDE_SCHEMA_BYTES } from './guideContent.js';
 import { CATALOGS } from '../i18n/index.js';
 
 /**
@@ -14,9 +14,8 @@ import { CATALOGS } from '../i18n/index.js';
  *
  * Source of truth: docs/llm-rutina-prompt.{es,en,be}.md -> `npm run build-guide`
  * -> app/src/data/guideContent.js (generated, committed; never hand-edited).
- * RED until Mokash rewrites the three docs and regenerates the file (AC22-AC27);
- * GREEN after — and a tripwire from then on (AC28: "fails the build if
- * reintroduced").
+ * Written test-first: the three docs were rewritten and the file regenerated
+ * (AC22-AC27); a tripwire since (AC28: "fails the build if reintroduced").
  */
 
 const LOCALES = ['es', 'en', 'be'];
@@ -58,7 +57,7 @@ describe.each(LOCALES)('GUIDE_HTML.%s — no developer vocabulary (AC25, AC28)',
 });
 
 // AC26 — obsolete UI claims (seed list from the currency audit in spec.md; each
-// phrase exists in today's stale docs, so this is red until the rewrite).
+// phrase existed in the stale docs before the rewrite).
 const STALE_UI_CLAIMS = {
   es: [/parte superior de esta pantalla/i, /arriba de esta pantalla/i, /incluir mi progreso/i],
   en: [/top of this screen/i, /this guide screen/i, /same guide screen/i, /include my progress/i, /next to the button/i],
@@ -128,5 +127,15 @@ describe('GUIDE_HTML is regenerated from the docs (npm run build-guide)', () => 
   it.each(LOCALES)('%s matches its markdown source in docs/', (locale) => {
     const md = fs.readFileSync(path.join(ROOT, 'docs', `llm-rutina-prompt.${locale}.md`), 'utf8');
     expect(GUIDE_HTML[locale]).toBe(marked.parse(md));
+  });
+});
+
+// tech-debt-cleanup Gate E (F1 + F29) — the "download schema" card used to show a
+// hand-maintained byte count that had drifted (13 KB shown, 15 KB shipped). The
+// size now comes from the generated file, measured from the schema on disk.
+describe('GUIDE_SCHEMA_BYTES — the size shown in the guide sheet (tech-debt F1)', () => {
+  it('equals the size of data/schema/rutina.schema.json on disk', () => {
+    const onDisk = fs.statSync(path.join(ROOT, 'data', 'schema', 'rutina.schema.json')).size;
+    expect(GUIDE_SCHEMA_BYTES).toBe(onDisk);
   });
 });

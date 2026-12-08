@@ -32,12 +32,12 @@ export const GUIDE_DATA_FILES_BASE_URL =
  * zip" failure this feature removes). `path` mirrors where
  * scripts/copy-static-pages.js copies the file inside dist/
  * (dist/data/schema/rutina.schema.json → 'data/schema/rutina.schema.json'
- * here, combined with GUIDE_DATA_FILES_BASE_URL above). `bytes` is
- * hand-maintained (not build-computed) — same convention the old archive
- * entry used; update it after `data/schema/rutina.schema.json` changes.
+ * here, combined with GUIDE_DATA_FILES_BASE_URL above). The file's size is
+ * deliberately NOT stored here: GuideSheet shows the generated
+ * GUIDE_SCHEMA_BYTES from data/guideContent.js, measured from the schema on
+ * disk by scripts/build-guide-content.js.
  */
 export const GUIDE_SCHEMA_DOWNLOAD = {
   filename: 'rutina.schema.json',
   path: 'data/schema/rutina.schema.json',
-  bytes: 13545,
 };

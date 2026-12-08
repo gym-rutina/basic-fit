@@ -15,6 +15,9 @@ vi.mock('../data/guideContent.js', () => ({
     es: '<p>Cuerpo de la guía</p>',
     be: '<p>Тэкст кіраўніцтва</p>',
   },
+  // Distinctive on purpose: 20480 B = exactly 20 KB, unlike any value a stale
+  // hand-maintained constant could hold (tech-debt F1).
+  GUIDE_SCHEMA_BYTES: 20480,
 }));
 
 const SCHEMA_FILENAME = 'rutina.schema.json';
@@ -100,6 +103,12 @@ describe('GuideSheet — fallback schema download (Q1/R7.2, AC37 migrated from G
     expect(link).not.toBeNull();
     expect(link).toHaveAttribute('download');
     expect(link.getAttribute('href')).toBe(`${BASE_URL}${SCHEMA_PATH}`);
+  });
+
+  it('shows the size of the shipped schema from the generated constant, rounded to KB (tech-debt F1)', () => {
+    render(<GuideSheet locale="en" onClose={() => {}} />);
+    const link = screen.getByText(SCHEMA_FILENAME).closest('a');
+    expect(link.textContent).toContain('20 KB');
   });
 
   it('the row is a single link reachable by an accessible name including the filename', () => {

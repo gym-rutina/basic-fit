@@ -46,6 +46,7 @@ vi.mock('../../data/gyms.js', () => ({
 vi.mock('../../data/guideContent.js', () => ({
   GUIDE_PROMPT: '### OUTPUT\nJSON only.',
   GUIDE_HTML: { en: '<p>Guide body</p>', es: '<p>Cuerpo de la guía</p>', be: '<p>Тэкст</p>' },
+  GUIDE_SCHEMA_BYTES: 15360,
 }));
 
 const CLUB = { clubId: '1ec43550fd654c7d8e23bc6c96cd2ff0', name: 'Alameda', city: 'Málaga' };
