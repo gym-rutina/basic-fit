@@ -34,7 +34,7 @@ Use this filter for every new feature: *does it connect what the user already ha
 |---|---|---|
 | Website hero (headline) | **Your AI writes it. Your gym runs it.** | 36 |
 | Website hero (subline), screenshots, banners | **Harness your Gym Rutina.** | 24 |
-| App Store subtitle (≤ 30) | AI writes it. Your gym runs it | 30 |
+| App Store subtitle (≤ 30) | Your AI writes. Your gym runs. | 30 |
 
 Notes:
 
