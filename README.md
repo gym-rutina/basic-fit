@@ -1,4 +1,4 @@
-# BasicFit Rutina
+# Gym Rutina
 
 > **Your AI writes it. Your gym runs it.**  
 > Harness your Gym Rutina. See [docs/positioning.md](docs/positioning.md).
