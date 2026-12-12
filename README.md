@@ -1,5 +1,8 @@
 # BasicFit Rutina
 
+> **Your AI writes it. Your gym runs it.**  
+> Harness your Gym Rutina. See [docs/positioning.md](docs/positioning.md).
+
 A six-language (EN/ES/BE/FR/NL/DE) equipment catalog and training-routine PWA for BasicFit gyms, covering Matrix Aura series strength machines plus ZIVA free weights and accessories. Includes an offline-capable React PWA for tracking workouts and an LLM-based routine authoring workflow.
 
 ## Overview
