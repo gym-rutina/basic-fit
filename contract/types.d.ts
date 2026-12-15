@@ -1,5 +1,5 @@
 /**
- * TypeScript mirror of openapi.yaml (contract v0.4.0). Hand-maintained; keep in
+ * TypeScript mirror of openapi.yaml (contract v0.5.0). Hand-maintained; keep in
  * step with the contract SemVer (see README.md). These are the WIRE shapes:
  * what travels between the client and the backend. The client-side
  * `BackendClient` interface that returns them lives in the client repo, in
@@ -18,6 +18,8 @@ export type ContractErrorCode =
   | 'email_in_use'
   | 'unauthorized'
   | 'session_expired'
+  | 'invalid_code'
+  | 'account_deletion_pending'
   | 'no_credits'
   | 'plus_required'
   | 'unknown_pack'
@@ -53,12 +55,37 @@ export interface Account {
   credits: number;
   syncEnabled: boolean;
   createdAt: string;
+  /** Present only while a deletion is pending: the request time plus 15 days. Absent otherwise and after a restore. */
+  deletionScheduledFor?: string;
 }
 
 export interface Session {
   token: string;
   expiresAt: string;
   account: Account;
+}
+
+/** POST /v1/account/codes. Mails a one-time six-digit code; used to sign in and to restore. */
+export interface CodeRequest {
+  email: string;
+  /** BCP-47, the language of the code email. A missing or unsupported locale gets the tenant's first locale. */
+  locale?: string;
+}
+
+/** POST /v1/account/codes, 202: seconds until another code may be requested for this email. */
+export interface CodeRequestAccepted {
+  resendAfter: number;
+}
+
+/** POST /v1/account/session. `code` is a six-digit string (leading zeros kept). */
+export interface SessionRequest {
+  email: string;
+  code: string;
+}
+
+/** POST /v1/account/restore (Bearer). A fresh code for the session's own email; never an email. */
+export interface RestoreRequest {
+  code: string;
 }
 
 export interface CreditPack {

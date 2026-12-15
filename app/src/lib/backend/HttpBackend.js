@@ -6,9 +6,12 @@
  *  - attach the tenant, contract-version and bearer headers on every request;
  *  - translate HTTP into BackendError via toBackendError(), so screens never
  *    see a status code and a raw fetch error never escapes;
- *  - on a 401 to an authenticated request: clear the stored session and surface
- *    `session_expired` (a DEGRADE_SILENTLY code, so the caller reverts to
- *    offline).
+ *  - on a 401 to an authenticated request (a dead token: `unauthorized`,
+ *    `session_expired`): clear the stored session and surface `session_expired`
+ *    (a DEGRADE_SILENTLY code, so the caller reverts to offline). The one
+ *    exception is `invalid_code`: a wrong restore code is a bad code, not a
+ *    dead session, so it keeps the session and its own code. The branch is on
+ *    the body `code`, never on the status alone.
  *
  * It has NO club-equipment method: anonymous reports travel through the shipped
  * reportOutbox / reportFlush, the one queue and the one transport.
@@ -46,9 +49,12 @@ export class HttpBackend {
   /**
    * @param {string} path
    * @param {{ method?: string, body?: unknown, auth?: boolean, headers?: Record<string,string>, query?: Record<string,string|undefined> }} [opts]
-   *   auth: false for the requests that precede a session (sign-in, sign-up, public reads).
+   *   auth: false for the requests that precede a session (code requests, code
+   *   sign-in, public reads).
+   * @returns {Promise<{ status: number, payload: any }>} the HTTP status is
+   *   needed by one caller only (signInWithCode: 201 = account created).
    */
-  async _req(path, opts = {}) {
+  async _send(path, opts = {}) {
     const { method = 'GET', body, auth = true, headers = {}, query } = opts;
 
     let url = `${this.baseUrl}${path}`;
@@ -73,7 +79,7 @@ export class HttpBackend {
       throw toBackendError(null, undefined);
     }
 
-    if (res.status === 204) return undefined;
+    if (res.status === 204) return { status: 204, payload: undefined };
 
     let payload;
     try {
@@ -84,9 +90,7 @@ export class HttpBackend {
 
     if (!res.ok) {
       const err = toBackendError(res.status, payload);
-      // A 401 to an authenticated request means the session is gone. An
-      // unauthenticated 401 (a wrong password) keeps its own contract code.
-      if (res.status === 401 && auth) {
+      if (res.status === 401 && auth && err.code !== 'invalid_code') {
         this._session = null;
         clearSession();
         if (err.code !== 'session_expired') {
@@ -95,7 +99,12 @@ export class HttpBackend {
       }
       throw err;
     }
-    return payload;
+    return { status: res.status, payload };
+  }
+
+  /** @see _send. Resolves the payload only. */
+  async _req(path, opts) {
+    return (await this._send(path, opts)).payload;
   }
 
   _setSession(session) {
@@ -109,12 +118,22 @@ export class HttpBackend {
     clearSession();
   }
 
-  // ── account ───────────────────────────────────────────────────────────
-  async signUp(input) {
-    return this._setSession(await this._req('/v1/account', { method: 'POST', body: input, auth: false }));
+  /** Write the account the server just returned into the stored session; token and expiry stay. No session, no write. */
+  _patchAccount(account) {
+    if (this._session) this._setSession({ ...this._session, account });
+    return account;
   }
-  async signIn(input) {
-    return this._setSession(await this._req('/v1/account/session', { method: 'POST', body: input, auth: false }));
+
+  // ── account ───────────────────────────────────────────────────────────
+  /** Mails a code. Serves sign-in and restore; writes nothing to storage. */
+  requestCode(email, locale) {
+    // `locale: undefined` is dropped by JSON.stringify, so it is omitted from the body.
+    return this._req('/v1/account/codes', { method: 'POST', body: { email, locale }, auth: false });
+  }
+  /** `code` goes out verbatim as a string (zeros kept). 201 = this code created the account. */
+  async signInWithCode(email, code) {
+    const { status, payload } = await this._send('/v1/account/session', { method: 'POST', body: { email, code }, auth: false });
+    return { session: this._setSession(payload), created: status === 201 };
   }
   async signOut() {
     try {
@@ -123,15 +142,22 @@ export class HttpBackend {
       this._dropSession();
     }
   }
-  getAccount() {
-    return this._req('/v1/account');
+  async getAccount() {
+    return this._patchAccount(await this._req('/v1/account'));
   }
+  /** Keeps the session: the token still opens account management while the deletion is pending (restoreAccount). */
   async deleteAccount() {
+    const out = await this._req('/v1/account', { method: 'DELETE' });
     try {
-      return await this._req('/v1/account', { method: 'DELETE' });
-    } finally {
-      this._dropSession();
+      await this.getAccount(); // best effort: stores deletionScheduledFor; a 401 here already cleared the session
+    } catch {
+      // The deletion is scheduled either way; the date is refreshed by the next getAccount().
     }
+    return out;
+  }
+  /** Needs a fresh code requested with requestCode(session.account.email). The body never carries an email. */
+  async restoreAccount(code) {
+    return this._patchAccount(await this._req('/v1/account/restore', { method: 'POST', body: { code } }));
   }
 
   // ── credits ───────────────────────────────────────────────────────────

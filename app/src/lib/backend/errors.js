@@ -30,12 +30,15 @@ export class BackendError extends Error {
 /**
  * Codes that mean "act as a signed-out, offline app" rather than "show a
  * problem" (contract/errors.md, rule 1). `unknown_tenant` is a build-config bug:
- * degrade, but also log loudly at the call site.
+ * degrade, but also log loudly at the call site. `account_deletion_pending`
+ * keeps the session (the account can still be restored). `invalid_code` is NOT
+ * here: it is a form error, never a session-gone signal.
  */
 export const DEGRADE_SILENTLY = new Set([
   'backend_unavailable',
   'session_expired',
   'unauthorized',
+  'account_deletion_pending',
   'provider_unavailable',
   'unknown_tenant',
   'not_implemented',
@@ -49,6 +52,18 @@ export const DEGRADE_SILENTLY = new Set([
  */
 export function shouldDegradeSilently(err) {
   return err instanceof BackendError && DEGRADE_SILENTLY.has(err.code);
+}
+
+/**
+ * Seconds the server asks the caller to wait (`details.retryAfter` on a
+ * `rate_limited` error), or null when there is no usable number.
+ * @param {unknown} err
+ * @returns {number | null}
+ */
+export function retryAfterSeconds(err) {
+  if (!(err instanceof BackendError)) return null;
+  const seconds = err.details?.retryAfter;
+  return typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
 }
 
 /**

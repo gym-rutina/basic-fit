@@ -109,7 +109,19 @@ describe('error codes (AC16)', () => {
   it('errors.md states how the watch reads unauthorized and which codes keep its queue', () => {
     const rules = read('contract', 'errors.md').split('## Rules')[1];
     expect(rules).toMatch(/amazfit-gym-rutina/);
-    for (const code of ['unauthorized', 'plus_required', 'sync_not_enabled', 'no_snapshot']) expect(rules).toContain(code);
+    for (const code of ['unauthorized', 'plus_required', 'sync_not_enabled', 'no_snapshot', 'account_deletion_pending']) expect(rules).toContain(code);
+  });
+
+  it('rule 5: account_deletion_pending KEEPS the upload queue; only unauthorized wipes it (account-codes-client AC9, D6/D16)', () => {
+    const rule5 = read('contract', 'errors.md').split('## Rules')[1].split('\n').find((l) => l.startsWith('5. '));
+    const sentences = rule5.split(/(?<=\.)\s+/);
+    const withPending = sentences.filter((s) => s.includes('account_deletion_pending'));
+    expect(withPending.length).toBeGreaterThan(0);
+    for (const s of withPending) {
+      expect(s).toMatch(/keep/i);
+      expect(s).not.toMatch(/wipe/i);
+    }
+    expect(sentences.find((s) => s.includes('`unauthorized`'))).toMatch(/wipe/i);
   });
 });
 

@@ -14,7 +14,7 @@ import { LocalBackend } from './LocalBackend.js';
 import { HttpBackend } from './HttpBackend.js';
 import { resolveCollectorConfig } from '../reportFlush.js';
 
-export { BackendError, shouldDegradeSilently, DEGRADE_SILENTLY } from './errors.js';
+export { BackendError, shouldDegradeSilently, DEGRADE_SILENTLY, retryAfterSeconds } from './errors.js';
 export { SESSION_STORAGE_KEY } from './sessionStorage.js';
 
 /**
