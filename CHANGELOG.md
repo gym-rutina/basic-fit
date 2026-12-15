@@ -5,6 +5,62 @@ client repo (`gym-rutina/basic-fit`), followed by the backend repo
 (`gym-rutina/backend`) pulling the `contract/` subtree to that commit (see
 `README.md` — cross-repo change protocol).
 
+## 0.5.0 — 2026-12-15 — passwordless email-code accounts
+
+Accounts move from email + password to a **six-digit code sent by email**: the
+first valid code for an address creates the account, and a deletion has a
+15-day grace with restore by a fresh code. A breaking change inside 0.x (a MINOR
+bump, see `README.md`), not a major bump: the server's version guard compares
+the major only and `0` stays valid.
+
+- **`POST /v1/account` (sign-up) is removed**, together with the schemas
+  `SignUpRequest` and `SignInRequest`; `/v1/account` keeps `GET` and `DELETE`.
+  There are no passwords any more.
+- **New `POST /v1/account/codes`** — body `CodeRequest {email, locale?}`;
+  `202 {resendAfter: 180}`, the same answer for an email with an account,
+  without one or scheduled for deletion; `400`; `429` (`details.retryAfter` for
+  every cause: 180 s cooldown, hourly cap, daily ceiling, per-client limiter);
+  `503 provider_unavailable` when the mail cannot be sent. The code email is
+  translated for es, en, fr, nl and de; a missing or unsupported `locale` gets
+  the tenant's first locale (basicfit: es); a supported locale with no template
+  yet (be) gets English.
+- **`POST /v1/account/session` now takes `SessionRequest {email, code}`**
+  (`code` pattern `^[0-9]{6}$`): `200` for an existing account, `201` when the
+  code created the account, `400`, `401 invalid_code`, `429`. An account
+  scheduled for deletion signs in normally (`200`, `deletionScheduledFor` set).
+- **`DELETE /v1/account` answers `202 {deletedWithin: "16d"}`** (15-day grace
+  plus up to 24 h to the daily purge; it was `"30d"`), idempotent and
+  restorable. **`Account` gains the optional `deletionScheduledFor`**
+  (date-time), present only while a deletion is pending.
+- **New `POST /v1/account/restore`** — Bearer **and** body `RestoreRequest
+  {code}` (a fresh code requested through `POST /v1/account/codes` for the
+  account's email; the body never carries an email): `200 Account` without
+  `deletionScheduledFor`, `400`, `401` (`unauthorized` / `session_expired` for
+  the token, `invalid_code` for the code), `429`. The attempt counter is shared
+  with `/session`. No `403`: restore is account management.
+- **Two new error codes:** `invalid_code` (401; returned by `/session` and
+  `/restore` for every bad-code cause; never a session-gone signal) and
+  `account_deletion_pending` (403). While an account is scheduled for deletion,
+  every authenticated operation except `GET`/`DELETE /v1/account`,
+  `POST /v1/account/restore` and `DELETE /v1/account/session` answers
+  `403 account_deletion_pending`, for session and device tokens alike, and each
+  such operation now declares a `403`. `401` keeps one meaning: the token is
+  dead. The watch keeps its upload queue on this 403 (`errors.md` rule 5).
+- **`invalid_credentials` and `email_in_use` stay in the enum but are
+  not emitted since 0.5.0**; they are dropped at 1.0.
+- `errors.md`: rows for the two new codes; rule 1 (degrade silently) and rule 5
+  (the watch reads five codes) updated; `provider_unavailable` is a foreground
+  answer on `POST /v1/account/codes`; `rate_limited` documents
+  `details.retryAfter` on `/codes`, `/session` and `/restore`. `types.d.ts`:
+  `CodeRequest`, `CodeRequestAccepted`, `SessionRequest`, `RestoreRequest`,
+  `Account.deletionScheduledFor`.
+- **Order of change:** this public PR first, then the backend runs
+  `git subtree pull` and bumps its `CONTRACT_VERSION` to 0.5.0.
+- **Deployment order:** the backend is deployed before any client build that
+  uses the code flow (a client ahead of its backend meets `404 invalid_request`).
+  No dual-support period and no 0.4.0 route; the watch stays on 0.4.0 and is
+  served because the guard compares the major.
+
 ## 0.4.0 addendum — 2026-12-08 — session-core (no wire change)
 
 - New generated folder `contract/session-core/` (CommonJS, no dependencies):

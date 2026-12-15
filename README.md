@@ -1,7 +1,7 @@
 # contract/ — the client ⇄ backend contract
 
 The single source of truth for what the public PWA (`gym-rutina/basic-fit`) and
-the private multi-tenant backend (`gym-rutina/backend`, not built yet — nothing is deployed) say to each other. It
+the private multi-tenant backend (`gym-rutina/backend`; its account half is built against this contract, nothing is deployed) say to each other. It
 lives in the **public** repo; the backend is to vendor it with `git subtree`.
 The Zepp OS watch app (`amazfit-gym-rutina`, contract ≥ 0.4.0) is a second
 consumer of the `devices` and `watch` operations and vendors `contract/` the
@@ -36,6 +36,20 @@ A server that does not support that major answers **`contract_version_unsupporte
 (HTTP 400, see `errors.md`); the client degrades silently for account features and
 only asks the user to update the app where they explicitly invoked a remote action.
 
+**While the major is 0** (today) the levels above shift down by one: a breaking change
+bumps MINOR, not MAJOR. `0.5.0` removed `POST /v1/account` and replaced the
+password sign-in with email codes, and it is still `0.x`; the client keeps
+sending `X-Contract-Version: 0` and its `CONTRACT_MAJOR` stays `'0'` until a
+`1.0.0` is cut.
+
+The server's version guard compares only the **major** of the header: `0` (what
+the PWA sends), `0.4.0` (the watch) and `0.5.0` are all served, and there is no
+guard on the minor inside 0.x. Compatibility inside 0.x therefore rests on
+**deployment order**: the backend is deployed before any client build that uses
+a new or changed operation (a client ahead of its backend meets
+`404 invalid_request`). There is no dual-support period and no version
+negotiation.
+
 New error codes are a contract change: add the row to `errors.md`, the value to
 the `Error.code` enum in `openapi.yaml` and to `types.d.ts`, then bump the version.
 
@@ -54,6 +68,8 @@ the `Error.code` enum in `openapi.yaml` and to `types.d.ts`, then bump the versi
    request bodies match the vendored contract.
 3. The backend never edits `contract/` in its own tree; a change needed there
    starts at step 1.
+4. **Deploy in the same order** (deployment order, see Versioning): backend
+   first, then the client build that uses the new operations.
 
 ## How the backend vendors `contract/` (git subtree)
 
