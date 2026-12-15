@@ -18,8 +18,9 @@ import { BackendError } from './errors.js';
 afterEach(() => vi.restoreAllMocks());
 
 const REMOTE_METHODS = {
-  signUp: [{ email: 'a@b.c', password: 'x' }],
-  signIn: [{ email: 'a@b.c', password: 'x' }],
+  requestCode: ['a@b.c', 'es'],
+  signInWithCode: ['a@b.c', '000123'],
+  restoreAccount: ['000123'],
   getAccount: [],
   deleteAccount: [],
   getCreditPacks: ['es'],
@@ -48,6 +49,12 @@ describe('LocalBackend', () => {
     expect(typeof b[method], `${method} must exist`).toBe('function');
     await expect(b[method](...args)).rejects.toMatchObject({ code: 'backend_unavailable' });
     await expect(b[method](...args)).rejects.toBeInstanceOf(BackendError);
+  });
+
+  it('has dropped the password methods (account-codes-client AC22)', () => {
+    const b = new LocalBackend();
+    expect('signUp' in b).toBe(false);
+    expect('signIn' in b).toBe(false);
   });
 
   it('signOut is idempotent (already signed out) and resolves', async () => {

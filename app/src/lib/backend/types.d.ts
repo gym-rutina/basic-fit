@@ -47,8 +47,12 @@ export interface BackendClient {
 
   // account
   getSession(): Session | null;
-  signUp(input: { email: string; password: string; locale?: string }): Promise<Session>;
-  signIn(input: { email: string; password: string }): Promise<Session>;
+  /** Mails a six-digit code (sign-in and restore). `locale` is the language of the email. Writes nothing. */
+  requestCode(email: string, locale?: string): Promise<{ resendAfter: number }>;
+  /** `code` is sent verbatim as a string; `created` is true when this code created the account (HTTP 201). */
+  signInWithCode(email: string, code: string): Promise<{ session: Session; created: boolean }>;
+  /** Cancels a pending deletion. `code` is a fresh code requested with `requestCode(getSession().account.email)`. */
+  restoreAccount(code: string): Promise<Account>;
   signOut(): Promise<void>;
   getAccount(): Promise<Account>;
   deleteAccount(): Promise<{ deletedWithin: string }>;

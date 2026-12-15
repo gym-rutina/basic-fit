@@ -27,10 +27,13 @@ export class LocalBackend {
   getSession() {
     return null;
   }
-  signUp() {
+  requestCode() {
     return unavailable();
   }
-  signIn() {
+  signInWithCode() {
+    return unavailable();
+  }
+  restoreAccount() {
     return unavailable();
   }
   /** Already signed out: idempotent, resolves. */

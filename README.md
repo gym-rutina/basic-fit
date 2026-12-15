@@ -325,14 +325,14 @@ The app is, and stays, **fully usable offline with no account and no server**. A
 
 | Variable | Meaning |
 |---|---|
-| `VITE_BACKEND_URL` | Base URL of the backend. Must be `https://…`, or `http://localhost` / `http://127.0.0.1` for development. Unset or invalid → **no backend**. |
+| `VITE_BACKEND_URL` | Base URL of the backend. Must be `https://…`, or `http://localhost` / `http://127.0.0.1` for development. The real value is the backend's custom domain, set at build time (never committed). Unset or invalid → **no backend**. |
 | `VITE_TENANT_ID` | Which tenant the build belongs to; sent as `X-Tenant-Id`. Defaults to `basicfit`. |
 
-With `VITE_BACKEND_URL` unset (the default, and what ships today) **nothing changes**: the app uses `LocalBackend` — the offline app — which makes no request, stores nothing, and renders nothing new. No account, sign-in or purchase screen exists yet; the code that would call a backend (`app/src/lib/backend/`) is a seam with no UI on top of it.
+With `VITE_BACKEND_URL` unset (the default, and what ships today) **nothing changes**: the app uses `LocalBackend` — the offline app — which makes no request, stores nothing, and renders nothing new. No account, sign-in or purchase screen exists yet; the code that would call a backend (`app/src/lib/backend/`) is a seam with no UI on top of it. The seam already carries the passwordless code flow of contract 0.5.0 (`requestCode`, `signInWithCode`, `restoreAccount`): an account is created by its first valid emailed code, a deletion has a 15-day grace, and restoring a pending deletion needs a fresh code emailed to the account.
 
 The anonymous "this machine is not at my club" reports (Catalog and active session) keep their own single queue and transport (`reportOutbox` → `reportFlush`). They are sent only when `VITE_BACKEND_URL` is valid, carry exactly six fields (`reportId`, `clubId`, `equipmentId`, `signal`, `method`, `reportedAt`) and nothing that identifies a person or a device.
 
-The wire format — endpoints, error codes, the report shape — is defined once, in [`contract/`](contract/README.md) (versioned with SemVer). `contract/` also carries two generated cores, `rutina-core/` (the rutina validator + schema) and `session-core/` (next-day rotation, session reducer, exercise key), both rebuilt by `npm run build:contract`. The backend is a separate private repository (`gym-rutina/backend`) that is not built yet; when it exists it will vendor `contract/` with `git subtree`. Nothing is deployed and `servers:` in the contract is a placeholder host. This repository never contains server code, keys or a live URL.
+The wire format — endpoints, error codes, the report shape — is defined once, in [`contract/`](contract/README.md) (versioned with SemVer; the current version is 0.5.0). `contract/` also carries two generated cores, `rutina-core/` (the rutina validator + schema) and `session-core/` (next-day rotation, session reducer, exercise key), both rebuilt by `npm run build:contract`. The backend is a separate private repository (`gym-rutina/backend`) that vendors `contract/` with `git subtree`; its account half is built against 0.5.0 and the backend is deployed before any client build that uses the code flow. Nothing is deployed yet and `servers:` in the contract is a placeholder host. This repository never contains server code, keys or a live URL.
 
 ## Languages
 

@@ -1,18 +1,19 @@
 openapi: 3.1.0
 info:
   title: gym-rutina — Backend API (multi-tenant, white-label)
-  version: 0.4.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
+  version: 0.5.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
   description: >
     Contract between the public PWA client (`gym-rutina/basic-fit`; BasicFit is the
     first tenant's client) and the private multi-tenant backend
     (`gym-rutina/backend`). This directory is the single source of truth: the
     backend vendors it by `git subtree` (see README.md).
 
-    STATUS: bootstrap. Only `GET /v1/health`, `GET /v1/tenant/config` and
-    `POST /v1/club-equipment/reports` are implemented on the backend; every
-    other operation is answered with `501 not_implemented` until the feature
-    that owns it lands. Operations marked `x-status: draft` have bodies that
-    are a first sketch and WILL be refined (a MINOR bump); only the fields
+    STATUS: bootstrap. `GET /v1/health`, `GET /v1/tenant/config`,
+    `POST /v1/club-equipment/reports` and, from 0.5.0, the account operations
+    (`/v1/account*`: passwordless email codes) are implemented on the backend;
+    every other operation is answered with `501 not_implemented` until the
+    feature that owns it lands. Operations marked `x-status: draft` have bodies
+    that are a first sketch and WILL be refined (a MINOR bump); only the fields
     their tests pin are stable.
 
     WATCH: a second client — the Zepp OS watch app (`amazfit-gym-rutina`) —
@@ -93,7 +94,7 @@ paths:
                 required: [status, contractVersion]
                 properties:
                   status: { type: string, enum: [ok] }
-                  contractVersion: { type: string, example: "0.4.0" }
+                  contractVersion: { type: string, example: "0.5.0" }
                   equipmentCatalogueVersion:
                     type: [string, 'null']
                     description: >
@@ -158,23 +159,16 @@ paths:
     parameters:
       - $ref: '#/components/parameters/TenantId'
       - $ref: '#/components/parameters/ContractVersion'
-    post:
-      tags: [account]
-      summary: Create an account. Minimum fields only.
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SignUpRequest' }
-      responses:
-        '201': { $ref: '#/components/responses/Session' }
-        '400': { $ref: '#/components/responses/Error' }
-        '409': { $ref: '#/components/responses/Error' }   # email_in_use
-        '429': { $ref: '#/components/responses/Error' }
     get:
       tags: [account]
-      summary: Current account snapshot (email, credit balance, sync-enabled flag).
+      summary: >
+        Current account snapshot (email, credit balance, sync-enabled flag and,
+        while a deletion is pending, the date it will happen).
+      description: >
+        Account management: it keeps working while the account is scheduled for
+        deletion (`deletionScheduledFor` is then set), which is how a client
+        learns the date. After the purge the token no longer exists and the
+        answer is `401 unauthorized`.
       responses:
         '200':
           description: OK
@@ -185,19 +179,77 @@ paths:
     delete:
       tags: [account]
       summary: >
-        Delete the account and all server-side data (GDPR Art. 17). Local device
-        data is untouched. Idempotent.
+        Schedule the deletion of the account and all server-side data (GDPR
+        Art. 17) after a 15-day grace period. Local device data is untouched.
+        Idempotent and restorable.
+      description: >
+        The account stays restorable for 15 days (`POST /v1/account/restore`)
+        and is then deleted for good by the next daily purge, so the body
+        states `deletedWithin: "16d"` (15 days plus up to 24 hours). During the
+        grace the session token keeps working, but only for account management
+        (`GET` and `DELETE /v1/account`, `POST /v1/account/restore`,
+        `DELETE /v1/account/session`): every other authenticated operation
+        answers `403 account_deletion_pending`, and `GET /v1/account` reports
+        `deletionScheduledFor`. Idempotent: a repeated DELETE during the grace
+        answers the same `202` and does not move the date. After the purge the
+        token no longer exists: `401 unauthorized`.
       responses:
         '202':
-          description: Deletion scheduled; body states the completion window.
+          description: Deletion scheduled (15-day grace); the body states the completion window.
           content:
             application/json:
               schema:
                 type: object
                 required: [deletedWithin]
                 properties:
-                  deletedWithin: { type: string, example: "30d" }
+                  deletedWithin: { type: string, example: "16d" }
         '401': { $ref: '#/components/responses/Error' }
+
+  /v1/account/codes:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    post:
+      tags: [account]
+      summary: >
+        Email a one-time six-digit code. Creates nothing; the answer is the same
+        whether or not the account exists.
+      description: >
+        The code signs in (`POST /v1/account/session`; the first valid code for
+        an address creates its account) or restores an account scheduled for
+        deletion (`POST /v1/account/restore`, for the session's own email). The
+        answer, `202 {resendAfter}` (seconds until the next code may be
+        requested), is identical for an email with an account, without one, or
+        with one scheduled for deletion, and a code is sent in all three cases.
+        A new code invalidates the previous one for that email; a code is valid
+        for 10 minutes. Limits answer `429 rate_limited` with
+        `details.retryAfter` (seconds) for every cause: the 180-second resend
+        cooldown per email, an hourly cap per email, a daily ceiling per tenant
+        (seconds to 00:00 UTC) and a per-client limiter. A malformed email or an
+        unknown field is `400 invalid_request`. When the mail cannot be sent the
+        answer is `503 provider_unavailable`: no code is kept and the per-email and per-tenant counters are given back (only the per-client limiter stays charged).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CodeRequest' }
+      responses:
+        '202':
+          description: Accepted. The same answer whatever the state of the account.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resendAfter]
+                properties:
+                  resendAfter:
+                    type: integer
+                    example: 180
+                    description: Seconds until another code may be requested for this email.
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request
+        '429': { $ref: '#/components/responses/Error' }   # rate_limited; details.retryAfter
+        '503': { $ref: '#/components/responses/Error' }   # provider_unavailable
 
   /v1/account/session:
     parameters:
@@ -205,23 +257,80 @@ paths:
       - $ref: '#/components/parameters/ContractVersion'
     post:
       tags: [account]
-      summary: Sign in — exchange credentials for a session token.
+      summary: >
+        Sign in with an emailed code. The first valid code for an address
+        creates the account.
+      description: >
+        Body `{email, code}`: the six-digit code mailed by
+        `POST /v1/account/codes`. `200` for an existing account, `201` when
+        this code created the account. An account scheduled for deletion signs
+        in normally (`200`, `account.deletionScheduledFor` set). A wrong,
+        expired, already used, superseded or exhausted code, and an address that
+        never asked for one, all get the same answer, `401 invalid_code` (no
+        oracle); nothing is created. A code is single use and five wrong
+        attempts burn it (the attempt counter is shared with
+        `POST /v1/account/restore`). A malformed body is `400 invalid_request`;
+        limits answer `429 rate_limited` with `details.retryAfter`.
       security: []
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/SignInRequest' }
+            schema: { $ref: '#/components/schemas/SessionRequest' }
       responses:
-        '200': { $ref: '#/components/responses/Session' }
-        '401': { $ref: '#/components/responses/Error' }   # invalid_credentials
-        '429': { $ref: '#/components/responses/Error' }
+        '200': { $ref: '#/components/responses/Session' }   # existing account
+        '201': { $ref: '#/components/responses/Session' }   # account created by this code
+        '400': { $ref: '#/components/responses/Error' }     # invalid_request
+        '401': { $ref: '#/components/responses/Error' }     # invalid_code
+        '429': { $ref: '#/components/responses/Error' }     # rate_limited; details.retryAfter
     delete:
       tags: [account]
       summary: Sign out — revoke the current session token. Local data intact.
       responses:
         '204': { description: Signed out. }
         '401': { $ref: '#/components/responses/Error' }
+
+  /v1/account/restore:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ContractVersion'
+    post:
+      tags: [account]
+      summary: >
+        Cancel a pending account deletion with a fresh emailed code.
+        Idempotent.
+      description: >
+        Needs the session token (Bearer) AND a fresh code: request it with
+        `POST /v1/account/codes` for the account's email, then send `{code}`
+        here. The body never carries an email; the server verifies the code
+        against the session's own account. A code just used by
+        `POST /v1/account/session` cannot be used again, so a restore after a
+        sign-in needs a new code (the 180-second cooldown applies). Order of
+        checks: the token (`401 unauthorized` or `session_expired`), then the
+        body (`400 invalid_request`), then the code (`401 invalid_code`, one
+        answer for every bad-code cause; five wrong attempts burn the code,
+        counted together with `/session`). The answer is `200 Account`, without
+        `deletionScheduledFor` once the deletion is cancelled; on an account
+        that is not scheduled the code is still verified and consumed and the
+        answer is `200 Account` unchanged. This is account management: it is
+        never answered with `403 account_deletion_pending`. After the purge the
+        token no longer exists: `401 unauthorized`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RestoreRequest' }
+      responses:
+        '200':
+          description: >
+            OK. The account, without `deletionScheduledFor` after a restore
+            (also returned for an account that was not scheduled).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request
+        '401': { $ref: '#/components/responses/Error' }   # unauthorized | session_expired (token), invalid_code (code)
+        '429': { $ref: '#/components/responses/Error' }   # rate_limited; details.retryAfter
 
   # ────────────────────────────── credits ──────────────────────────────
   /v1/credits:
@@ -238,6 +347,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CreditBalance' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   /v1/credits/checkout:
     parameters:
@@ -276,6 +386,7 @@ paths:
                   expiresAt: { type: string, format: date-time }
         '400': { $ref: '#/components/responses/Error' }   # unknown_pack
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   /v1/credits/packs:
     parameters:
@@ -314,6 +425,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Subscription' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   /v1/subscription/checkout:
     parameters:
@@ -339,6 +451,7 @@ paths:
               schema: { $ref: '#/components/schemas/HostedUrl' }
         '400': { $ref: '#/components/responses/Error' }   # consent_required, invalid_request, unknown_pack
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   /v1/subscription/portal:
     parameters:
@@ -357,6 +470,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/HostedUrl' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   # ───────────────────────────── withdrawals ───────────────────────────
   /v1/withdrawals:
@@ -382,6 +496,7 @@ paths:
               schema: { $ref: '#/components/schemas/WithdrawalAcknowledgement' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   # ─────────────────────────────── webhooks ────────────────────────────
   /v1/webhooks/stripe:
@@ -433,6 +548,7 @@ paths:
         '400': { $ref: '#/components/responses/Error' }   # invalid_intake, health_consent_required
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # no_credits
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
         '429': { $ref: '#/components/responses/Error' }   # per-account daily ceiling
 
   /v1/generations/{jobId}:
@@ -457,6 +573,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/GenerationJob' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
         '404': { $ref: '#/components/responses/Error' }
 
   # ─────────────────────────────── sync ────────────────────────────────
@@ -478,6 +595,7 @@ paths:
               schema: { $ref: '#/components/schemas/SyncSnapshot' }
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
         '404': { $ref: '#/components/responses/Error' }   # no_snapshot
         '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
     put:
@@ -510,6 +628,7 @@ paths:
                   storedAt: { type: string, format: date-time }
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
         '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
         '412':
           description: Revision mismatch — server snapshot returned for client-side merge.
@@ -543,6 +662,7 @@ paths:
                 properties: { enabled: { type: boolean } }
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   # ─────────────────────────── devices (pairing) ───────────────────────
   /v1/devices/pairings:
@@ -656,6 +776,7 @@ paths:
         '400': { $ref: '#/components/responses/Error' }   # invalid_pairing_code, invalid_request
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
         '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
         '429': { $ref: '#/components/responses/Error' }   # rate_limited
 
@@ -680,6 +801,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Device' }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   /v1/devices/{deviceId}:
     parameters:
@@ -702,6 +824,7 @@ paths:
       responses:
         '204': { description: Revoked. }
         '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   # ──────────────────────────────── watch ──────────────────────────────
   /v1/watch/bundle:
@@ -737,6 +860,7 @@ paths:
         '304': { description: Unchanged since the given revision. }
         '401': { $ref: '#/components/responses/Error' }   # unauthorized — revoked or unknown device token
         '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending — keep the queue
         '404': { $ref: '#/components/responses/Error' }   # no_snapshot — the PWA has not pushed yet
         '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
 
@@ -789,6 +913,7 @@ paths:
         '400': { $ref: '#/components/responses/Error' }   # invalid_request
         '401': { $ref: '#/components/responses/Error' }   # unauthorized — revoked or unknown device token
         '402': { $ref: '#/components/responses/Error' }   # plus_required — keep the queue
+        '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending — keep the queue
         '404': { $ref: '#/components/responses/Error' }   # no_snapshot — keep the queue
         '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled — keep the queue
         '413': { $ref: '#/components/responses/Error' }   # snapshot_too_large
@@ -832,7 +957,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: Session token from POST /v1/account or POST /v1/account/session.
+      description: Session token from `POST /v1/account/session`.
     deviceAuth:
       type: http
       scheme: bearer
@@ -900,10 +1025,12 @@ components:
           enum:
             - invalid_request
             - unknown_tenant                # X-Tenant-Id missing / unknown / inactive
-            - invalid_credentials
-            - email_in_use
+            - invalid_credentials           # not emitted since 0.5.0
+            - email_in_use                  # not emitted since 0.5.0
             - unauthorized
             - session_expired
+            - invalid_code                  # 401: wrong, expired, used, superseded or exhausted email code, or none requested (/session, /restore)
+            - account_deletion_pending      # 403: account scheduled for deletion, any operation except account management
             - no_credits
             - plus_required                 # Plus-only feature without an active Plus
             - unknown_pack
@@ -932,22 +1059,40 @@ components:
             Diagnostic data, never PII or secrets. e.g. `retryAfter` (seconds)
             for rate_limited, the validator error list for generation_failed.
 
-    SignUpRequest:
+    CodeRequest:
       type: object
-      required: [email, password]
+      required: [email]
       additionalProperties: false      # every field must be justifiable
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 10 }
-        locale: { type: string, description: BCP-47; sets receipt + email language. }
+        locale:
+          type: string
+          description: >
+            BCP-47; the language of the code email. es, en, fr, nl and de are
+            translated. A missing or unsupported locale gets the tenant's first
+            locale (basicfit: es); a supported locale that has no template yet
+            (as built: be) gets the English text.
 
-    SignInRequest:
+    SessionRequest:
       type: object
-      required: [email, password]
+      required: [email, code]
       additionalProperties: false
       properties:
         email: { type: string, format: email }
-        password: { type: string }
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+          description: The six-digit code from the email, sent as a string (leading zeros kept).
+
+    RestoreRequest:
+      type: object
+      required: [code]
+      additionalProperties: false      # no email: the server uses the session's account
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+          description: A fresh six-digit code requested through `POST /v1/account/codes` for the account's email.
 
     Account:
       type: object
@@ -958,6 +1103,13 @@ components:
         credits: { type: integer, minimum: 0 }
         syncEnabled: { type: boolean }
         createdAt: { type: string, format: date-time }
+        deletionScheduledFor:
+          type: string
+          format: date-time
+          description: >
+            Present only while a deletion requested by `DELETE /v1/account` is
+            pending: the moment after which the account may be purged (the
+            request time plus 15 days). Absent otherwise, and after a restore.
 
     CreditBalance:
       type: object

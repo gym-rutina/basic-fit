@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BackendError, DEGRADE_SILENTLY, shouldDegradeSilently, toBackendError } from './errors.js';
+import { BackendError, DEGRADE_SILENTLY, shouldDegradeSilently, toBackendError, retryAfterSeconds } from './errors.js';
 
 /**
  * backend-bootstrap AC11 (tech-plan.md §2 D7) — the error taxonomy of the
@@ -33,7 +33,7 @@ describe('BackendError', () => {
 });
 
 describe('DEGRADE_SILENTLY (AC11, contract errors.md rule 1)', () => {
-  it.each(['backend_unavailable', 'session_expired', 'unauthorized', 'provider_unavailable', 'unknown_tenant', 'not_implemented', 'plus_required'])(
+  it.each(['backend_unavailable', 'session_expired', 'unauthorized', 'provider_unavailable', 'unknown_tenant', 'not_implemented', 'plus_required', 'account_deletion_pending'])(
     'includes %s',
     (code) => {
       expect(DEGRADE_SILENTLY.has(code)).toBe(true);
@@ -41,7 +41,7 @@ describe('DEGRADE_SILENTLY (AC11, contract errors.md rule 1)', () => {
     }
   );
 
-  it.each(['no_credits', 'invalid_request', 'generation_failed', 'rate_limited', 'internal', 'consent_required'])(
+  it.each(['no_credits', 'invalid_request', 'generation_failed', 'rate_limited', 'internal', 'consent_required', 'invalid_code'])(
     'does NOT include %s — those are real, user-visible outcomes',
     (code) => {
       expect(shouldDegradeSilently(new BackendError(code, 'x'))).toBe(false);
@@ -76,5 +76,28 @@ describe('toBackendError', () => {
   it('branches on the body code, not the HTTP status', () => {
     expect(toBackendError(200, { code: 'not_implemented', message: 'x' }).code).toBe('not_implemented');
     expect(toBackendError(418, { code: 'plus_required', message: 'x' }).code).toBe('plus_required');
+  });
+});
+
+describe('retryAfterSeconds (account-codes-client AC17)', () => {
+  it('returns details.retryAfter when it is a non-negative number', () => {
+    expect(retryAfterSeconds(new BackendError('rate_limited', 'x', { retryable: true, details: { retryAfter: 42 } }))).toBe(42);
+    expect(retryAfterSeconds(new BackendError('rate_limited', 'x', { details: { retryAfter: 0 } }))).toBe(0);
+  });
+
+  it.each([
+    ['a negative number', { retryAfter: -1 }],
+    ['a string', { retryAfter: '30' }],
+    ['NaN', { retryAfter: NaN }],
+    ['no retryAfter', { other: 1 }],
+    ['no details', undefined],
+  ])('is null for %s', (_label, details) => {
+    expect(retryAfterSeconds(new BackendError('rate_limited', 'x', { details }))).toBeNull();
+  });
+
+  it('is null for anything that is not a BackendError', () => {
+    expect(retryAfterSeconds(new TypeError('x'))).toBeNull();
+    expect(retryAfterSeconds(null)).toBeNull();
+    expect(retryAfterSeconds({ details: { retryAfter: 5 } })).toBeNull();
   });
 });
