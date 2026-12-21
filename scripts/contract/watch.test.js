@@ -4,7 +4,7 @@ import { read, loadOpenApi, resolvePointer, errorsMdCodes, typesErrorCodes } fro
 import { DIFFICULTY_TOKENS } from '../../app/src/lib/difficulty.js';
 
 /**
- * Contract 0.4.0 — the Zepp OS watch client (amazfit-gym-rutina,
+ * Contract 0.4.0 — the Zepp OS watch client (gym-rutina/amazfit,
  * feature watch-session-logger AC16/AC18). Pins what the watch and the backend
  * both build against: pairing without an account, a device token that only the
  * watch operations accept, and a session shape that stays the PWA's.
@@ -108,7 +108,7 @@ describe('error codes (AC16)', () => {
 
   it('errors.md states how the watch reads unauthorized and which codes keep its queue', () => {
     const rules = read('contract', 'errors.md').split('## Rules')[1];
-    expect(rules).toMatch(/amazfit-gym-rutina/);
+    expect(rules).toMatch(/gym-rutina\/amazfit/);
     for (const code of ['unauthorized', 'plus_required', 'sync_not_enabled', 'no_snapshot', 'account_deletion_pending']) expect(rules).toContain(code);
   });
 

@@ -5,6 +5,52 @@ client repo (`gym-rutina/basic-fit`), followed by the backend repo
 (`gym-rutina/backend`) pulling the `contract/` subtree to that commit (see
 `README.md` — cross-repo change protocol).
 
+## 0.6.0 — 2026-12-21 — watch endpoints as built, and an optional account hint
+
+The backend now implements the `devices` and `watch` operations (deployed to
+staging). Building them showed what the 0.4.0 drafts left open; this entry
+writes the server's real behaviour into the contract. A MINOR bump inside 0.x:
+one tightening (the push bounds) and one optional field.
+
+- **`POST /v1/watch/sessions` is bounded.** `WatchSession.exercises` gets
+  `maxItems: 100`; `rutinaId`, `rutinaName`, `phaseName`, `dayLabel` and each
+  exercise's `equipmentId`, `name` and `reps` get `maxLength: 500` (characters).
+  The description states the 512 KiB request body limit and that any of these
+  bounds is `400 invalid_request` for the whole batch. The 20-session limit
+  (`maxItems: 20`) is unchanged. `413 snapshot_too_large` was already declared;
+  the description now says it writes nothing and that the size limit is a
+  server setting, not a contract number.
+- **`DeviceCredential` gains the optional `accountHint`** — the masked e-mail
+  (`a***@gmail.com`) of the account the watch was just linked to, delivered
+  once with the token, so a wrong-account link is visible before any push.
+  Clients that do not know the field ignore it; the server does not emit it
+  until it implements this version of the contract.
+- **`GET /v1/watch/bundle` text only:** `If-None-Match` accepts the bare
+  revision, `"revision"` and `W/"revision"`, anything else is no match;
+  `revision` changes on any snapshot change including the watch's own push;
+  no `ETag` header is sent; no active rutina is `200` with `rutina: null`.
+  `recentSessions` is newest first by `startedAt`. `WatchRutina` text is not
+  bounded. (`exerciseKey` is `""` and `recent` skips entries without a weight
+  where the exercise cannot be tracked.)
+- **`POST /v1/devices/claim` text only:** Plus and sync are checked before the
+  code; every attempt that reaches the code counts toward the per-account rate
+  limit; `429` carries `details.retryAfter`.
+- **`deviceAuth` text only:** a device token unused for 180 days stops working
+  (`401`); deleting an account deletes its devices; a claimed pairing whose
+  token was never collected leaves a device in the user's list.
+- `errors.md`: `pairing_expired` says the watch renews on one tap.
+  `README.md`, the `servers:` list and the `STATUS:` paragraph in
+  `openapi.yaml` no longer say that nothing is deployed. `types.d.ts`:
+  `DeviceCredential.accountHint?`.
+- **Wording only:** the watch app is named by its repository,
+  `gym-rutina/amazfit`, instead of `amazfit-gym-rutina`, in `README.md`,
+  `errors.md` rule 5, the `openapi.yaml` description and the 0.4.0 entry below.
+- **Order of change:** this public PR first, then the backend runs
+  `git subtree pull` and bumps its `CONTRACT_VERSION` to 0.6.0.
+- **Deployment order:** the backend is already deployed with the 0.5.0 text and
+  enforces every bound above, so no client build waits on it. It emits
+  `accountHint` only after a later backend release.
+
 ## 0.5.0 — 2026-12-15 — passwordless email-code accounts
 
 Accounts move from email + password to a **six-digit code sent by email**: the
@@ -72,7 +118,7 @@ the major only and `0` stays valid.
 
 ## 0.4.0 — 2026-11-26 — watch pairing and watch sync
 
-A second client: the Zepp OS watch app (`amazfit-gym-rutina`, Plus only). All
+A second client: the Zepp OS watch app (`gym-rutina/amazfit`, Plus only). All
 new operations are `x-status: draft`.
 
 - **New security scheme `deviceAuth`:** a device token, scoped to the `watch`
