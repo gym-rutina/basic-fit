@@ -42,6 +42,9 @@ one tightening (the push bounds) and one optional field.
   `README.md`, the `servers:` list and the `STATUS:` paragraph in
   `openapi.yaml` no longer say that nothing is deployed. `types.d.ts`:
   `DeviceCredential.accountHint?`.
+- **Wording only:** the watch app is named by its repository,
+  `gym-rutina/amazfit`, instead of `amazfit-gym-rutina`, in `README.md`,
+  `errors.md` rule 5, the `openapi.yaml` description and the 0.4.0 entry below.
 - **Order of change:** this public PR first, then the backend runs
   `git subtree pull` and bumps its `CONTRACT_VERSION` to 0.6.0.
 - **Deployment order:** the backend is already deployed with the 0.5.0 text and
@@ -115,7 +118,7 @@ the major only and `0` stays valid.
 
 ## 0.4.0 — 2026-11-26 — watch pairing and watch sync
 
-A second client: the Zepp OS watch app (`amazfit-gym-rutina`, Plus only). All
+A second client: the Zepp OS watch app (`gym-rutina/amazfit`, Plus only). All
 new operations are `x-status: draft`.
 
 - **New security scheme `deviceAuth`:** a device token, scoped to the `watch`

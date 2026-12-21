@@ -17,7 +17,7 @@ info:
     that are a first sketch and WILL be refined (a MINOR bump); only the fields
     their tests pin are stable.
 
-    WATCH: a second client — the Zepp OS watch app (`amazfit-gym-rutina`) —
+    WATCH: a second client — the Zepp OS watch app (`gym-rutina/amazfit`) —
     talks to the `devices` and `watch` operations only. It never signs in: it
     is linked to an account by a pairing code the user enters in the PWA, and
     then holds a scoped, revocable device token (`deviceAuth`). The watch's
