@@ -1,5 +1,5 @@
 /**
- * TypeScript mirror of openapi.yaml (contract v0.5.0). Hand-maintained; keep in
+ * TypeScript mirror of openapi.yaml (contract v0.6.0). Hand-maintained; keep in
  * step with the contract SemVer (see README.md). These are the WIRE shapes:
  * what travels between the client and the backend. The client-side
  * `BackendClient` interface that returns them lives in the client repo, in
@@ -241,6 +241,8 @@ export interface PairingPending {
 export interface DeviceCredential {
   status: 'claimed';
   deviceToken: string;
+  /** Optional (0.6.0): the linked account, masked, e.g. `a***@gmail.com`. Shown once on the watch's "linked" screen. */
+  accountHint?: string;
   device: Device;
 }
 

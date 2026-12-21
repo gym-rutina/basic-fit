@@ -1,7 +1,7 @@
 # contract/ — the client ⇄ backend contract
 
 The single source of truth for what the public PWA (`gym-rutina/basic-fit`) and
-the private multi-tenant backend (`gym-rutina/backend`; its account half is built against this contract, nothing is deployed) say to each other. It
+the private multi-tenant backend (`gym-rutina/backend`; its account, devices and watch operations are built against this contract and deployed to staging) say to each other. It
 lives in the **public** repo; the backend is to vendor it with `git subtree`.
 The Zepp OS watch app (`amazfit-gym-rutina`, contract ≥ 0.4.0) is a second
 consumer of the `devices` and `watch` operations and vendors `contract/` the
