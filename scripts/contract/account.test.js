@@ -28,9 +28,9 @@ const rules = () => read('contract', 'errors.md').split('## Rules')[1] ?? '';
 const rule = (n) => rules().split('\n').find((l) => l.startsWith(`${n}. `)) ?? '';
 
 describe('version and changelog (AC1)', () => {
-  it('openapi.yaml info.version is 0.5.0 and types.d.ts says v0.5.0', () => {
-    expect(doc().info.version).toBe('0.5.0');
-    expect(read('contract', 'types.d.ts').slice(0, 300)).toContain('v0.5.0');
+  it('openapi.yaml info.version is 0.6.0 and types.d.ts says v0.6.0', () => {
+    expect(doc().info.version).toBe('0.6.0');
+    expect(read('contract', 'types.d.ts').slice(0, 300)).toContain('v0.6.0');
   });
 
   it('CHANGELOG has a dated 0.5.0 entry ahead of 0.4.0 that never mentions session-core in its heading', () => {

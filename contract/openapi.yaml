@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gym-rutina — Backend API (multi-tenant, white-label)
-  version: 0.5.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
+  version: 0.6.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
   description: >
     Contract between the public PWA client (`gym-rutina/basic-fit`; BasicFit is the
     first tenant's client) and the private multi-tenant backend
@@ -9,8 +9,9 @@ info:
     backend vendors it by `git subtree` (see README.md).
 
     STATUS: bootstrap. `GET /v1/health`, `GET /v1/tenant/config`,
-    `POST /v1/club-equipment/reports` and, from 0.5.0, the account operations
-    (`/v1/account*`: passwordless email codes) are implemented on the backend;
+    `POST /v1/club-equipment/reports`, the account operations (`/v1/account*`,
+    from 0.5.0: passwordless email codes) and, from 0.6.0, the `devices` and
+    `watch` operations are implemented on the backend and deployed to staging;
     every other operation is answered with `501 not_implemented` until the
     feature that owns it lands. Operations marked `x-status: draft` have bodies
     that are a first sketch and WILL be refined (a MINOR bump); only the fields
@@ -51,7 +52,11 @@ info:
 
 servers:
   - url: https://api.example.invalid        # placeholder, never a live host; set per environment via VITE_BACKEND_URL
-    description: placeholder (nothing is deployed)
+    description: placeholder host; the real host is set per environment
+  - url: https://api-staging.gym-rutina.com
+    description: staging (deployed; the watch and PWA device runs use it)
+  - url: https://api.gym-rutina.com
+    description: production (reserved; not released yet)
 
 tags:
   - name: account
@@ -752,11 +757,14 @@ paths:
       x-status: draft
       summary: The signed-in PWA user claims a pairing code shown on their watch.
       description: >
-        Links the watch to the caller's account. Requires Plus and sync enabled:
-        the watch reads from and merges into the account's sync snapshot, so
-        without sync there is nothing to link to. An unknown, expired or
-        already-claimed code is one indistinguishable `invalid_pairing_code`.
-        Claim attempts are rate-limited per account (`rate_limited`).
+        Links the watch to the caller's account. Requires Plus and sync enabled,
+        and both are checked BEFORE the code is looked at, so `402 plus_required`
+        and `409 sync_not_enabled` never depend on the code: the watch reads from
+        and merges into the account's sync snapshot, so without sync there is
+        nothing to link to. An unknown, expired or already-claimed code is one
+        indistinguishable `invalid_pairing_code`. Every attempt that reaches the
+        code counts toward the per-account rate limit (`rate_limited`, `429` with
+        `details.retryAfter` in seconds).
       requestBody:
         required: true
         content:
@@ -841,9 +849,14 @@ paths:
         Only the ACTIVE rutina, a short session tail for next-day rotation and
         per-exercise stats for weight pre-fill and the last-3 trend. Never the
         backup envelope, never `settings` (so never the club invite link), never
-        other rutinas. `If-None-Match` with the `revision` the watch already
-        holds answers `304` with no body — the transfer goes over Bluetooth.
-        Requires Plus.
+        other rutinas. `If-None-Match` takes the `revision` the watch already
+        holds, bare, as `"revision"` or as `W/"revision"`; any other value
+        (wildcard, list, empty) is no match and answers `200`. A match answers
+        `304` with no body — the transfer goes over Bluetooth. No `ETag`
+        response header is sent; the revision is in the body. The `revision`
+        changes on any snapshot change, including the watch's own push, so the
+        pull right after a push is a `200`. A library with no active rutina is a
+        `200` with `rutina: null`, not an error. Requires Plus.
       security:
         - deviceAuth: []
       parameters:
@@ -888,6 +901,13 @@ paths:
         the snapshot `revision`. Idempotent: re-pushing an accepted session
         changes nothing. The watch drops a session from its queue only once its
         id is in `accepted`. Requires Plus.
+
+        BOUNDS: at most 20 sessions per request, at most 100 exercises per
+        session, every free-text field at most 500 characters, and a request
+        body of at most 512 KiB (`400 invalid_request` over any of them; the
+        batch is not split). A merge that would grow the stored snapshot past
+        the server's size limit is `413 snapshot_too_large` and writes nothing;
+        the limit is a server setting, not a contract number.
       security:
         - deviceAuth: []
       requestBody:
@@ -965,7 +985,12 @@ components:
         Device token from `POST /v1/devices/pairings/{pairingId}/token`. Scoped
         to the `watch` operations; every other operation rejects it with
         `unauthorized`. Revocable via `DELETE /v1/devices/{deviceId}`. Never
-        written into a backup or a sync snapshot.
+        written into a backup or a sync snapshot. A token that has not been
+        used for 180 days stops working (`401 unauthorized`; the watch wipes its
+        link, as for a revocation), and so does a token whose account is
+        deleted: deleting an account deletes its devices. A claimed pairing
+        whose token the watch never collected leaves a device in the user's
+        list; the user revokes it.
 
   parameters:
     TenantId:
@@ -1352,6 +1377,14 @@ components:
       properties:
         status: { type: string, enum: [claimed] }
         deviceToken: { type: string, description: Bearer for deviceAuth. Delivered once. }
+        accountHint:
+          type: string
+          description: >
+            Optional. The account the watch was just linked to, masked
+            (`a***@gmail.com`: first character, `***`, domain), so the watch can
+            show "linked to a***@gmail.com" and the owner can see a wrong-account
+            link before any session is pushed. Delivered once, with the token.
+            Never an identifier; clients that do not know the field ignore it.
         device: { $ref: '#/components/schemas/Device' }
 
     Device:
@@ -1385,8 +1418,9 @@ components:
           type: array
           maxItems: 20
           description: >
-            Newest-first sessions of the ACTIVE rutina — enough for the PWA's
-            next-day rule (the day after the last completed one).
+            Newest-first by `startedAt` (the stored order breaks a tie) —
+            sessions of the ACTIVE rutina, enough for the PWA's next-day rule
+            (the day after the last completed one).
           items:
             type: object
             required: [id, dayIndex, status, endedAt]
@@ -1430,7 +1464,8 @@ components:
       description: >
         The active rutina reduced to what a session needs. Text is the user's
         own content, verbatim in whatever language it was authored — never
-        translated, never localised by the server.
+        translated, never localised by the server. Unlike `WatchSession`, the
+        bundle's text is not bounded here: the server sends what the rutina holds.
       properties:
         rutinaId: { type: string }
         name: { type: string }
@@ -1479,26 +1514,27 @@ components:
       properties:
         id: { type: string, format: uuid }
         source: { type: string, enum: [watch] }
-        rutinaId: { type: string }
-        rutinaName: { type: string }
-        phaseName: { type: [string, 'null'] }
+        rutinaId: { type: string, maxLength: 500 }
+        rutinaName: { type: string, maxLength: 500 }
+        phaseName: { type: [string, 'null'], maxLength: 500 }
         phaseNumber: { type: [integer, 'null'] }
         dayIndex: { type: integer, minimum: 0 }
-        dayLabel: { type: string }
+        dayLabel: { type: string, maxLength: 500 }
         status: { type: string, enum: [active, completed, abandoned] }
         startedAt: { type: string, format: date-time }
         endedAt: { type: [string, 'null'], format: date-time }
         exercises:
           type: array
+          maxItems: 100
           items:
             type: object
             required: [equipmentId, name, sets, reps, weightUsed, difficulty, completedAt]
             additionalProperties: false
             properties:
-              equipmentId: { type: [string, 'null'] }
-              name: { type: string }
+              equipmentId: { type: [string, 'null'], maxLength: 500 }
+              name: { type: string, maxLength: 500 }
               sets: { type: integer, minimum: 1 }
-              reps: { type: string }
+              reps: { type: string, maxLength: 500 }
               weightUsed: { type: [number, 'null'], minimum: 0, description: kg; one working weight per exercise (the PWA model). }
               difficulty: { type: [string, 'null'], enum: [easy, normal, hard, null] }
               completedAt: { type: [string, 'null'], format: date-time }
