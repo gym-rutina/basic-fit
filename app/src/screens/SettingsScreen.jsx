@@ -79,7 +79,7 @@ export function SettingsScreen() {
 
         {/* move-club-picker-to-settings (ux-design OQ-3, tech-plan §1): the
             club identity + picker + equipment overlay live here now, LAST —
-            adjacent to Acceso al club so DD-001's future Club grouping is a
+            adjacent to Acceso al club so move-club-picker-to-settings#DD-001's future Club grouping is a
             wrap, not a move. Self-contained; owns its trailing separator. */}
         <MiClubSection />
       </div>

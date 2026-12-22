@@ -197,7 +197,7 @@ describe('extraEquipment (R3.3, R4.1, AC21, AC23, AC25, AC29)', () => {
     expect(validateRutina(withGear([bare], [exercise({ equipmentId: 'towel' })]), CATALOG).valid).toBe(true);
   });
 
-  it('has no maxItems cap (DD-001)', () => {
+  it('has no maxItems cap (gym-directory-and-catalog#DD-001)', () => {
     const many = Array.from({ length: 40 }, (_, i) => gear(`gear-${i}`));
     expect(validateRutina(withGear(many, [exercise()]), CATALOG).valid).toBe(true);
   });

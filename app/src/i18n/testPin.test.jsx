@@ -9,7 +9,7 @@ import { UI_LANG_KEY } from '../lib/uiLangStorage.js';
  *
  * The bound on this feature's diff. ~124 Spanish-literal assertions live
  * across 14 existing test files; rewriting them into dictionary lookups would
- * roughly double the change and make the review useless (DD-3 defers that).
+ * roughly double the change and make the review useless (pwa-ui-language#DD-003 defers that).
  * Instead the test environment is pinned to `es`, by two mechanisms that cover
  * two different situations — this file exists so that a later change to
  * either one fails loudly here rather than as 124 mystery failures elsewhere.

@@ -5,7 +5,7 @@
  *
  * I/O shell only: reads data/*.json, hands the parsed data to the pure validators
  * in scripts/lib/data-validators.js (tech-plan D13 — hand-rolled by design; ajv
- * migration is DD-011, deferred deliberately) and prints the report.
+ * migration is gym-directory-and-catalog#DD-011, deferred deliberately) and prints the report.
  */
 
 const fs = require('fs');

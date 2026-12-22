@@ -258,7 +258,7 @@
     },
     "extraEquipment": {
       "type": "array",
-      "description": "Per-rutina, LLM-proposed equipment that is NOT in data/equipment.json — R3.3. It covers both simple accessories (a band, a foam roller, a towel) and a FULL off-catalog machine or free-weight piece a club has that the shared catalog lacks (club-equipment-reporting AC19). It stays personal to this rutina: no photo, no moderation, no shared-catalog impact. Give category and muscleGroup when known, so weight/difficulty/notes tracking works for it exactly as for a catalog item. Optional, no maxItems cap (DD-001). Ids in here plus the catalog's own ids form the valid equipmentId union for this rutina's exercises (R4.1); a gear id colliding with a catalog id is a validation error (AC23, checked by scripts/lib/rutina-validator.js, not expressible in JSON Schema alone).",
+      "description": "Per-rutina, LLM-proposed equipment that is NOT in data/equipment.json — R3.3. It covers both simple accessories (a band, a foam roller, a towel) and a FULL off-catalog machine or free-weight piece a club has that the shared catalog lacks (club-equipment-reporting AC19). It stays personal to this rutina: no photo, no moderation, no shared-catalog impact. Give category and muscleGroup when known, so weight/difficulty/notes tracking works for it exactly as for a catalog item. Optional, no maxItems cap (gym-directory-and-catalog#DD-001). Ids in here plus the catalog's own ids form the valid equipmentId union for this rutina's exercises (R4.1); a gear id colliding with a catalog id is a validation error (AC23, checked by scripts/lib/rutina-validator.js, not expressible in JSON Schema alone).",
       "items": {
         "type": "object",
         "required": ["id", "kind", "names"],

@@ -333,7 +333,7 @@ describe('db — exercise-level keying (v2)', () => {
   });
 
   it('retains equipmentId and name as plain fields on the record', async () => {
-    // Non-key fields, kept for debuggability and a future re-key (DD-001).
+    // Non-key fields, kept for debuggability and a future re-key (exercise-level-tracking#DD-001).
     await saveSession(
       sessionOf('s1', '2026-08-01T09:00:00.000Z', [
         loggedEx(CHEST.equipmentId, CHEST.name, 32, '2026-08-01T09:10:00.000Z'),
@@ -482,7 +482,7 @@ describe('db — v1 to v2 migration (AC6)', () => {
 
     // A v1 row is keyed by equipmentId alone and carries no name, so no
     // exercise key can be derived from it. Prefill self-heals after one
-    // workout per exercise (DD-002).
+    // workout per exercise (exercise-level-tracking#DD-002).
     expect(await allLastWeights()).toEqual([]);
     expect(await getLastWeight('g3-s10')).toBeNull();
     expect(await getLastWeight('g3-s10::prensa-de-pecho')).toBeNull();

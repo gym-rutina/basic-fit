@@ -8,7 +8,7 @@ import { DetailItem } from "../primitives/DetailItem.jsx";
  * `equipmentLabel`/`alternativeLabel`/`techniqueLabel` — pwa-ui-language AC16
  * code-QA follow-up (Cmok fix cycle 1). `ExerciseCard` has two consumers with
  * OPPOSITE language requirements: the PWA (`app/src/screens/ProgramScreen.jsx`,
- * must localize) and the static-HTML deliverables (DD-1, deliberately kept
+ * must localize) and the static-HTML deliverables (pwa-ui-language#DD-001, deliberately kept
  * Spanish). Optional props with the shipped Spanish text as defaults, same
  * pattern as `videoLabel`, preserve the static side byte-for-byte while
  * letting the PWA pass translated labels via `t()`.

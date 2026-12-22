@@ -5,7 +5,7 @@ import { toWire } from './equipmentReports.js';
  * club-equipment-reporting — flushing the outbox to the collector (spec
  * AC7/AC9, tech-plan.md D1/D2/D6/D14).
  *
- * The collector is the grounded `club-equipment` Edge function:
+ * The collector is the `club-equipment` collector (Cloudflare Worker):
  * `POST {VITE_BACKEND_URL}/v1/club-equipment/reports`, ANONYMOUS, with exactly
  * two headers — `Content-Type` and `X-Tenant-Id` — and `credentials: 'omit'`.
  * There is no credential of any kind in this module or in the bundle (AC9): the
@@ -13,7 +13,7 @@ import { toWire } from './equipmentReports.js';
  *
  * While `VITE_BACKEND_URL` is unset (today) everything here is INERT: no
  * timer, no listener, no network — the outbox simply holds. Going live is a
- * configuration change, not a code change (DD-005 covers the backend side).
+ * configuration change, not a code change (club-equipment-reporting#DD-005 covers the backend side).
  *
  * Nothing in this module ever throws into the caller (AC7): a flush failure
  * leaves the report queued for the next attempt.

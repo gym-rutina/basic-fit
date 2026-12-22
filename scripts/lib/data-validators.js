@@ -8,7 +8,7 @@
  * (by design, per AC14's "all three hardcoding sites" wording) — it validates against
  * its own hand-rolled required-field list, category enum and kind enum, kept in sync
  * with the schema by the `drift` describe block in scripts/validate-data.test.js.
- * Migrating to ajv (the schema-driven, no-drift-possible fix) is DD-011, deferred
+ * Migrating to ajv (the schema-driven, no-drift-possible fix) is gym-directory-and-catalog#DD-011, deferred
  * deliberately.
  *
  * Plain CJS (`const x = require()` imports, a shorthand exports block at the bottom) on

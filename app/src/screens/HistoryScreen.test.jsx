@@ -13,7 +13,7 @@ vi.mock('../lib/db.js');
  * Historial gains two delete affordances that share one storage call
  * (tech-plan.md Decision 1): a per-card trash for the fast single case, and a
  * selection mode ("Seleccionar" → tick → "Borrar (N)") for the bulk case.
- * Both confirm through a danger ConfirmSheet; there is no undo (DD-003).
+ * Both confirm through a danger ConfirmSheet; there is no undo (session-discard-and-history-delete#DD-003).
  */
 function logged(equipmentId, name, weightUsed, completedAt) {
   return { equipmentId, name, weightUsed, difficulty: 'normal', completedAt };
@@ -223,7 +223,7 @@ describe('HistoryScreen — selection mode (AC18, AC19)', () => {
     expect(within(dialog).getByText(/¿borrar 1 sesión\?/i)).toBeInTheDocument();
   });
 
-  it('selects and clears every session with the select-all toggle (AC18, DD-002)', async () => {
+  it('selects and clears every session with the select-all toggle (AC18, session-discard-and-history-delete#DD-002)', async () => {
     const user = userEvent.setup();
     renderHistory();
     await screen.findByText('Día 1');

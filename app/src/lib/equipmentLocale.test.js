@@ -54,7 +54,7 @@ describe('machineLabel (AC13)', () => {
 
   it('always keeps the model code, which is not language at all', () => {
     // expand-ui-locales R5.1: derive the loop from UI_LOCALES so a new
-    // locale is covered the moment it registers (DD-003's trigger).
+    // locale is covered the moment it registers (pwa-ui-language#DD-003's trigger).
     for (const locale of UI_LOCALES) {
       expect(machineLabel('g3-s10', 'Press inclinado', locale)).toContain('G3-S10');
     }

@@ -65,7 +65,7 @@ describe('UI_LOCALES (AC1)', () => {
   });
 
   it("never ships 'ru' — PROJECT.md's EN/ES/RU is a known typo for be (AC1)", () => {
-    // app/src/data/equipment.js:1-6 already flags it; DD-5 keeps a real `ru`
+    // app/src/data/equipment.js:1-6 already flags it; pwa-ui-language#DD-005 keeps a real `ru`
     // locale deferred because it would need net-new equipment.json data.
     const quotedRu = /(['"])ru\1/;
     const offenders = sourceFiles()

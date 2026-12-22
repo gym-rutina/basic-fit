@@ -176,7 +176,7 @@ describe('cable attachments (R2.4, AC13, AC17)', () => {
     }
   });
 
-  it('includes the clamp collars, which are an attachment and not an entry (DD-009)', () => {
+  it('includes the clamp collars, which are an attachment and not an entry (gym-directory-and-catalog#DD-009)', () => {
     expect(pulley().specifications.attachments.map((a) => a.modelCode)).toContain('ZXP-OBCC-0436');
   });
 

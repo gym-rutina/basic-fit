@@ -13,7 +13,7 @@ import { useI18n } from '../i18n/index.js';
  * — the /settings "Mi club" section. Self-contained like ClubAccessSection:
  * heading, identity, change action, equipment entry row, both sheet hosts and
  * its own trailing `<hr>`, so SettingsScreen's edit stays a single render line
- * and the section can be absorbed into a future Club grouping (DD-001) as a
+ * and the section can be absorbed into a future Club grouping (move-club-picker-to-settings#DD-001) as a
  * wrap, not a move.
  *
  * States (ux-design.md §2 matrix):

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { resolveCollectorConfig, createCollectorTransport, flushOutbox, scheduleFlush, startOpportunisticFlush } from './reportFlush.js';
 
 /**
- * club-equipment-reporting AC7/AC9 + DD-001 resolution (tech-plan.md §2 D1/D2).
+ * club-equipment-reporting AC7/AC9 + club-equipment-reporting#DD-001 resolution (tech-plan.md §2 D1/D2).
  *
  * The collector is the backend-integration-grounding `club-equipment`
  * function: POST {VITE_BACKEND_URL}/v1/club-equipment/reports, anonymous,

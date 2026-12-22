@@ -206,7 +206,7 @@ describe('SettingsScreen — the Mi club section (move-club-picker-to-settings, 
   // Integration smoke only: the section's own states live in
   // MiClubSection.test.jsx. This guards the one-line mount and its ORDER —
   // Idioma → Copia de seguridad → Acceso al club → Mi club (last, adjacent to
-  // Acceso al club so DD-001's future Club grouping is a wrap, not a move).
+  // Acceso al club so move-club-picker-to-settings#DD-001's future Club grouping is a wrap, not a move).
   it('renders the Mi club section, unset by default', () => {
     renderSettings();
     expect(screen.getByText('Mi club')).toBeInTheDocument();

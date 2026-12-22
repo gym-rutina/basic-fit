@@ -75,12 +75,12 @@ const ALLOWLIST = [
   {
     file: 'lib/promptEquipment.js',
     text: 'Injuries / movements to avoid (write "none"/"ninguna" if none)',
-    why: 'REQUEST-field scaffolding label, hardcoded English by design (DD-001 — never looked up via t()); "ninguna" is a quoted example of the literal word to type, not translatable UI copy.',
+    why: 'REQUEST-field scaffolding label, hardcoded English by design (onboarding-request-fields#DD-001 — never looked up via t()); "ninguna" is a quoted example of the literal word to type, not translatable UI copy.',
   },
   {
     file: 'lib/promptEquipment.js',
     text: 'Prior progress export (optional — paste Markdown from Rutina app Export, or leave blank)',
-    why: 'REQUEST-field scaffolding label, hardcoded English by design (DD-001 — never looked up via t()); "Rutina" here is the app\'s own proper noun (Export screen name), not Spanish prose.',
+    why: 'REQUEST-field scaffolding label, hardcoded English by design (onboarding-request-fields#DD-001 — never looked up via t()); "Rutina" here is the app\'s own proper noun (Export screen name), not Spanish prose.',
   },
   {
     file: 'lib/libraryNoticeStorage.js',

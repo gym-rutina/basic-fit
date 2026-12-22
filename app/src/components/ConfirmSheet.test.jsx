@@ -55,13 +55,13 @@ describe('ConfirmSheet', () => {
  * them (AC28): the end-session sheet, the discard confirm, both Historial
  * delete confirms, and the Import screen's re-import warning.
  *
- *   destructiveAction — DD-001's isolated escape hatch, rendered BETWEEN the
+ *   destructiveAction — session-discard-and-history-delete#DD-001's isolated escape hatch, rendered BETWEEN the
  *                       secondary button and Cancelar, fenced by hairlines.
  *   focus trap        — AC26/AC27, added at UAT because this feature is the
  *                       first to put a non-undoable destructive action behind
  *                       a sheet.
  */
-describe('ConfirmSheet — destructiveAction slot (DD-001, AC4, AC28)', () => {
+describe('ConfirmSheet — destructiveAction slot (session-discard-and-history-delete#DD-001, AC4, AC28)', () => {
   it('renders the destructive action when provided', () => {
     renderSheet({
       secondaryLabel: 'Secondary',
@@ -79,7 +79,7 @@ describe('ConfirmSheet — destructiveAction slot (DD-001, AC4, AC28)', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('places the destructive action between the secondary button and cancel (DD-001)', () => {
+  it('places the destructive action between the secondary button and cancel (session-discard-and-history-delete#DD-001)', () => {
     renderSheet({
       primaryLabel: 'Finalizar sesión',
       secondaryLabel: 'Sesión terminada sin completar',

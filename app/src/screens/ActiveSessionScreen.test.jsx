@@ -190,7 +190,7 @@ describe('ActiveSessionScreen — equipment reference (AC1–AC5)', () => {
  *
  * A third way to end a workout that records NOTHING. The end-session sheet
  * keeps its two recording outcomes untouched (AC24) and gains an isolated
- * "Descartar sin guardar" escape hatch (DD-001) which opens a second, danger
+ * "Descartar sin guardar" escape hatch (session-discard-and-history-delete#DD-001) which opens a second, danger
  * sheet (AC3). Discard is a hard delete via deleteSessions() — deliberately
  * NOT a sessionMachine transition, because it produces no session object
  * (tech-plan.md Decision 2).
@@ -338,7 +338,7 @@ describe('ActiveSessionScreen — discard (AC1–AC5)', () => {
     await user.click(within(dialog).getByRole('button', { name: /sí, descartar/i }));
 
     await waitFor(() => expect(db.deleteSessions).toHaveBeenCalledWith(['sess-1']));
-    // Never persisted with a status — no 'discarded' flag exists (DD-003).
+    // Never persisted with a status — no 'discarded' flag exists (session-discard-and-history-delete#DD-003).
     expect(db.saveSession).not.toHaveBeenCalled();
   });
 
@@ -624,7 +624,7 @@ describe('ActiveSessionScreen — exercise-level prefill (AC5, AC19)', () => {
 
   it('caption reads "sin registros" when the exercise has never been logged (AC19)', async () => {
     // Also the post-migration state: lastWeights is empty until each exercise
-    // is logged once (DD-002). UAT decision B2 made this caption the ONLY
+    // is logged once (exercise-level-tracking#DD-002). UAT decision B2 made this caption the ONLY
     // explanation the user gets, so it has to carry its weight.
     db.getLastWeight.mockResolvedValue(null);
     renderSession();

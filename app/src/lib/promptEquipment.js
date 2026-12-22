@@ -104,7 +104,7 @@ export function buildPrompt({ equipment, lang = 'es', excludedIds, club }) {
 
 /**
  * The 8 REQUEST field labels — English scaffolding, hardcoded here rather
- * than looked up via `t()` (onboarding-request-fields DD-001: Q2 deferred,
+ * than looked up via `t()` (onboarding-request-fields#DD-001: Q2 deferred,
  * scaffolding stays English regardless of UI locale). This is also byte-for-
  * byte the same wording the old `docs/llm-rutina-prompt-template.txt`
  * `### REQUEST` block carried before this feature moved it to runtime

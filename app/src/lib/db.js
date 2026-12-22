@@ -26,7 +26,7 @@ import { newId } from './uuid.js';
  *   lastWeights   — keyPath exerciseKey: { exerciseKey, weight, loggedAt,
  *                    equipmentId, name } (exercise-level-tracking, DB_VERSION 2 —
  *                    equipmentId/name are plain, non-key fields, retained for
- *                    debuggability and a future re-key, DD-001).
+ *                    debuggability and a future re-key, exercise-level-tracking#DD-001).
  *                    UNTOUCHED BY THE LIBRARY ON PURPOSE (spec D2): weight
  *                    prefill is a property of the EXERCISE, not of the program
  *                    that scheduled it — never re-key this store per rutina.
@@ -129,7 +129,7 @@ async function migrateLegacyCurrentIntoLibrary(tx) {
  * - v1→v2: `lastWeights` moves from keyPath `equipmentId` to keyPath
  *   `exerciseKey`: the store is DROPPED and recreated rather than migrated in
  *   place, because a v1 row carries no `name` field, so no exercise key can be
- *   derived from it — it is unmigratable. Not re-seeded (DD-002); prefill
+ *   derived from it — it is unmigratable. Not re-seeded (exercise-level-tracking#DD-002); prefill
  *   self-heals after one workout per exercise.
  * - v2→v3 (gym-directory-and-catalog D4): adds `clubEquipment`, purely
  *   additively. The `if (!contains(...))` guards (not oldVersion checks) are
@@ -440,7 +440,7 @@ export async function getLastWeight(key) {
  * `lastWeights` exclusively through `saveSession`'s mirror and
  * `deleteSessions`'s rollback, both above). `equipmentId`/`name` are
  * optional plain fields, kept for debuggability and a future re-key
- * (DD-001).
+ * (exercise-level-tracking#DD-001).
  */
 export async function setLastWeight(key, weight, loggedAt = new Date().toISOString(), { equipmentId, name } = {}) {
   return withDb(async (db) => {

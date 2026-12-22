@@ -10,7 +10,7 @@ import { useI18n } from '../i18n/index.js';
  * back the Import screen's re-import discard warning (spec.md Render AC)
  * without duplicating the fixed-overlay/sheet markup twice.
  *
- * `destructiveAction` (session-discard-and-history-delete, DD-001) renders
+ * `destructiveAction` (session-discard-and-history-delete#DD-001) renders
  * an isolated ghost/`--bf-danger` escape hatch BETWEEN the secondary button
  * and Cancelar, fenced by hairlines — absent, the render is unchanged
  * (AC28 back-compat for ConfirmSheet.test.jsx and the Import re-import

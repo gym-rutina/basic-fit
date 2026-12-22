@@ -37,7 +37,7 @@ describe('ClubEquipmentReport in openapi.yaml (AC2)', () => {
     expect([...properties.method.enum].sort()).toEqual(['catalog', 'session']);
   });
 
-  it.each(['note', 'substituteEquipmentId', 'catalogueVersion'])('has dropped %s (privacy, DD-005)', (field) => {
+  it.each(['note', 'substituteEquipmentId', 'catalogueVersion'])('has dropped %s (privacy, club-equipment-reporting#DD-005)', (field) => {
     expect(reportSchema().properties).not.toHaveProperty(field);
   });
 
