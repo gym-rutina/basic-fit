@@ -1,5 +1,5 @@
 /**
- * TypeScript mirror of openapi.yaml (contract v0.6.0). Hand-maintained; keep in
+ * TypeScript mirror of openapi.yaml (contract v0.6.1). Hand-maintained; keep in
  * step with the contract SemVer (see README.md). These are the WIRE shapes:
  * what travels between the client and the backend. The client-side
  * `BackendClient` interface that returns them lives in the client repo, in
@@ -53,6 +53,7 @@ export interface Account {
   id: string;
   email: string;
   credits: number;
+  /** The stored sync opt-in, not Plus. */
   syncEnabled: boolean;
   createdAt: string;
   /** Present only while a deletion is pending: the request time plus 15 days. Absent otherwise and after a restore. */
@@ -203,7 +204,7 @@ export interface BackupEnvelope {
   data: {
     rutinas: Array<{ id: string; rutina: Record<string, unknown>; importedAt: string; seq: number }>;
     activeRutinaId: string | null;
-    sessions: Array<Record<string, unknown>>;
+    sessions: Array<Record<string, unknown> & { id: string }>;
     lastWeights: Array<Record<string, unknown>>;
     settings: Record<string, unknown>;
   };
@@ -212,6 +213,12 @@ export interface BackupEnvelope {
 export interface SyncSnapshot extends BackupEnvelope {
   revision: string;
   storedAt: string;
+}
+
+/** The 412 body of PUT /v1/sync: the current snapshot beside the error's code and message. */
+export interface SyncConflict extends SyncSnapshot {
+  code: 'revision_mismatch';
+  message: string;
 }
 
 /** POST /v1/devices/pairings: what a not-yet-linked watch sends. Nothing identifying. */
