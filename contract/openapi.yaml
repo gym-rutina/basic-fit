@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: gym-rutina — Backend API (multi-tenant, white-label)
-  version: 0.6.0            # SemVer. Bump on every contract change; log in CHANGELOG.md.
+  version: 0.6.1            # SemVer. Bump on every contract change; log in CHANGELOG.md.
   description: >
     Contract between the public PWA client (`gym-rutina/basic-fit`; BasicFit is the
     first tenant's client) and the private multi-tenant backend
@@ -11,8 +11,10 @@ info:
     STATUS: bootstrap. `GET /v1/health`, `GET /v1/tenant/config`,
     `POST /v1/club-equipment/reports`, the account operations (`/v1/account*`,
     from 0.5.0: passwordless email codes) and, from 0.6.0, the `devices` and
-    `watch` operations are implemented on the backend and deployed to staging;
-    every other operation is answered with `501 not_implemented` until the
+    `watch` operations are implemented on the backend and deployed to staging.
+    From 0.6.1 the `sync` operations (`/v1/sync`, `/v1/sync/enabled`) are
+    implemented (deploy the backend before a client build that uses them).
+    Every other operation is answered with `501 not_implemented` until the
     feature that owns it lands. Operations marked `x-status: draft` have bodies
     that are a first sketch and WILL be refined (a MINOR bump); only the fields
     their tests pin are stable.
@@ -592,9 +594,16 @@ paths:
         Fetch the latest cloud snapshot. Body is the `full-data-backup` envelope
         verbatim plus a `revision` for optimistic concurrency. 404 when sync is
         enabled but nothing has been pushed yet. Requires Plus.
+      description: >
+        The stored JSON value comes back unchanged, unknown fields included,
+        plus `revision` and `storedAt`; watch sessions already accepted are in
+        it. Without Plus the answer is `402 plus_required`, then with sync off
+        `409 sync_not_enabled`. The `200` answer is `Cache-Control: no-store`.
       responses:
         '200':
           description: Snapshot.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SyncSnapshot' }
@@ -609,12 +618,36 @@ paths:
         Push a full snapshot. `If-Match: <revision>` guards against a lost
         update; a mismatch returns 412 with the server snapshot so the client
         can run the union-by-session-id merge (session ids are already UUIDs)
-        and retry. Never destructive server-side. Requires Plus.
+        and retry. Requires Plus.
+      description: >
+        `If-Match` names the revision the upload replaces: the bare value,
+        `"revision"` or `W/"revision"`. The first upload, with nothing stored
+        yet, sends `If-Match: "0"` (no real revision is `0`; `*` is not
+        accepted). With nothing stored, `"0"` creates the snapshot and any other
+        revision is `404 no_snapshot`. With a snapshot stored, any value other
+        than the current revision, `"0"` included, is `412`. A missing or
+        malformed `If-Match` (empty, `*`, a list, an unbalanced quote), a body
+        that is not JSON, or an envelope without the required fields and types
+        of `BackupEnvelope` is `400 invalid_request`. A failed request writes
+        nothing.
+
+        A write lands only on the revision it named, and every change (an upload
+        or a watch push) gets a new revision. The server never merges an upload:
+        it replaces the snapshot, so the body must carry every session the
+        client wants kept. Unknown fields are stored as sent, except top-level
+        `revision`, `storedAt`, `code` and `message`, which are not stored.
+
+        `402 plus_required`, then `409 sync_not_enabled`, are answered whatever
+        the body and `If-Match` are. The size limit is a server setting, not a
+        contract number: an oversize body is `413 snapshot_too_large`, answered
+        before the body is parsed (never `400`), and the stored snapshot stays.
+        The `200` and `412` answers are `Cache-Control: no-store`.
       parameters:
         - in: header
           name: If-Match
           required: true
           schema: { type: string }
+          description: The current revision, or `"0"` when nothing is stored yet.
       requestBody:
         required: true
         content:
@@ -622,7 +655,9 @@ paths:
             schema: { $ref: '#/components/schemas/BackupEnvelope' }
       responses:
         '200':
-          description: Stored.
+          description: Stored, with a new revision.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema:
@@ -631,15 +666,21 @@ paths:
                 properties:
                   revision: { type: string }
                   storedAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request
         '401': { $ref: '#/components/responses/Error' }
         '402': { $ref: '#/components/responses/Error' }   # plus_required
         '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
+        '404': { $ref: '#/components/responses/Error' }   # no_snapshot: If-Match named a revision, nothing stored
         '409': { $ref: '#/components/responses/Error' }   # sync_not_enabled
         '412':
-          description: Revision mismatch — server snapshot returned for client-side merge.
+          description: >
+            `revision_mismatch`: `code` and `message` beside the current server
+            snapshot, for the client-side merge. Nothing was written.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SyncSnapshot' }
+              schema: { $ref: '#/components/schemas/SyncConflict' }
         '413': { $ref: '#/components/responses/Error' }   # snapshot_too_large
 
   /v1/sync/enabled:
@@ -649,6 +690,13 @@ paths:
     put:
       tags: [sync]
       summary: Opt in / out of sync. Opting out deletes the stored snapshot. Opting in requires Plus.
+      description: >
+        `{enabled: true}` needs Plus (`402 plus_required`, nothing written).
+        `{enabled: false}` needs NO Plus, so a lapsed user can always delete the
+        cloud copy: in one all-or-nothing step it switches sync off and deletes
+        the snapshot. Linked devices stay linked. Both are idempotent; enabling
+        again starts with no snapshot. The body is exactly `{enabled: boolean}`,
+        anything else is `400 invalid_request`.
       requestBody:
         required: true
         content:
@@ -656,6 +704,7 @@ paths:
             schema:
               type: object
               required: [enabled]
+              additionalProperties: false
               properties: { enabled: { type: boolean } }
       responses:
         '200':
@@ -664,9 +713,11 @@ paths:
             application/json:
               schema:
                 type: object
+                required: [enabled]
                 properties: { enabled: { type: boolean } }
+        '400': { $ref: '#/components/responses/Error' }   # invalid_request
         '401': { $ref: '#/components/responses/Error' }
-        '402': { $ref: '#/components/responses/Error' }   # plus_required
+        '402': { $ref: '#/components/responses/Error' }   # plus_required (enabled: true only)
         '403': { $ref: '#/components/responses/Error' }   # account_deletion_pending
 
   # ─────────────────────────── devices (pairing) ───────────────────────
@@ -1018,6 +1069,11 @@ components:
         The contract MAJOR the client was built against. A major the server does
         not support → `contract_version_unsupported`.
 
+  headers:
+    NoStore:
+      description: Always `no-store`; the body is the user's training data.
+      schema: { type: string, enum: [no-store] }
+
   responses:
     Session:
       description: A session token + the account it belongs to.
@@ -1126,7 +1182,7 @@ components:
         id: { type: string }
         email: { type: string, format: email }
         credits: { type: integer, minimum: 0 }
-        syncEnabled: { type: boolean }
+        syncEnabled: { type: boolean, description: 'The stored sync opt-in, not Plus: it stays true after Plus ends.' }
         createdAt: { type: string, format: date-time }
         deletionScheduledFor:
           type: string
@@ -1325,7 +1381,12 @@ components:
                 type: object
                 required: [id, rutina, importedAt, seq]
             activeRutinaId: { type: [string, 'null'] }
-            sessions: { type: array, items: { type: object } }
+            sessions:
+              type: array
+              items:
+                type: object
+                required: [id]
+                properties: { id: { type: string } }
             lastWeights: { type: array, items: { type: object } }
             settings:
               type: object
@@ -1340,6 +1401,18 @@ components:
           properties:
             revision: { type: string, description: Opaque; use in If-Match on PUT. }
             storedAt: { type: string, format: date-time }
+
+    SyncConflict:
+      description: >
+        The `412` body of `PUT /v1/sync`: the current snapshot, with the error's
+        `code` and `message` beside it.
+      allOf:
+        - $ref: '#/components/schemas/SyncSnapshot'
+        - type: object
+          required: [code, message]
+          properties:
+            code: { type: string, enum: [revision_mismatch] }
+            message: { type: string }
 
     PairingRequest:
       type: object

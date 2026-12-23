@@ -5,6 +5,32 @@ client repo (`gym-rutina/basic-fit`), followed by the backend repo
 (`gym-rutina/backend`) pulling the `contract/` subtree to that commit (see
 `README.md` — cross-repo change protocol).
 
+## 0.6.1 — 2026-12-23 — sync: wording and declared answers
+
+Written before the backend builds `GET`/`PUT /v1/sync` and
+`PUT /v1/sync/enabled` (until now `501`), so no client or server breaks on it:
+a PATCH inside 0.x.
+
+- **First upload is `If-Match: "0"`** (nothing stored yet). With nothing stored,
+  any other revision is `404 no_snapshot`; with a snapshot stored, any value but
+  the current revision is `412`.
+- **`PUT /v1/sync` declares `400 invalid_request` and `404 no_snapshot`.**
+  `BackupEnvelope.data.sessions[]` objects each require a string `id`.
+- **The `412` body is `SyncConflict`:** `code: revision_mismatch` and `message`
+  beside the snapshot, `revision` and `storedAt`.
+- **`PUT /v1/sync/enabled`** declares `400 invalid_request`; the body is closed
+  (`{enabled: boolean}`), the `200` requires `enabled`, and turning sync off
+  needs no Plus and deletes the snapshot.
+- Every `200` and `412` of `GET`/`PUT /v1/sync` is `Cache-Control: no-store`.
+  An oversize upload is `413 snapshot_too_large` before it is parsed.
+- `Account.syncEnabled` text: the stored opt-in, not Plus. `errors.md`: rows
+  `plus_required`, `no_snapshot`, `revision_mismatch`, `snapshot_too_large`.
+  `types.d.ts`: `SyncConflict`, session `id`. `info.description` STATUS: sync is
+  implemented.
+- **Order of change:** this public PR first, then the backend runs
+  `git subtree pull` and bumps its `CONTRACT_VERSION` to 0.6.1.
+- **Deployment order:** backend first, then the client build that syncs.
+
 ## 0.6.0 — 2026-12-21 — watch endpoints as built, and an optional account hint
 
 The backend now implements the `devices` and `watch` operations (deployed to

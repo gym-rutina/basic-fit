@@ -6,7 +6,8 @@ server-side by the request's `locale`); `retryable` tells the client whether a
 blind retry could help; `details` is free-form diagnostic data.
 
 The client branches on `code` **only** — never on HTTP status, never on message
-text (`app/src/lib/backend/errors.js`).
+text (`app/src/lib/backend/errors.js`). One body carries more: the `412` of
+`PUT /v1/sync` has the server snapshot beside `code` and `message`.
 
 | Code | HTTP | Retryable | Client behaviour |
 |---|---|---|---|
@@ -19,16 +20,16 @@ text (`app/src/lib/backend/errors.js`).
 | `invalid_code` | 401 | no | The emailed code is wrong, expired, already used, superseded by a newer code, exhausted (five wrong attempts), or none requested: one answer for every cause, so the endpoint is no oracle. Returned by `POST /v1/account/session` **and** `POST /v1/account/restore`. Code form: "that code is wrong or expired, ask for a new one". **Not** degrade-silently, and **never** a session-gone signal: on `/restore` the session is authenticated and stays, so a mistyped code never signs the user out. |
 | `account_deletion_pending` | 403 | no | The account is scheduled for deletion (15-day grace) and the call is not account management (`GET`/`DELETE /v1/account`, `POST /v1/account/restore`, `DELETE /v1/account/session`). The token is alive: **keep the session**, **degrade silently** (account-bound features act as offline), and let the UI offer **restore** (a fresh code through `POST /v1/account/codes`, then `POST /v1/account/restore`; `GET /v1/account` gives `deletionScheduledFor`). **The watch keeps its upload queue** (rule 5; this row is the spec for the watch repo). Never a `401`: `401` means the token is dead. |
 | `no_credits` | 402 | no | Generation intake: route to the buy-credits screen. |
-| `plus_required` | 402 | no | A Plus-only feature (cloud sync) without an active Plus. **Degrade silently**: the client shows a passive "available with Plus", never an error screen. The client branches on `code`, so sharing 402 with `no_credits` is safe. |
+| `plus_required` | 402 | no | A Plus-only feature (cloud sync) without an active Plus. Turning sync **off** (`PUT /v1/sync/enabled {enabled: false}`) needs no Plus. **Degrade silently**: the client shows a passive "available with Plus", never an error screen. The client branches on `code`, so sharing 402 with `no_credits` is safe. |
 | `unknown_pack` | 400 | no | Refresh pack list; bug if it persists. |
 | `invalid_intake` | 400 | no | Generation form: field-level errors from `details`. |
 | `generation_failed` | 200 job / — | no | Retries exhausted. **User is not charged.** Show the plain failure copy; `details.validatorErrors` is for logs, not UI. |
 | `rate_limited` | 429 | yes (after `details.retryAfter`) | Back off; show "try again in a moment". On `POST /v1/account/codes`, `/session` and `/restore`, `details.retryAfter` (seconds) is set for every cause: the 180 s resend cooldown, the hourly cap per email, the daily ceiling (seconds to 00:00 UTC, can be hours: show "try later", not a countdown) and the per-client limiter. |
 | `daily_ceiling_reached` | 429 | no (today) | Per-account daily generation cap. Show when it resets. |
 | `sync_not_enabled` | 409 | no | Sync is off for this account — offer the toggle. |
-| `no_snapshot` | 404 | no | Nothing pushed yet — treat as "cloud is empty", not an error. |
-| `revision_mismatch` | 412 | yes (after merge) | Body carries the server snapshot; run union-by-session-id merge, re-PUT with the new `If-Match`. |
-| `snapshot_too_large` | 413 | no | Payload over the server cap — surface a real message; rare. |
+| `no_snapshot` | 404 | no | Nothing pushed yet — treat as "cloud is empty", not an error. On `PUT /v1/sync` it means `If-Match` named a revision while nothing is stored: the first upload sends `If-Match: "0"`. |
+| `revision_mismatch` | 412 | yes (after merge) | Body carries `code`, `message` and the server snapshot (`revision`, `storedAt`); run union-by-session-id merge, re-PUT with the new `If-Match`. |
+| `snapshot_too_large` | 413 | no | Payload over the server cap (a server setting); nothing is written. `PUT /v1/sync` answers it before parsing the body. Surface a real message; rare. |
 | `contract_version_unsupported` | 400 | no | `X-Contract-Version` names a major the server does not support. **Degrade silently** for account features; prompt "update the app" only where the user explicitly invoked a remote action. |
 | `health_consent_required` | 400 | no | `constraintsText` was sent without `healthDataConsent: true` — client bug; the consent gate should make this unreachable. |
 | `consent_required` | 400 | no | A checkout request arrived without an accepted express-consent record (`consent.accepted` is not `true`). Client bug — the purchase screen must not enable the buy action before the user ticks it. |
