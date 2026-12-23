@@ -9,6 +9,7 @@ import type {
   BackupEnvelope,
   CreditBalance,
   CreditPack,
+  Device,
   GenerationIntake,
   GenerationJob,
   HostedUrl,
@@ -26,6 +27,7 @@ export type {
   Session,
   CreditPack,
   CreditBalance,
+  Device,
   GenerationIntake,
   GenerationJob,
   BackupEnvelope,
@@ -56,6 +58,13 @@ export interface BackendClient {
   signOut(): Promise<void>;
   getAccount(): Promise<Account>;
   deleteAccount(): Promise<{ deletedWithin: string }>;
+
+  // devices
+  listDevices(): Promise<Device[]>;
+  /** `code` is the watch's pairing code, sent verbatim as a string. */
+  claimDevice(code: string): Promise<Device>;
+  /** Idempotent: unlinking an unknown id resolves. */
+  revokeDevice(deviceId: string): Promise<void>;
 
   // credits
   getCreditPacks(locale: string): Promise<CreditPack[]>;

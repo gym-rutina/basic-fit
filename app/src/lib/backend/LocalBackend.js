@@ -1,7 +1,7 @@
 /**
  * The backend that ships TODAY: no server, no account, no network, no storage
- * writes. It IS the offline app. Every account / credit / subscription /
- * withdrawal / generation / sync method rejects with `backend_unavailable`,
+ * writes. It IS the offline app. Every account / device / credit /
+ * subscription / withdrawal / generation / sync method rejects with `backend_unavailable`,
  * which callers treat as "act as the offline free app" — never an error screen.
  *
  * It has NO club-equipment method. The anonymous report path is
@@ -44,6 +44,17 @@ export class LocalBackend {
     return unavailable();
   }
   deleteAccount() {
+    return unavailable();
+  }
+
+  // devices
+  listDevices() {
+    return unavailable();
+  }
+  claimDevice() {
+    return unavailable();
+  }
+  revokeDevice() {
     return unavailable();
   }
 

@@ -15,6 +15,7 @@ import { ProgressScreen } from './screens/ProgressScreen.jsx';
 import { ExportScreen } from './screens/ExportScreen.jsx';
 import { CatalogScreen } from './screens/CatalogScreen.jsx';
 import { SettingsScreen } from './screens/SettingsScreen.jsx';
+import { AccountScreen } from './screens/AccountScreen.jsx';
 import { LibraryScreen } from './screens/LibraryScreen.jsx';
 import { OnboardingOverlay } from './components/OnboardingOverlay.jsx';
 import { getActiveRutina, listRutinas } from './lib/db.js';
@@ -191,6 +192,7 @@ function Shell() {
             <Route path="/export" element={<ExportScreen />} />
             <Route path="/catalog" element={<CatalogScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />
+            <Route path="/account" element={<AccountScreen />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

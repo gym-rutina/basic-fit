@@ -13,6 +13,8 @@ import { CATALOGS, UI_LOCALES } from './index.js';
  * term and the entire de club flow uses it ("Mein Studio"); swapping three
  * strings to "Club" would create the mixed vocabulary this change removes.
  * The owner may override (spec Open Question 1).
+ *
+ * "Gym Rutina" is the product's own name (the watch app), not a location.
  */
 const GYM_WORDS = {
   es: /gimnasio/i,
@@ -25,7 +27,7 @@ const GYM_WORDS = {
 };
 
 describe.each(Object.keys(GYM_WORDS))('%s catalog names the location a club, never a gym', (locale) => {
-  const offenders = Object.entries(CATALOGS[locale]).filter(([, value]) => typeof value === 'string' && GYM_WORDS[locale].test(value));
+  const offenders = Object.entries(CATALOGS[locale]).filter(([, value]) => typeof value === 'string' && GYM_WORDS[locale].test(value.replaceAll('Gym Rutina', '')));
 
   it('has no UI string that says gym / gimnasio / salle / sportschool / зала', () => {
     expect(offenders.map(([key, value]) => `${key}: ${value}`)).toEqual([]);

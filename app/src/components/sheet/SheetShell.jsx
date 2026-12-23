@@ -48,7 +48,7 @@ import { useBackClosesDialog } from '../../lib/useBackClosesDialog.js';
  *   - `scrimCloses={false}` — ConfirmSheet and LanguageSheet never closed on
  *     scrim tap; they keep that behaviour so migration changes nothing
  *     observable.
- *   - `trapFocus` — the Tab cycle among the panel's enabled buttons ships
+ *   - `trapFocus` — the Tab cycle among the panel's text inputs and enabled buttons ships
  *     only where it already existed (ConfirmSheet AC26/AC27, LanguageSheet).
  *     Combobox sheets deliberately leave Tab free.
  */
@@ -117,7 +117,7 @@ export const SheetCloseButton = React.forwardRef(function SheetCloseButton({ onC
  *   labelledBy       — id of the panel's title element (required for a labelled dialog).
  *   scrimCloses      — default true; false preserves ConfirmSheet/LanguageSheet's
  *                      no-scrim-dismiss contract.
- *   trapFocus        — default false; true cycles Tab among the panel's enabled buttons.
+ *   trapFocus        — default false; true cycles Tab among the panel's text inputs and enabled buttons.
  *   padded           — default true (standard sheet padding); false for panels whose
  *                      children carry their own chrome (EquipmentOverlaySheet's
  *                      flex-column header/body/footer).
@@ -175,7 +175,7 @@ export function SheetShell({
   function handleTab(e) {
     if (e.key !== 'Tab' || !trapFocus) return;
     const focusables = panelRef.current
-      ? Array.from(panelRef.current.querySelectorAll('button:not(:disabled)'))
+      ? Array.from(panelRef.current.querySelectorAll('input[type="text"]:not(:disabled), button:not(:disabled)'))
       : [];
     if (focusables.length === 0) return;
     const first = focusables[0];

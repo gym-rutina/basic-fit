@@ -60,6 +60,7 @@ basicfit-rutina/
 │       │   ├── OptionButton.jsx    # Single-choice option button (role="radio", purple selected look)
 │       │   ├── club/ComboboxField.jsx  # One country/city/club combobox field of ClubPickerSheet
 │       │   ├── session/            # DifficultyPicker, EquipmentRow, ExerciseLogCard — leaves of ActiveSessionScreen
+│       │   ├── account/            # Account screen parts: email and code steps, pending-deletion banner, sync row, devices list
 │       │   └── InstallBanner.jsx   # "Add to Home Screen" banner (beforeinstallprompt)
 │       ├── hooks/
 │       │   └── useInstallPrompt.js # Captures beforeinstallprompt; drives InstallBanner
@@ -73,6 +74,7 @@ basicfit-rutina/
 │       │   ├── ExportScreen.jsx    # JSON + Markdown export
 │       │   ├── CatalogScreen.jsx   # Equipment catalog (52 items, EN/ES/BE/FR/NL/DE) + "Solo mi club" filter + per-card club chip
 │       │   ├── SettingsScreen.jsx  # Settings screen (UI language switcher, backup/restore, club access link, my club + club equipment)
+│       │   ├── AccountScreen.jsx   # /account: sign-in, delete/restore, sync, devices (backend builds only)
 │       │   └── LibraryScreen.jsx   # /library — "Mis rutinas": activate/delete imported rutinas (exactly one active)
 │       ├── lib/
 │       │   ├── zLayers.js          # Z — the numeric stacking scale (sticky / pinnedBar / tabBar / sheet / onboarding)
@@ -92,6 +94,7 @@ basicfit-rutina/
 │       │   ├── backupFormat.js     # buildBackup/parseBackup/reconcileLastWeights — the backup envelope, pure + isomorphic
 │       │   ├── settingsRegistry.js # The 6-key localStorage allowlist backed up/restored (readAllSettings/writeAllSettings)
 │       │   ├── appVersion.js       # package.json `version`, stamped into the backup envelope's `appVersion` field
+│       │   ├── account/            # Pure pending-deletion and wait-time logic, wait-lock hook
 │       │   └── backend/            # Optional-backend seam: BackendClient (LocalBackend = today's offline app, HttpBackend), createBackend(), BackendProvider, session storage — inert unless VITE_BACKEND_URL is set (see "Optional backend")
 │       └── data/
 │           └── equipment.js        # Imports data/equipment.json at build time
@@ -324,6 +327,52 @@ The app treats the link as an opaque string and nothing more: it never renders t
 
 That second sentence matters — anyone you forward the link to can enter the club too, so treat it like a key. And if the browser blocks storage (some private-browsing modes), **Guardar** reports the failure plainly instead of pretending the link was saved. On **Inicio**, a saved link adds an outline **Acceso** button (with a QR-code icon) pinned to the bottom of the screen just above the tab bar; see step 2 of "Using the PWA" above.
 
+## Account and devices
+
+User guide, "Your account and your watch": [Español](docs/account-and-watch.es.md) · [English](docs/account-and-watch.en.md) · [Беларуская](docs/account-and-watch.be.md).
+
+**These features exist only in a build configured with a backend** (see "Optional backend" below). The default build, which is what ships today, has no account row, no sign-in and no sync, and works as described above. No backend is deployed yet.
+
+Where there is one, open **Settings** → **Account**. The account is optional: workouts, routines and backups work without it.
+
+### Sign in with an email code
+
+1. Enter your email and tap **Send code**.
+2. Type the six-digit code from the email (check spam too).
+3. Tap **Verify**.
+
+There are no passwords. If the email has no account yet, the first valid code creates one. A code stops working after five wrong tries; use **Resend code** once its countdown ends.
+
+The server stores your email and the watches you link. Your training stays on your device.
+
+**Sign out** removes the sign-in from this device and leaves your training data in place.
+
+### Delete and restore your account
+
+**Delete account** asks for confirmation, then schedules the account and its server data for deletion in **15 days**. Data on your device is not affected.
+
+To cancel within that time, sign in, tap **Restore account** and enter the new code sent to your account email. After the deletion date the account cannot be restored; signing in with the same email creates a new, empty one.
+
+While deletion is pending, linked watches pause and keep what they recorded. If you don't restore the account, workouts on a watch that haven't synced are lost.
+
+### Sync
+
+The **Sync** row switches the account's sync setting on or off. It is a Plus feature, and there is no way to buy Plus in the app.
+
+- **The app does not upload your training to the cloud yet.** Turning sync on does not back up or transfer anything; use "Copia de seguridad y restauración" above for that.
+- The current backend does not implement sync, so turning it on shows **Sync isn't available yet**.
+- Turning sync off (with confirmation) deletes any cloud copy stored for the account. Linked watches stay linked but cannot start new sessions until sync is on again.
+
+### Linked devices
+
+**Experimental:** the backend's device support is a draft, on staging only. This repository contains no watch app, and a linked watch has no training to load from the cloud yet. If the backend does not support devices, the **Devices** section is hidden.
+
+Where it is supported:
+
+- The list shows linked watches and when each last synced.
+- **Add** (shown only with sync on) asks for the six-digit code displayed by the watch. Linking needs Plus and sync.
+- **Unlink** needs neither. The watch is signed out and erases its local data the next time it connects, so sessions on it that haven't synced are lost.
+
 ## Optional backend
 
 The app is, and stays, **fully usable offline with no account and no server**. A backend is strictly optional and switched on at build time:
@@ -333,7 +382,7 @@ The app is, and stays, **fully usable offline with no account and no server**. A
 | `VITE_BACKEND_URL` | Base URL of the backend. Must be `https://…`, or `http://localhost` / `http://127.0.0.1` for development. The real value is the backend's custom domain, set at build time (never committed). Unset or invalid → **no backend**. |
 | `VITE_TENANT_ID` | Which tenant the build belongs to; sent as `X-Tenant-Id`. Defaults to `basicfit`. |
 
-With `VITE_BACKEND_URL` unset (the default, and what ships today) **nothing changes**: the app uses `LocalBackend` — the offline app — which makes no request, stores nothing, and renders nothing new. No account, sign-in or purchase screen exists yet; the code that would call a backend (`app/src/lib/backend/`) is a seam with no UI on top of it. The seam already carries the passwordless code flow of contract 0.5.0 (`requestCode`, `signInWithCode`, `restoreAccount`): an account is created by its first valid emailed code, a deletion has a 15-day grace, and restoring a pending deletion needs a fresh code emailed to the account.
+With `VITE_BACKEND_URL` unset (the default, and what ships today) **nothing changes**: the app uses `LocalBackend` — the offline app — which makes no request, stores nothing, and renders nothing new. With it set, Settings gains the **Account** row described in "Account and devices" above; there is no purchase screen. Sign-in follows the passwordless code flow of contract 0.5.0 (`requestCode`, `signInWithCode`, `restoreAccount`), and the code that calls a backend lives in `app/src/lib/backend/`.
 
 The anonymous "this machine is not at my club" reports (Catalog and active session) keep their own single queue and transport (`reportOutbox` → `reportFlush`). They are sent only when `VITE_BACKEND_URL` is valid, carry exactly six fields (`reportId`, `clubId`, `equipmentId`, `signal`, `method`, `reportedAt`) and nothing that identifies a person or a device.
 

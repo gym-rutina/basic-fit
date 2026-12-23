@@ -48,9 +48,11 @@ describe('club-equipment-reporting i18n keys (AC20)', () => {
     }
   });
 
-  it('adds NO key for the silent machinery (queue, sync, implicit present)', () => {
+  // `sync.*` is not in the list: that namespace is the account's cloud-sync control
+  // (account-and-devices-ui), not the report queue's sync state.
+  it('adds NO key for the silent machinery (queue, implicit present)', () => {
     for (const locale of UI_LOCALES) {
-      const offenders = Object.keys(CATALOGS[locale]).filter((k) => /^(report|outbox|sync|queue|collector)\./i.test(k) || /presentReport|implicitPresent/i.test(k));
+      const offenders = Object.keys(CATALOGS[locale]).filter((k) => /^(report|outbox|queue|collector)\./i.test(k) || /presentReport|implicitPresent/i.test(k));
       expect({ locale, offenders }).toEqual({ locale, offenders: [] });
     }
   });

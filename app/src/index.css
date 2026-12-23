@@ -85,3 +85,52 @@ h1, h2 {
     animation: none;
   }
 }
+
+/* account-and-devices-ui: the six code boxes (OtpField) and the icon-only Unlink
+   button need :focus / [aria-invalid] / [readonly], which inline styles cannot say. */
+.otp-box {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0;
+  text-align: center;
+  font: 700 24px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--bf-ink);
+  background: var(--bf-white);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+}
+.otp-box:focus {
+  border: 2px solid var(--bf-purple);
+  outline: none;
+}
+.otp-box[aria-invalid="true"] {
+  border-color: var(--bf-danger);
+}
+.otp-box[readonly] {
+  background: var(--bf-grey-1);
+}
+.account-unlink {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.account-unlink:active,
+.account-unlink:focus-visible {
+  color: var(--bf-danger);
+}
+.account-entry:focus-visible {
+  outline: 2px solid var(--bf-purple);
+}

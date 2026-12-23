@@ -35,6 +35,9 @@ const REMOTE_METHODS = {
   setSyncEnabled: [true],
   fetchSnapshot: [],
   pushSnapshot: [{}, '"1"'],
+  listDevices: [],
+  claimDevice: ['000123'],
+  revokeDevice: ['dev_1'],
 };
 
 describe('LocalBackend', () => {

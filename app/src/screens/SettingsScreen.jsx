@@ -1,19 +1,20 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
+import { ScreenBackButton } from '../components/ScreenBackButton.jsx';
+import { SettingsAccountRow } from '../components/account/SettingsAccountRow.jsx';
 import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
 import { BackupSection } from '../components/BackupSection.jsx';
 import { ClubAccessSection } from '../components/ClubAccessSection.jsx';
 import { MiClubSection } from '../components/MiClubSection.jsx';
 import { SelectField } from '../../../design-system/components/primitives/SelectField.jsx';
-import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { useI18n, UI_LOCALES, LOCALE_AUTONYMS } from '../i18n/index.js';
+import { useBackend } from '../lib/backend/BackendProvider.jsx';
 
 /**
  * pwa-ui-language AC11/AC12 (tech-plan.md D10) — the new `/settings` route,
- * reached only via ScreenHeader's brand-row affordance. `leading` uses the
- * same `navigate(-1)` pattern ProgramScreen's day-detail already uses, so no
- * "came from" screen needs to be tracked explicitly. Does not pass its own
+ * reached only via ScreenHeader's brand-row affordance. `leading` is
+ * ScreenBackButton (`navigate(-1)`), so no "came from" screen needs to be
+ * tracked. Does not pass its own
  * `onSettings` to `ScreenHeader` — Settings does not offer a way into itself.
  *
  * Switching is synchronous and in-place (AC12): changing the select updates
@@ -24,32 +25,14 @@ import { useI18n, UI_LOCALES, LOCALE_AUTONYMS } from '../i18n/index.js';
  * so Rev5's no-2-letter-code rule survives verbatim).
  */
 export function SettingsScreen() {
-  const navigate = useNavigate();
+  const { isRemote } = useBackend();
   const { locale, setLocale, t } = useI18n();
 
   return (
     <PageShell bottomPad={PAGE_BOTTOM_CLEARANCE}>
       <ScreenHeader
         title={t('settings.title')}
-        leading={
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            style={{
-              all: 'unset',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              color: 'var(--text-muted)',
-              font: 'var(--text-body-sm)',
-              marginBottom: 10,
-              minHeight: 44,
-            }}
-          >
-            <Icon name="chevron-left" size={16} /> {t('common.back')}
-          </button>
-        }
+        leading={<ScreenBackButton />}
       />
 
       <div style={{ maxWidth: 480, margin: '0 auto', paddingInline: 'var(--page-pad-x)', paddingTop: 'var(--space-6)' }}>
@@ -66,6 +49,9 @@ export function SettingsScreen() {
           onChange={setLocale}
         />
 
+        {/* account-and-devices-ui: the row does not exist without a backend (AC6). */}
+        {isRemote && <SettingsAccountRow />}
+
         <hr aria-hidden="true" style={{ border: 'none', borderTop: '1px solid var(--border-default)', margin: 'var(--space-8) 0 0' }} />
 
         {/* full-data-backup S1 (tech-plan.md §1): Idioma → Copia de seguridad
@@ -78,8 +64,8 @@ export function SettingsScreen() {
         <ClubAccessSection />
 
         {/* move-club-picker-to-settings (ux-design OQ-3, tech-plan §1): the
-            club identity + picker + equipment overlay live here now, LAST —
-            adjacent to Acceso al club so move-club-picker-to-settings#DD-001's future Club grouping is a
+            club identity + picker + equipment overlay live here now, the LAST
+            section — adjacent to Acceso al club so move-club-picker-to-settings#DD-001's future Club grouping is a
             wrap, not a move. Self-contained; owns its trailing separator. */}
         <MiClubSection />
 

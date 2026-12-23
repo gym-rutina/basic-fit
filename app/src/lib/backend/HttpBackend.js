@@ -160,6 +160,18 @@ export class HttpBackend {
     return this._patchAccount(await this._req('/v1/account/restore', { method: 'POST', body: { code } }));
   }
 
+  // ── devices ───────────────────────────────────────────────────────────
+  async listDevices() {
+    return (await this._req('/v1/devices')).devices;
+  }
+  /** `code` goes out verbatim as a string (zeros kept). */
+  claimDevice(code) {
+    return this._req('/v1/devices/claim', { method: 'POST', body: { code } });
+  }
+  revokeDevice(deviceId) {
+    return this._req(`/v1/devices/${encodeURIComponent(deviceId)}`, { method: 'DELETE' });
+  }
+
   // ── credits ───────────────────────────────────────────────────────────
   getCreditPacks(locale) {
     return this._req('/v1/credits/packs', { auth: false, query: { locale } });

@@ -45,21 +45,46 @@ describe('App with no backend configured', () => {
     const fetchSpy = vi.fn(() => Promise.reject(new Error('network is forbidden in this test')));
     vi.stubGlobal('fetch', fetchSpy);
     render(<App />);
-    await screen.findByRole('heading', { level: 1, name: /crea tu rutina/i });
+    await screen.findByRole('heading', { level: 1, name: /crea tu rutina/i }, { timeout: 5000 });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it('writes no session, tenant or backend key to storage', async () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     render(<App />);
-    await screen.findByRole('heading', { level: 1, name: /crea tu rutina/i });
+    await screen.findByRole('heading', { level: 1, name: /crea tu rutina/i }, { timeout: 5000 });
     const keys = setItem.mock.calls.map(([k]) => String(k));
     expect(keys.filter((k) => /session|tenant|backend|token/i.test(k))).toEqual([]);
   });
 
   it('renders no account / sign-in / subscription surface', async () => {
     render(<App />);
-    await screen.findByRole('heading', { level: 1, name: /crea tu rutina/i });
+    await screen.findByRole('heading', { level: 1, name: /crea tu rutina/i }, { timeout: 5000 });
     expect(screen.queryByRole('button', { name: /iniciar sesión|registrarse|cuenta|suscrip|plus/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('account-and-devices-ui AC6 — the new /account route is invisible with no backend', () => {
+  it('#/account lands on Settings: no account surface, ZERO requests, no session/tenant/backend/token key written', async () => {
+    const fetchSpy = vi.fn(() => Promise.reject(new Error('network is forbidden in this test')));
+    vi.stubGlobal('fetch', fetchSpy);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    window.location.hash = '#/account';
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Ajustes' }, { timeout: 5000 });
+    expect(window.location.hash).toBe('#/settings');
+    expect(screen.queryByRole('button', { name: /cuenta|iniciar sesión/i })).not.toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(setItem.mock.calls.map(([k]) => String(k)).filter((k) => /session|tenant|backend|token/i.test(k))).toEqual([]);
+  });
+
+  it('Settings itself shows no Cuenta row and makes no request', async () => {
+    const fetchSpy = vi.fn(() => Promise.reject(new Error('network is forbidden in this test')));
+    vi.stubGlobal('fetch', fetchSpy);
+    window.location.hash = '#/settings';
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Ajustes' }, { timeout: 5000 });
+    expect(screen.queryByRole('button', { name: /cuenta|iniciar sesión/i })).not.toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

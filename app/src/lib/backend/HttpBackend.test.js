@@ -93,6 +93,9 @@ describe('routes (each must exist in contract/openapi.yaml — see the scan belo
     ['getGeneration', ['job 1'], 'GET', '/v1/generations/job%201'],
     ['setSyncEnabled', [true], 'PUT', '/v1/sync/enabled'],
     ['fetchSnapshot', [], 'GET', '/v1/sync'],
+    ['listDevices', [], 'GET', '/v1/devices'],
+    ['claimDevice', ['000123'], 'POST', '/v1/devices/claim'],
+    ['revokeDevice', ['dev 1/x'], 'DELETE', '/v1/devices/dev%201%2Fx'],
   ];
 
   it.each(table)('%s → %s %s', async (method, args, verb, route) => {
@@ -547,5 +550,115 @@ describe('restore-code flow through the seam (AC27, D17-A)', () => {
     expect(b.getSession().account).not.toHaveProperty('deletionScheduledFor');
     expect(stored().account).not.toHaveProperty('deletionScheduledFor');
     expect(f.mock.calls.map((c) => new URL(c[0]).pathname)).toEqual(['/v1/account/codes', '/v1/account/restore', '/v1/account/restore']);
+  });
+});
+
+// ── account-and-devices-ui (tech-plan §2.1): the three device methods ─────────
+
+const DEVICE = { deviceId: 'dev_1', platform: 'zepp-os', model: 'GTR 4', deviceName: 'Amazfit GTR 4', linkedAt: '2026-12-10T10:00:00.000Z', lastSeenAt: null };
+
+describe('listDevices (accountui#AC2)', () => {
+  it('GETs /v1/devices with the bearer token and resolves the `devices` array of the {devices} body', async () => {
+    const f = vi.fn(async () => json({ devices: [DEVICE] }));
+    const out = await signedIn(f).listDevices();
+    expect(out).toEqual([DEVICE]);
+    const [url, init] = f.mock.calls[0];
+    expect(init.method ?? 'GET').toBe('GET');
+    expect(new URL(url).pathname).toBe('/v1/devices');
+    expect(headersOf(f.mock.calls[0]).authorization).toBe('Bearer t-1');
+  });
+
+  it('resolves an empty array when nothing is linked', async () => {
+    const f = vi.fn(async () => json({ devices: [] }));
+    await expect(signedIn(f).listDevices()).resolves.toEqual([]);
+  });
+
+  it('a 403 account_deletion_pending rejects with that code and keeps the session', async () => {
+    const f = vi.fn(async () => json({ code: 'account_deletion_pending', message: 'x' }, 403));
+    const b = signedIn(f, SCHEDULED);
+    await expect(b.listDevices()).rejects.toMatchObject({ code: 'account_deletion_pending' });
+    expect(b.getSession()).not.toBeNull();
+  });
+
+  it('a 501 not_implemented rejects as `not_implemented` and keeps the session (the Devices section then disappears, AC21)', async () => {
+    const f = vi.fn(async () => json({ code: 'not_implemented', message: 'x' }, 501));
+    const b = signedIn(f);
+    await expect(b.listDevices()).rejects.toMatchObject({ code: 'not_implemented' });
+    expect(b.getSession()).not.toBeNull();
+  });
+});
+
+describe('claimDevice (accountui#AC3)', () => {
+  it('POSTs {code} with the bearer token, the code verbatim as a STRING ("000123" keeps its zeros), and resolves the Device of the 201', async () => {
+    const f = vi.fn(async () => json(DEVICE, 201));
+    const out = await signedIn(f).claimDevice('000123');
+    expect(out).toEqual(DEVICE);
+    const [url, init] = f.mock.calls[0];
+    expect(init.method).toBe('POST');
+    expect(new URL(url).pathname).toBe('/v1/devices/claim');
+    expect(bodyOf(f.mock.calls[0])).toEqual({ code: '000123' });
+    expect(typeof bodyOf(f.mock.calls[0]).code).toBe('string');
+    expect(headersOf(f.mock.calls[0]).authorization).toBe('Bearer t-1');
+  });
+
+  it.each([
+    ['invalid_pairing_code', 400],
+    ['plus_required', 402],
+    ['account_deletion_pending', 403],
+    ['sync_not_enabled', 409],
+    ['rate_limited', 429],
+  ])('%s (HTTP %i) rejects with that code, keeps the session, and preserves details.retryAfter', async (code, status) => {
+    const f = vi.fn(async () => json({ code, message: 'x', details: { retryAfter: 42 } }, status));
+    const b = signedIn(f);
+    const err = await b.claimDevice('123456').catch((e) => e);
+    expect(err).toBeInstanceOf(BackendError);
+    expect(err).toMatchObject({ code, details: { retryAfter: 42 } });
+    expect(retryAfterSeconds(err)).toBe(42);
+    expect(b.getSession()).toMatchObject({ token: 't-1' });
+    expect(stored()).toMatchObject({ token: 't-1' });
+  });
+
+  it('a 401 follows the dead-token rule: session cleared, rejects session_expired', async () => {
+    const f = vi.fn(async () => json({ code: 'unauthorized', message: 'x' }, 401));
+    const b = signedIn(f);
+    await expect(b.claimDevice('123456')).rejects.toMatchObject({ code: 'session_expired' });
+    expect(b.getSession()).toBeNull();
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('revokeDevice (accountui#AC4)', () => {
+  it('DELETEs /v1/devices/{deviceId} with the id percent-escaped, bearer attached, and resolves undefined on 204', async () => {
+    const f = vi.fn(async () => new Response(null, { status: 204 }));
+    await expect(signedIn(f).revokeDevice('dev 1/x')).resolves.toBeUndefined();
+    const [url, init] = f.mock.calls[0];
+    expect(init.method).toBe('DELETE');
+    expect(new URL(url).pathname).toBe('/v1/devices/dev%201%2Fx');
+    expect(headersOf(f.mock.calls[0]).authorization).toBe('Bearer t-1');
+  });
+
+  it('a 204 for an unknown id is success (idempotent)', async () => {
+    const f = vi.fn(async () => new Response(null, { status: 204 }));
+    await expect(signedIn(f).revokeDevice('never-existed')).resolves.toBeUndefined();
+  });
+
+  it('a 401 clears the session (dead token) like every authenticated call', async () => {
+    const f = vi.fn(async () => json({ code: 'unauthorized', message: 'x' }, 401));
+    const b = signedIn(f);
+    await expect(b.revokeDevice('dev_1')).rejects.toMatchObject({ code: 'session_expired' });
+    expect(b.getSession()).toBeNull();
+  });
+});
+
+describe('BackendClient types the device methods and re-exports Device from the contract (accountui#AC1)', () => {
+  it('declares listDevices / claimDevice / revokeDevice and never copies the Device shape', () => {
+    const ts = fs.readFileSync(path.join(HERE, 'types.d.ts'), 'utf8');
+    expect(ts).toMatch(/listDevices\(\): Promise<Device\[\]>/);
+    expect(ts).toMatch(/claimDevice\(code: string\): Promise<Device>/);
+    expect(ts).toMatch(/revokeDevice\(deviceId: string\): Promise<void>/);
+    const contractTypes = "from '\\.\\./\\.\\./\\.\\./\\.\\./contract/types'";
+    expect(ts).toMatch(new RegExp(`import type \\{[^}]*\\bDevice\\b[^}]*\\} ${contractTypes}`));
+    expect(ts).toMatch(new RegExp(`export type \\{[^}]*\\bDevice\\b[^}]*\\} ${contractTypes}`));
+    expect(ts).not.toMatch(/interface Device\b/);
   });
 });
