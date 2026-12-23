@@ -44,6 +44,7 @@ export default {
   'settings.open': 'Réglages',
   'settings.languageHeading': 'Langue',
   'settings.uiLanguageLabel': "Langue de l'interface",
+  'settings.unofficialDisclaimer': "Application non officielle : elle n'est ni affiliée à Basic-Fit, ni approuvée ou parrainée par Basic-Fit. Basic-Fit, Matrix et ZIVA sont des noms appartenant à leurs propriétaires respectifs.",
 
   // ── mon club (MiClubSection.jsx — move-club-picker-to-settings) ──────────
   'settings.miClub.sectionTitle': 'Mon club',

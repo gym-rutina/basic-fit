@@ -41,6 +41,7 @@ export default {
   'settings.open': 'Налады',
   'settings.languageHeading': 'Мова',
   'settings.uiLanguageLabel': "Мова інтэрфейсу",
+  'settings.unofficialDisclaimer': 'Неафіцыйная праграма: не звязана з Basic-Fit, не ўхвалена і не спансіравана Basic-Fit. Назвы Basic-Fit, Matrix і ZIVA належаць іх адпаведным уладальнікам.',
 
   // ── мой клуб (MiClubSection.jsx — move-club-picker-to-settings) ──────────
   'settings.miClub.sectionTitle': 'Мой клуб',

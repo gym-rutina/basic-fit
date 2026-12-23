@@ -44,6 +44,7 @@ export default {
   'settings.open': 'Einstellungen',
   'settings.languageHeading': 'Sprache',
   'settings.uiLanguageLabel': "Anzeigesprache",
+  'settings.unofficialDisclaimer': 'Inoffizielle App: nicht mit Basic-Fit verbunden und weder von Basic-Fit unterstützt noch gesponsert. Basic-Fit, Matrix und ZIVA sind Namen ihrer jeweiligen Inhaber.',
 
   // ── mein studio (MiClubSection.jsx — move-club-picker-to-settings) ───────
   'settings.miClub.sectionTitle': 'Mein Studio',

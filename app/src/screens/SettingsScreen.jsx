@@ -82,6 +82,11 @@ export function SettingsScreen() {
             adjacent to Acceso al club so move-club-picker-to-settings#DD-001's future Club grouping is a
             wrap, not a move. Self-contained; owns its trailing separator. */}
         <MiClubSection />
+
+        {/* unofficial-disclaimer (AC2): one plain line below the last section. */}
+        <p style={{ font: 'var(--text-body-sm)', color: 'var(--text-muted)', margin: 'var(--space-6) 0 0' }}>
+          {t('settings.unofficialDisclaimer')}
+        </p>
       </div>
     </PageShell>
   );
