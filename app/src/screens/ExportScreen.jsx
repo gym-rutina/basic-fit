@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { Button } from '../../../design-system/components/primitives/Button.jsx';
 import { listSessions } from '../lib/db.js';
+import { useDataVersion } from '../lib/sync/SyncProvider.jsx';
 import { buildExportPayload } from '../lib/exportFormat.js';
 import { localDateKey } from '../lib/progress.js';
 import { copyText } from '../lib/copyText.js';
@@ -26,6 +27,7 @@ export function ExportScreen() {
   const [range, setRange] = useState('all');
   const [clipboardError, setClipboardError] = useState(false);
   const [copied, flashCopied] = useCopyFeedback();
+  const dataVersion = useDataVersion();
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +37,7 @@ export function ExportScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
   useEffect(() => {
     if (sessions !== null && sessions.length === 0) navigate('/history', { replace: true });

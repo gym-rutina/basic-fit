@@ -24,6 +24,7 @@ import { startOpportunisticFlush } from './lib/reportFlush.js';
 import { useActiveSession } from './hooks/useActiveSession.js';
 import { I18nProvider } from './i18n/index.js';
 import { BackendProvider } from './lib/backend/BackendProvider.jsx';
+import { SyncProvider, useDataVersion } from './lib/sync/SyncProvider.jsx';
 
 /**
  * `/import` entry (import-flow-guided-first D2, AC1/AC8, tech-plan AD-2): the
@@ -64,6 +65,7 @@ function Shell() {
   // Single source of truth for the active session (spec.md AC15) — mounted
   // once here so Inicio and the banner can never drift out of agreement.
   const activeSession = useActiveSession();
+  const dataVersion = useDataVersion();
 
   const loadRutina = () => {
     return getActiveRutina()
@@ -76,7 +78,7 @@ function Shell() {
       .catch(() => { setLoadError(true); setRutina(null); });
   };
 
-  useEffect(() => { loadRutina(); }, []);
+  useEffect(() => { loadRutina(); }, [dataVersion]);
 
   // The scroller is ONE persistent <main> shared by every route, so its
   // scrollTop survives navigation: opening a day from the middle of Programa
@@ -213,9 +215,11 @@ export default function App() {
   return (
     <BackendProvider>
       <I18nProvider>
-        <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <Shell />
-        </HashRouter>
+        <SyncProvider>
+          <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <Shell />
+          </HashRouter>
+        </SyncProvider>
       </I18nProvider>
     </BackendProvider>
   );

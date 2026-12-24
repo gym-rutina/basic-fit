@@ -7,6 +7,7 @@ import { ConfirmSheet } from '../components/ConfirmSheet.jsx';
 import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
 import { OptionButton } from '../components/OptionButton.jsx';
 import { activateRutina, deleteAndActivateRutina, deleteRutina, getActiveSession, listRutinas } from '../lib/db.js';
+import { useDataVersion, useSyncActive } from '../lib/sync/SyncProvider.jsx';
 import { useI18n } from '../i18n/index.js';
 
 /**
@@ -47,6 +48,10 @@ export function LibraryScreen({ activeId = null, onActivated }) {
   const [sheet, setSheet] = useState(null);
   const [pickedSuccessorId, setPickedSuccessorId] = useState(null);
   const [actionError, setActionError] = useState(false);
+  const dataVersion = useDataVersion();
+  const syncActive = useSyncActive();
+  /** A deletion also reaches the cloud and the other phones: say so. */
+  const deleteText = (text) => (syncActive ? `${text} ${t('sync.delete.also')}` : text);
 
   useEffect(() => {
     setCurrentId(activeId);
@@ -68,7 +73,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
   if (loadError) {
     return (
@@ -278,7 +283,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
         <ConfirmSheet
           role="dialog"
           title={t('library.deleteTitle')}
-          description={t('library.deleteInactiveBody', { entry: entryLabel(sheet.entry) })}
+          description={deleteText(t('library.deleteInactiveBody', { entry: entryLabel(sheet.entry) }))}
           primaryLabel={t('common.delete')}
           onPrimary={handleConfirmDelete}
           onCancel={() => setSheet(null)}
@@ -290,7 +295,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
         <ConfirmSheet
           role="dialog"
           title={t('library.deleteTitle')}
-          description={t('library.deleteLastBody')}
+          description={deleteText(t('library.deleteLastBody'))}
           primaryLabel={t('common.delete')}
           onPrimary={handleConfirmDelete}
           onCancel={() => setSheet(null)}
@@ -302,7 +307,7 @@ export function LibraryScreen({ activeId = null, onActivated }) {
         <ConfirmSheet
           role="dialog"
           title={t('library.deletePickTitle')}
-          description={t('library.deletePickBody')}
+          description={deleteText(t('library.deletePickBody'))}
           primaryLabel={
             pickedEntry
               ? t('library.deletePickAction') + ' ' + entryLabel(pickedEntry)

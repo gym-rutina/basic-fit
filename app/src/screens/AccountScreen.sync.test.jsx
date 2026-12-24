@@ -29,6 +29,13 @@ const syncGroup = () => screen.getByRole('group', { name: new RegExp(copy('sync.
 const follows = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 const offSheet = () => screen.getByRole('alertdialog', { name: copy('sync.off.title') });
 const signedIn = (account = {}, over = {}) => makeFakeClient({ account, ...over });
+const consent = () => screen.getByRole('dialog', { name: copy('sync.consent.title') });
+
+/** Turn on, then agree on the consent sheet (cloud-sync AC5). */
+async function turnOn(user) {
+  await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+  await user.click(within(consent()).getByRole('button', { name: copy('sync.consent.agree') }));
+}
 
 async function mount(client) {
   renderWithBackend({ client });
@@ -84,7 +91,7 @@ describe('Turn on (AC35)', () => {
     const user = await mount(client);
     expect(maybeButton('devices.add.title')).not.toBeInTheDocument();
 
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     const busy = within(syncGroup()).getByRole('button', { name: copy('sync.turningOn') });
     expect(busy).toBeDisabled();
     await user.click(busy);
@@ -105,7 +112,7 @@ describe('Turn on (AC35)', () => {
     const client = signedIn({ syncEnabled: false });
     const user = await mount(client);
     client.getAccount.mockRejectedValueOnce(backendError('backend_unavailable'));
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     expect(await within(syncGroup()).findByRole('button', { name: copy('sync.turnOff') })).toBeInTheDocument();
     expect(await screen.findByText(copy('account.refreshFailed'))).toBeInTheDocument();
   });
@@ -117,7 +124,7 @@ describe('Turn on (AC35)', () => {
     const client = signedIn({ syncEnabled: false });
     const user = await mount(client);
     client.setSyncEnabled.mockRejectedValueOnce(backendError(code));
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     const note = await screen.findByText(copy(key));
     expect(note.closest('[role="status"]')).not.toBeNull();
     expect(note.closest('[role="alert"]')).toBeNull();
@@ -135,9 +142,9 @@ describe('Turn on (AC35)', () => {
     const client = signedIn({ syncEnabled: false });
     const user = await mount(client);
     client.setSyncEnabled.mockRejectedValueOnce(backendError('plus_required'));
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     await screen.findByText(copy('sync.note.plus'));
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     await within(syncGroup()).findByRole('button', { name: copy('sync.turnOff') });
     expect(maybeText('sync.note.plus')).not.toBeInTheDocument();
   });
@@ -145,13 +152,15 @@ describe('Turn on (AC35)', () => {
   it.each([
     ['backend_unavailable', 'account.error.offline'],
     ['internal', 'account.error.generic'],
-  ])('%s → an alert "%s" UNDER the kept caption; the control is unchanged', async (code, key) => {
+  ])('%s → an alert "%s" inside the consent sheet; Cancel leaves the row Off', async (code, key) => {
     const client = signedIn({ syncEnabled: false });
     const user = await mount(client);
     client.setSyncEnabled.mockRejectedValueOnce(backendError(code));
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
-    const alert = await screen.findByText(copy(key));
+    await turnOn(user);
+    const alert = await within(consent()).findByText(copy(key));
     expect(alert.closest('[role="alert"]')).not.toBeNull();
+    expect(within(consent()).getByRole('button', { name: copy('sync.consent.agree') })).toBeEnabled();
+    await user.click(within(consent()).getByRole('button', { name: copy('common.cancel') }));
     expect(within(syncGroup()).getByText(copy('sync.caption.off'))).toBeInTheDocument();
     expect(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') })).toBeEnabled();
     expect(screen.queryByText(copy('sync.note.plus'))).not.toBeInTheDocument();
@@ -164,7 +173,7 @@ describe('Turn on (AC35)', () => {
       client.state.server.deletionScheduledFor = new Date(Date.now() + 5 * DAY).toISOString();
       throw backendError('account_deletion_pending');
     });
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     expect(await screen.findByText(copy('account.pending.title'))).toBeInTheDocument();
     expect(client.getAccount).toHaveBeenCalledTimes(2);
   });
@@ -173,7 +182,7 @@ describe('Turn on (AC35)', () => {
     const client = signedIn({ syncEnabled: false });
     const user = await mount(client);
     client.dieOn('setSyncEnabled');
-    await user.click(within(syncGroup()).getByRole('button', { name: copy('sync.turnOn') }));
+    await turnOn(user);
     expect(await screen.findByLabelText(copy('account.email.label'))).toBeInTheDocument();
     expect(screen.getByText(copy('account.notice.sessionEnded'))).toBeInTheDocument();
   });

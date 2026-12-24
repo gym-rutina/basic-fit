@@ -8,6 +8,7 @@ import { validateImportedRutina } from '../lib/validateImport.js';
 import { readAllForBackup, restoreFromBackup } from '../lib/db.js';
 import { writeAllSettings } from '../lib/settingsRegistry.js';
 import { useI18n } from '../i18n/index.js';
+import { useSyncActive } from '../lib/sync/SyncProvider.jsx';
 import { Z } from '../lib/zLayers.js';
 
 /**
@@ -34,6 +35,7 @@ import { Z } from '../lib/zLayers.js';
  */
 export function RestoreSheet({ onClose, onRestored }) {
   const { t } = useI18n();
+  const combines = useSyncActive();
   const fileInputRef = useRef(null);
   const [phase, setPhase] = useState('pick'); // pick | reject | confirm | done
   const [rejectKind, setRejectKind] = useState(null);
@@ -143,12 +145,12 @@ export function RestoreSheet({ onClose, onRestored }) {
             ? t('backup.applyingLabel')
             : applyFailed
               ? t('backup.retryAction')
-              : t('backup.confirmPrimary')
+              : t(combines ? 'sync.restore.confirm' : 'backup.confirmPrimary')
         }
         onPrimary={handleConfirm}
         cancelLabel={t('common.cancel')}
         onCancel={onClose}
-        danger
+        danger={!combines}
         busy={applying}
         error={applyFailed ? t('backup.errApplyFailed') : undefined}
       >
@@ -160,11 +162,13 @@ export function RestoreSheet({ onClose, onRestored }) {
         <p
           style={{
             font: 'var(--text-body-sm)',
-            color: hasLocalData ? 'var(--bf-danger)' : 'var(--text-muted)',
+            color: combines ? 'var(--bf-ink)' : hasLocalData ? 'var(--bf-danger)' : 'var(--text-muted)',
             margin: '0 0 var(--space-5)',
           }}
         >
-          {hasLocalData
+          {combines
+            ? t('sync.restore.note')
+            : hasLocalData
             ? t('backup.confirmLoss', { sesiones: localCounts.sessions, rutinas: localCounts.rutinas })
             : t('backup.confirmEmpty', { rutinas: fileRutinas, sesiones: fileSessions })}
         </p>

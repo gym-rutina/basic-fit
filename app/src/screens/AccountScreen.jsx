@@ -16,6 +16,7 @@ import { isDeadToken } from '../components/account/errorText.js';
 import { BODY_MUTED, DIVIDER } from '../components/account/styles.js';
 import { useI18n } from '../i18n/index.js';
 import { useBackend } from '../lib/backend/BackendProvider.jsx';
+import { useSync } from '../lib/sync/SyncProvider.jsx';
 import { getPendingState } from '../lib/account/pendingState.js';
 
 /**
@@ -76,6 +77,8 @@ function SignedIn({ client, seam, refreshAccount, syncEnabled, setSyncOverride, 
   const { t } = useI18n();
   const syncRef = useRef(null);
   const sync = useSyncToggle({ client, seam, refreshAccount, setSyncOverride, announce });
+  const { engine } = useSync();
+  const pullFirst = Boolean(engine && syncEnabled);
   const [sheet, setSheet] = useState(null); // { busy, error } while the delete confirm is open
 
   /** The result of a failed turn-on shows in the Sync row, which may be off screen. */
@@ -92,6 +95,8 @@ function SignedIn({ client, seam, refreshAccount, syncEnabled, setSyncOverride, 
   const confirmDelete = async () => {
     setSheet({ busy: true, error: null });
     try {
+      // One download first, so nothing that only the cloud holds is lost (AC23); a failure does not stop the deletion.
+      if (pullFirst) await engine.pull();
       const deleted = await seam(async () => {
         await client.deleteAccount();
         setDeletionRequested(true);
@@ -106,7 +111,7 @@ function SignedIn({ client, seam, refreshAccount, syncEnabled, setSyncOverride, 
   return (
     <>
       <hr aria-hidden="true" style={DIVIDER} />
-      <SyncSection ref={syncRef} enabled={syncEnabled} sync={sync} />
+      <SyncSection ref={syncRef} enabled={syncEnabled} sync={sync} announce={announce} />
       <DevicesSection
         client={client}
         seam={seam}
@@ -129,6 +134,7 @@ function SignedIn({ client, seam, refreshAccount, syncEnabled, setSyncOverride, 
             <>
               <span style={{ display: 'block' }}>{t('account.delete.body')}</span>
               <span style={{ display: 'block', marginTop: 'var(--space-4)' }}>{t('account.delete.bodyWatches')}</span>
+              {pullFirst && <span style={{ display: 'block', marginTop: 'var(--space-4)' }}>{t('sync.accountDelete.first')}</span>}
             </>
           }
           primaryLabel={t(sheet.busy ? 'account.delete.busy' : 'account.delete.action')}

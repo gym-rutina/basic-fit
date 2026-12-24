@@ -90,6 +90,8 @@ export class HttpBackend {
 
     if (!res.ok) {
       const err = toBackendError(res.status, payload);
+      // 412: the body is the current snapshot, which the caller merges with (contract SyncConflict).
+      if (res.status === 412) err.snapshot = payload;
       if (res.status === 401 && auth && err.code !== 'invalid_code') {
         this._session = null;
         clearSession();

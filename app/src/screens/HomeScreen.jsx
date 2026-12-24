@@ -10,6 +10,7 @@ import { Z } from '../lib/zLayers.js';
 import { resolveNextDayIndex } from '../lib/nextDay.js';
 import { createSession } from '../lib/sessionMachine.js';
 import { getActiveSession, listSessions, saveSession } from '../lib/db.js';
+import { useDataVersion } from '../lib/sync/SyncProvider.jsx';
 import { formatRelativeDays } from '../lib/relativeTime.js';
 import { validateInviteUrl } from '../lib/inviteUrl.js';
 import { readInviteUrl } from '../lib/inviteStorage.js';
@@ -40,6 +41,7 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
   const [recentSessions, setRecentSessions] = useState([]);
   const [pastSessions, setPastSessions] = useState([]);
   const [starting, setStarting] = useState(false);
+  const dataVersion = useDataVersion();
   // AC11 — picker expansion is component-local only; navigation unmounts
   // Home, so nothing is persisted and no reset logic is needed.
   const [pickerExpanded, setPickerExpanded] = useState(false);
@@ -78,7 +80,7 @@ export function HomeScreen({ rutina, loadError, onGoImport, activeSessionStatus,
     return () => {
       cancelled = true;
     };
-  }, [loadError, rutina]);
+  }, [loadError, rutina, dataVersion]);
 
   if (loadError) {
     return (

@@ -499,7 +499,7 @@ describe('db — v1 to v2 migration (AC6)', () => {
       // later bumps. `openDB(name, DB_VERSION, {upgrade})` always runs
       // `upgrade` from the db's actual oldVersion (1, here) straight to the
       // current DB_VERSION in one pass, so a v1 device lands on 5, not 2.
-      expect(db.version).toBe(5);
+      expect(db.version).toBe(6);
       expect(db.transaction('lastWeights').store.keyPath).toBe('exerciseKey');
     } finally {
       db.close();
@@ -596,7 +596,7 @@ describe('db — v2 to v3 migration (D4)', () => {
       // The v2→v3 bump landed this describe at 3; multi-rutina-library moved
       // the pin to 4; club-equipment-reporting (reportOutbox) moved it to 5.
       // Same one-pass upgrade semantics as documented above.
-      expect(db.version).toBe(5);
+      expect(db.version).toBe(6);
     } finally {
       db.close();
     }
@@ -612,7 +612,7 @@ describe('db — v2 to v3 migration (D4)', () => {
       // 'reportOutbox' at DB_VERSION 5 (club-equipment-reporting D5) — additive,
       // like every store in this list.
       expect([...db.objectStoreNames].sort()).toEqual(
-        ['activeRutina', 'clubEquipment', 'lastWeights', 'reportOutbox', 'rutinas', 'sessions'].sort()
+        ['activeRutina', 'clubEquipment', 'lastWeights', 'marks', 'reportOutbox', 'rutinas', 'sessions', 'syncState'].sort()
       );
       expect(db.transaction('clubEquipment').store.keyPath).toBe('clubId');
     } finally {

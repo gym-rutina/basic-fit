@@ -4,6 +4,20 @@
   "description": "The full-data-backup file: a complete, restorable snapshot of one device's user state. Produced by app/src/lib/backupFormat.js buildBackup() and consumed by parseBackup() + db.js restoreFromBackup(). This is ALSO the wire format synced by cloud-account-llm-rutina Section D (spec D4) — the future backend validates against a vendored copy of this file. Rutina payloads inside data.rutinas[].rutina are validated SEPARATELY, by id, against data/equipment.json via scripts/lib/rutina-validator.js (not expressible in JSON Schema alone) — same split as rutina.schema.json. additionalProperties is deliberately permissive at the envelope and data levels: spec AC10 requires unknown fields within a known formatVersion to be ignored, never fatal.",
   "type": "object",
   "additionalProperties": true,
+  "definitions": {
+    "marks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["state", "at"],
+        "properties": {
+          "state": { "enum": ["deleted", "restored"] },
+          "at": { "type": "string" }
+        }
+      }
+    }
+  },
   "required": ["formatVersion", "appVersion", "exportedAt", "data"],
   "properties": {
     "formatVersion": {
@@ -63,6 +77,15 @@
               "equipmentId": { "type": ["string", "null"] },
               "name": { "type": ["string", "null"] }
             }
+          }
+        },
+        "marks": {
+          "type": "object",
+          "description": "Optional (cloud-sync D3): per session and routine id, whether it was last deleted or restored, and when. Merging keeps the latest instant per id.",
+          "additionalProperties": true,
+          "properties": {
+            "sessions": { "$ref": "#/definitions/marks" },
+            "rutinas": { "$ref": "#/definitions/marks" }
           }
         },
         "settings": {

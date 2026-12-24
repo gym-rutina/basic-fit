@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getActiveSession } from '../lib/db.js';
+import { useDataVersion } from '../lib/sync/SyncProvider.jsx';
 
 /**
  * Single source of truth for "is there a session in progress right now"
@@ -21,6 +22,8 @@ export function useActiveSession() {
   const [status, setStatus] = useState('loading');
   const [session, setSession] = useState(null);
 
+  const dataVersion = useDataVersion();
+
   const load = useCallback(() => {
     return getActiveSession()
       .then((s) => {
@@ -35,7 +38,7 @@ export function useActiveSession() {
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, dataVersion]);
 
   return { status, session, refresh: load };
 }

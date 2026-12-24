@@ -148,6 +148,17 @@ the store from the restored `sessions` — see [`lastWeights` is always recomput
 `exerciseKey` and `weight` are required on each entry; `loggedAt`, `equipmentId` and
 `name` are informational.
 
+## `data.marks` — deletions and restores
+
+Optional. Present once something has been deleted or restored on the device:
+
+```json
+{ "sessions": { "<id>": { "state": "deleted", "at": "2026-12-24T10:00:00.000Z" } }, "rutinas": {} }
+```
+
+`state` is `deleted` or `restored`; per id the latest instant wins. `formatVersion` stays **1** and a file
+without `marks` restores as before. The same field travels in the cloud-sync copy.
+
 ## `data.settings` — localStorage settings
 
 An object keyed by the **real `localStorage` key**, with the raw stored string as the
@@ -220,9 +231,12 @@ The four rejection kinds (`invalid-json`, `invalid-schema`, `newer-version`,
 
 `db.js` `restoreFromBackup` runs inside **one** `withDb` call and **one** `readwrite`
 IndexedDB transaction spanning all four user-data stores
-(`rutinas`, `activeRutina`, `sessions`, `lastWeights`). The sequence is: clear all four
-stores → write `rutinas` → write the active pointer → write `sessions` → write the
+(`rutinas`, `activeRutina`, `sessions`, `lastWeights`), plus the sync stores. The sequence is: clear all four
+data stores → write `rutinas` → write the active pointer → write `sessions` → write the
 recomputed `lastWeights` → commit.
+
+Deletion marks are never cleared: the file's marks are merged into the device's, and every restored
+session and routine gets a `restored` mark at restore time, which outranks earlier deletions.
 
 Any error between the first `clear()` and the commit is caught, the transaction is
 **explicitly aborted**, and the error is re-thrown. A mid-restore failure therefore leaves

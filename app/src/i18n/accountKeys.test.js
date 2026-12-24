@@ -175,19 +175,12 @@ describe('wording invariants the spec makes load-bearing', () => {
     expect(en).not.toMatch(/stop(s)? working/i);
   });
 
-  it('es/en: the Sync "on" caption admits the app uploads nothing yet and promises nothing: no year, no "soon", no "will sync" (AC38)', () => {
-    expect(CATALOGS.en['sync.caption.on']).toMatch(/doesn.t upload|does not upload/i);
-    expect(CATALOGS.en['sync.caption.on']).not.toMatch(/\b20\d\d\b|\bsoon\b|\bwill\b/i);
-    expect(CATALOGS.es['sync.caption.on']).toMatch(/no sube/i);
-    expect(CATALOGS.es['sync.caption.on']).not.toMatch(/\b20\d\d\b|pronto|pr[oó]ximamente|\bser[aá]\b|sincronizar[aá]/i);
-  });
-
   it('es/en: the Sync "off" caption says it is a Plus feature; the turn-off sheet says the cloud copy is deleted and watches stay linked (AC36)', () => {
     expect(CATALOGS.en['sync.caption.off']).toMatch(/plus/i);
     expect(CATALOGS.es['sync.caption.off']).toMatch(/plus/i);
     expect(CATALOGS.en['sync.off.body']).toMatch(/deleted/i);
     expect(CATALOGS.en['sync.off.body']).toMatch(/stay linked/i);
-    expect(CATALOGS.es['sync.off.body']).toMatch(/eliminar/i);
+    expect(CATALOGS.es['sync.off.body']).toMatch(/se borra/i);
     expect(CATALOGS.es['sync.off.body']).toMatch(/vinculados/i);
   });
 

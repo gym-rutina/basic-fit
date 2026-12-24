@@ -2,6 +2,8 @@ import { openDB } from 'idb';
 import { exerciseKey } from './exerciseKey.js';
 import { reconcileLastWeights } from './backupFormat.js';
 import { newId } from './uuid.js';
+import { emitLocalChange } from './sync/events.js';
+import { emptyMarks, mergeMarks, hasMarks } from './sync/marks.js';
 
 /**
  * IndexedDB wrapper (db name `basicfit-rutina`, version 5). Storage schema
@@ -64,7 +66,7 @@ import { newId } from './uuid.js';
  */
 
 export const DB_NAME = 'basicfit-rutina';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 /**
  * multi-rutina-library D-A — the v3→v4 data migration, run INSIDE the
@@ -165,6 +167,13 @@ async function upgrade(db, oldVersion, newVersion, tx) {
   if (!db.objectStoreNames.contains('reportOutbox')) {
     db.createObjectStore('reportOutbox', { keyPath: 'key' });
   }
+  // v5→v6 (cloud-sync), additive: deletion/restore marks and per-account sync state.
+  if (!db.objectStoreNames.contains('marks')) {
+    db.createObjectStore('marks', { keyPath: 'key' });
+  }
+  if (!db.objectStoreNames.contains('syncState')) {
+    db.createObjectStore('syncState', { keyPath: 'accountId' });
+  }
   await migrateLegacyCurrentIntoLibrary(tx);
 }
 
@@ -176,6 +185,26 @@ async function withDb(fn) {
     db.close();
   }
 }
+
+// ── cloud-sync — deletion/restore marks (D3) ──────────────────────────────
+
+/** Mark records are keyed `<kind>:<id>`, kind being `sessions` or `rutinas`. */
+const markKey = (kind, id) => `${kind}:${id}`;
+
+const putMark = (tx, kind, id, state, at = new Date().toISOString()) =>
+  tx.objectStore('marks').put({ key: markKey(kind, id), state, at });
+
+function marksFromRows(rows) {
+  const marks = emptyMarks();
+  for (const { key, state, at } of rows) {
+    const colon = key.indexOf(':');
+    marks[key.slice(0, colon)][key.slice(colon + 1)] = { state, at };
+  }
+  return marks;
+}
+
+/** An active watch session belongs to the watch until it is finished (D7). */
+const isWatchInProgress = (s) => s.status === 'active' && s.source === 'watch';
 
 // ── Rutina library (multi-rutina-library D-B) ─────────────────────────────
 //
@@ -205,6 +234,7 @@ export async function saveRutinaEntry(rutina) {
     };
     await store.put(entry);
     await tx.done;
+    emitLocalChange();
     return entry;
   });
 }
@@ -229,6 +259,7 @@ export async function activateRutina(id) {
     const tx = db.transaction(['rutinas', 'activeRutina'], 'readwrite');
     await tx.objectStore('activeRutina').put({ key: 'current', rutinaId: id });
     await tx.done;
+    emitLocalChange();
   });
 }
 
@@ -258,7 +289,11 @@ export async function getActiveEntry() {
  */
 export async function deleteRutina(id) {
   return withDb(async (db) => {
-    await db.delete('rutinas', id);
+    const tx = db.transaction(['rutinas', 'marks'], 'readwrite');
+    await tx.objectStore('rutinas').delete(id);
+    await putMark(tx, 'rutinas', id, 'deleted');
+    await tx.done;
+    emitLocalChange();
   });
 }
 
@@ -272,10 +307,12 @@ export async function deleteRutina(id) {
  */
 export async function deleteAndActivateRutina(deleteId, activateId) {
   return withDb(async (db) => {
-    const tx = db.transaction(['rutinas', 'activeRutina'], 'readwrite');
+    const tx = db.transaction(['rutinas', 'activeRutina', 'marks'], 'readwrite');
     await tx.objectStore('rutinas').delete(deleteId);
     await tx.objectStore('activeRutina').put({ key: 'current', rutinaId: activateId });
+    await putMark(tx, 'rutinas', deleteId, 'deleted');
     await tx.done;
+    emitLocalChange();
   });
 }
 
@@ -310,9 +347,17 @@ export async function getActiveRutina() {
  */
 export async function saveSession(session) {
   return withDb(async (db) => {
-    const tx = db.transaction(['sessions', 'lastWeights'], 'readwrite');
+    const tx = db.transaction(['sessions', 'lastWeights', 'marks'], 'readwrite');
     const sessionsStore = tx.objectStore('sessions');
     const weightsStore = tx.objectStore('lastWeights');
+
+    // A screen holding stale state must not bring back a session a sync deleted or finished (AC8).
+    const mark = await tx.objectStore('marks').get(markKey('sessions', session.id));
+    if (mark?.state === 'deleted') return;
+    if (session.status === 'active') {
+      const stored = await sessionsStore.get(session.id);
+      if (stored && stored.status !== 'active') return;
+    }
 
     await sessionsStore.put(session);
     for (const ex of session.exercises || []) {
@@ -330,13 +375,14 @@ export async function saveSession(session) {
     }
 
     await tx.done;
+    if (session.status !== 'active') emitLocalChange();
   });
 }
 
 export async function getActiveSession() {
   return withDb(async (db) => {
     const activeSessions = await db.getAllFromIndex('sessions', 'by-status', 'active');
-    return activeSessions[0] ?? null;
+    return activeSessions.find((s) => !isWatchInProgress(s)) ?? null;
   });
 }
 
@@ -347,6 +393,7 @@ export async function getActiveSession() {
 export async function listSessions({ from, to } = {}) {
   return withDb(async (db) => {
     let sessions = await db.getAllFromIndex('sessions', 'by-startedAt');
+    sessions = sessions.filter((s) => !isWatchInProgress(s));
     if (from) sessions = sessions.filter((s) => s.startedAt >= from);
     if (to) sessions = sessions.filter((s) => s.startedAt <= to);
     return sessions.reverse();
@@ -376,7 +423,7 @@ export async function listSessions({ from, to } = {}) {
 export async function deleteSessions(ids) {
   if (!ids || ids.length === 0) return;
   return withDb(async (db) => {
-    const tx = db.transaction(['sessions', 'lastWeights'], 'readwrite');
+    const tx = db.transaction(['sessions', 'lastWeights', 'marks'], 'readwrite');
     const sessionsStore = tx.objectStore('sessions');
     const weightsStore = tx.objectStore('lastWeights');
 
@@ -400,6 +447,7 @@ export async function deleteSessions(ids) {
 
     for (const id of ids) {
       await sessionsStore.delete(id);
+      await putMark(tx, 'sessions', id, 'deleted');
     }
 
     for (const key of affected) {
@@ -425,6 +473,7 @@ export async function deleteSessions(ids) {
     }
 
     await tx.done;
+    emitLocalChange();
   });
 }
 
@@ -465,11 +514,12 @@ const BACKUP_STORES = ['rutinas', 'activeRutina', 'sessions', 'lastWeights'];
  */
 export async function readAllForBackup() {
   return withDb(async (db) => {
-    const tx = db.transaction(BACKUP_STORES, 'readonly');
+    const tx = db.transaction([...BACKUP_STORES, 'marks'], 'readonly');
     const rutinas = await tx.objectStore('rutinas').getAll();
     const pointer = await tx.objectStore('activeRutina').get('current');
     const sessions = await tx.objectStore('sessions').getAll();
     const lastWeights = await tx.objectStore('lastWeights').getAll();
+    const marks = marksFromRows(await tx.objectStore('marks').getAll());
     await tx.done;
     rutinas.sort((a, b) => ((a && a.seq) || 0) - ((b && b.seq) || 0));
     return {
@@ -477,6 +527,7 @@ export async function readAllForBackup() {
       activeRutinaId: pointer && pointer.rutinaId != null ? pointer.rutinaId : null,
       sessions,
       lastWeights,
+      ...(hasMarks(marks) ? { marks } : null),
     };
   });
 }
@@ -507,7 +558,7 @@ export async function restoreFromBackup(data) {
   const lastWeights = reconcileLastWeights(sessions);
 
   return withDb(async (db) => {
-    const tx = db.transaction(BACKUP_STORES, 'readwrite');
+    const tx = db.transaction([...BACKUP_STORES, 'marks', 'syncState'], 'readwrite');
     // Pre-handle the abort rejection: tx.abort() rejects tx.done with
     // AbortError, and an unhandled rejection fails the vitest run.
     const settled = tx.done.catch(() => {});
@@ -535,12 +586,111 @@ export async function restoreFromBackup(data) {
         await weightsStore.put(record);
       }
 
+      // Every restored item outranks earlier deletions (AC24); marks of other items stay.
+      const marksStore = tx.objectStore('marks');
+      const marks = mergeMarks(marksFromRows(await marksStore.getAll()), src.marks);
+      const at = new Date().toISOString();
+      for (const [kind, restored] of [['sessions', sessions], ['rutinas', rutinas]]) {
+        for (const { id } of restored) marks[kind][id] = { state: 'restored', at };
+        for (const [id, mark] of Object.entries(marks[kind])) await putMark(tx, kind, id, mark.state, mark.at);
+      }
+      // Without a last-synced value the file's active routine wins the next merge.
+      const stateStore = tx.objectStore('syncState');
+      for (const record of await stateStore.getAll()) await stateStore.put({ ...record, base: null });
+
       await tx.done;
     } catch (err) {
       try {
         tx.abort();
       } catch {
         // Already aborted / transaction inactive — nothing to undo.
+      }
+      await settled;
+      throw err;
+    }
+  });
+}
+
+// ── cloud-sync — sync state and the atomic apply of a merge ───────────────
+
+export async function getSyncStates() {
+  return withDb((db) => db.getAll('syncState'));
+}
+
+/** Updates an existing record only: a record means "data was exchanged with this account" (D13). */
+export async function patchSyncState(accountId, patch) {
+  return withDb(async (db) => {
+    const tx = db.transaction('syncState', 'readwrite');
+    const record = await tx.store.get(accountId);
+    if (record) await tx.store.put({ ...record, ...patch });
+    await tx.done;
+  });
+}
+
+/**
+ * Reads the phone, calls the SYNCHRONOUS `merge`, and writes its result, all in one transaction
+ * (AC15): a change made earlier is in the read, a later one queues behind it. Only records `merge`
+ * did not return by reference are written. Any throw aborts everything.
+ *
+ * @param {(local: { rutinas: any[], activeRutinaId: string|null, sessions: any[], marks: object,
+ *   syncStates: any[] }) => { rutinas: any[], activeRutinaId: string|null, sessions: any[],
+ *   lastWeights: any[], marks: object, syncStates: any[] }} merge
+ * @returns {Promise<boolean>} whether routines, sessions or the active routine changed
+ */
+export async function applyMerge(merge) {
+  return withDb(async (db) => {
+    const tx = db.transaction([...BACKUP_STORES, 'marks', 'syncState'], 'readwrite');
+    const settled = tx.done.catch(() => {});
+    try {
+      const [rutinas, pointer, sessions, markRows, syncStates] = await Promise.all(
+        ['rutinas', 'activeRutina', 'sessions', 'marks', 'syncState'].map((name) => tx.objectStore(name).getAll())
+      );
+      const activeRutinaId = pointer[0]?.rutinaId ?? null;
+      const next = merge({ rutinas, activeRutinaId, sessions, marks: marksFromRows(markRows), syncStates });
+
+      let changed = false;
+      for (const [name, before, after] of [['rutinas', rutinas, next.rutinas], ['sessions', sessions, next.sessions]]) {
+        const store = tx.objectStore(name);
+        const stale = new Map(before.map((record) => [record.id, record]));
+        for (const record of after) {
+          if (stale.get(record.id) !== record) {
+            await store.put(record);
+            changed = true;
+          }
+          stale.delete(record.id);
+        }
+        for (const id of stale.keys()) {
+          await store.delete(id);
+          changed = true;
+        }
+      }
+      if (next.activeRutinaId !== activeRutinaId) {
+        const store = tx.objectStore('activeRutina');
+        if (next.activeRutinaId == null) await store.delete('current');
+        else await store.put({ key: 'current', rutinaId: next.activeRutinaId });
+        changed = true;
+      }
+      if (changed) {
+        const weights = tx.objectStore('lastWeights');
+        await weights.clear();
+        for (const record of next.lastWeights) await weights.put(record);
+      }
+      const known = new Map(markRows.map((row) => [row.key, row]));
+      for (const kind of ['sessions', 'rutinas']) {
+        for (const [id, mark] of Object.entries(next.marks[kind])) {
+          const row = known.get(markKey(kind, id));
+          if (row?.state !== mark.state || row.at !== mark.at) await putMark(tx, kind, id, mark.state, mark.at);
+        }
+      }
+      for (const record of next.syncStates) await tx.objectStore('syncState').put(record);
+
+      await tx.done;
+      return changed;
+    } catch (err) {
+      try {
+        tx.abort();
+      } catch {
+        // Already aborted — nothing to undo.
       }
       await settled;
       throw err;

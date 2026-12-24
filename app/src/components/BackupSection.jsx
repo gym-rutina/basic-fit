@@ -10,6 +10,7 @@ import { localDateKey } from '../lib/progress.js';
 import { downloadJson } from '../lib/downloadJson.js';
 import { readInviteUrl } from '../lib/inviteStorage.js';
 import { useI18n } from '../i18n/index.js';
+import { useSyncActive } from '../lib/sync/SyncProvider.jsx';
 
 /**
  * full-data-backup S1 — the /settings "Copia de seguridad" section
@@ -32,6 +33,7 @@ import { useI18n } from '../i18n/index.js';
  */
 export function BackupSection() {
   const { t } = useI18n();
+  const syncActive = useSyncActive();
   const [busy, setBusy] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
   const [showRestore, setShowRestore] = useState(false);
@@ -130,6 +132,7 @@ export function BackupSection() {
 
       <p style={{ font: 'var(--text-caption)', color: 'var(--text-muted)', margin: 'var(--space-5) 0 0' }}>
         {t('backup.disclosureBody')}
+        {syncActive && ` ${t('sync.backup.caption')}`}
       </p>
 
       <hr aria-hidden="true" style={{ border: 'none', borderTop: '1px solid var(--border-default)', margin: 'var(--space-8) 0 0' }} />

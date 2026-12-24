@@ -12,6 +12,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../../design-system/components/primitives/Icon.jsx';
 import { listSessions } from '../lib/db.js';
+import { useDataVersion } from '../lib/sync/SyncProvider.jsx';
 import {
   listLoggedExercises,
   buildWeightSeries,
@@ -59,6 +60,7 @@ export function ProgressScreen({ rutina }) {
   const [selectedId, setSelectedId] = useState(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const triggerRef = useRef(null);
+  const dataVersion = useDataVersion();
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +70,7 @@ export function ProgressScreen({ rutina }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
   if (sessions === null) return null;
 

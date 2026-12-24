@@ -52,6 +52,8 @@ export function buildBackup(input) {
       sessions: Array.isArray(src.sessions) ? src.sessions : [],
       lastWeights: Array.isArray(src.lastWeights) ? src.lastWeights : [],
       settings: settings && typeof settings === 'object' ? { ...settings } : {},
+      // cloud-sync D3: deletion/restore marks, present only once something was deleted or restored.
+      ...(src.marks ? { marks: src.marks } : null),
     },
   };
 }

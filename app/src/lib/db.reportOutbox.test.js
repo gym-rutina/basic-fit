@@ -74,7 +74,7 @@ describe('reportOutbox store', () => {
   });
 });
 
-describe('DB_VERSION 5 upgrade', () => {
+describe('DB_VERSION upgrade', () => {
   it('creates the reportOutbox store (keyPath key) on a fresh install and on upgrade from v4, keeping v4 data', async () => {
     // seed a v4 database with a session, then let db.js upgrade it
     await new Promise((resolve, reject) => {
@@ -109,7 +109,7 @@ describe('DB_VERSION 5 upgrade', () => {
       open.onerror = () => reject(open.error);
     });
     try {
-      expect(db.version).toBe(5);
+      expect(db.version).toBe(6);
       expect(db.objectStoreNames.contains('reportOutbox')).toBe(true);
       expect(db.transaction('reportOutbox').objectStore('reportOutbox').keyPath).toBe('key');
       const got = await new Promise((resolve, reject) => {

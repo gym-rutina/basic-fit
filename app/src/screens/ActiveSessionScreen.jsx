@@ -7,6 +7,8 @@ import { PageShell } from '../components/PageShell.jsx';
 import { ExerciseLogCard } from '../components/session/ExerciseLogCard.jsx';
 import { sessionReducer } from '../lib/sessionMachine.js';
 import { getActiveRutina, getActiveSession, saveSession, deleteSessions } from '../lib/db.js';
+import { useSyncActive } from '../lib/sync/SyncProvider.jsx';
+import { onDataChanged } from '../lib/sync/events.js';
 import { readClub } from '../lib/clubStorage.js';
 import { useClubExclusions } from '../lib/useClubExclusions.js';
 import { enqueueImplicitPresent } from '../lib/reportOutbox.js';
@@ -50,6 +52,8 @@ export function ActiveSessionScreen({ onSessionEnded }) {
   const [discardBusy, setDiscardBusy] = useState(false);
   const [discardError, setDiscardError] = useState(null);
   const [announcement, setAnnouncement] = useState('');
+  const [deletedElsewhere, setDeletedElsewhere] = useState(false);
+  const syncActive = useSyncActive();
 
   // club-equipment-reporting: read once, like CatalogScreen (nothing on this
   // screen changes the club). The hook is called ONCE, here at the top —
@@ -114,6 +118,41 @@ export function ActiveSessionScreen({ onSessionEnded }) {
     };
   }, []);
 
+  // Saves made from this screen: how many, and the latest one.
+  const edits = useRef(0);
+  const saving = useRef(Promise.resolve());
+
+  // A sync changed the data under this screen (AC15): re-read the session. The rutina shown and
+  // anything typed stay as they are.
+  const sessionId = session?.id;
+  useEffect(() => {
+    if (!sessionId) return undefined;
+    let cancelled = false;
+    // A read that an edit overtook is stale: drop it and read again once that edit is saved.
+    const reread = () => {
+      const seen = edits.current;
+      saving.current.then(getActiveSession).then((next) => {
+        if (cancelled) return;
+        if (seen !== edits.current) reread();
+        else if (next?.id === sessionId) setSession(next);
+        else navigate('/', { replace: true });
+      });
+    };
+    const off = onDataChanged(({ deletedActiveId }) => {
+      if (deletedActiveId === sessionId) {
+        setShowEndDialog(false);
+        setShowDiscardConfirm(false);
+        setDeletedElsewhere(true);
+        return;
+      }
+      reread();
+    });
+    return () => {
+      cancelled = true;
+      off();
+    };
+  }, [sessionId, navigate]);
+
   const day = rutina && session ? rutina.days[session.dayIndex] : null;
   const merged = useMemo(() => (day && session ? mergeExercises(day.exercises, session.exercises) : []), [day, session]);
   const doneCount = merged.filter((e) => e.completedAt).length;
@@ -143,7 +182,11 @@ export function ActiveSessionScreen({ onSessionEnded }) {
   // freshly-completed exercise after a full page reload remounts the shell.
   function persist(next) {
     setSession(next);
-    saveSession(next).then(() => {
+    edits.current += 1;
+    const saved = saveSession(next);
+    // A failed save must not stop later re-reads.
+    saving.current = saved.catch(() => {});
+    saved.then(() => {
       onSessionEnded && onSessionEnded();
     });
   }
@@ -308,10 +351,22 @@ export function ActiveSessionScreen({ onSessionEnded }) {
         />
       )}
 
+      {deletedElsewhere && (
+        <ConfirmSheet
+          title={t('sync.deleted.title')}
+          description={t('sync.deleted.body')}
+          primaryLabel={t('sync.deleted.ok')}
+          onPrimary={() => {
+            onSessionEnded && onSessionEnded();
+            navigate('/');
+          }}
+        />
+      )}
+
       {showDiscardConfirm && (
         <ConfirmSheet
           title={t('session.discardTitle')}
-          description={t('session.discardBody')}
+          description={syncActive ? `${t('session.discardBody')} ${t('sync.delete.also')}` : t('session.discardBody')}
           primaryLabel={discardBusy ? t('session.discardingLabel') : t('session.discardConfirm')}
           onPrimary={handleDiscard}
           cancelLabel={t('common.back')}

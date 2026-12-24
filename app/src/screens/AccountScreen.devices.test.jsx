@@ -322,7 +322,9 @@ describe('"Turn on sync" from the Devices note (AC23, UX R4: one handler, one bu
     const gate = deferred();
     const { client, user } = await mountLoaded({ syncEnabled: false, devices: [], overrides: { setSyncEnabled: () => gate.promise } });
     await user.click(button('devices.note.turnOnSync'));
-    expect(screen.getAllByRole('button', { name: copy('sync.turningOn') })).toHaveLength(2);
+    await user.click(button('sync.consent.agree'));
+    // the row, the note and the consent sheet's primary
+    expect(screen.getAllByRole('button', { name: copy('sync.turningOn') })).toHaveLength(3);
     for (const b of screen.getAllByRole('button', { name: copy('sync.turningOn') })) expect(b).toBeDisabled();
     expect(client.setSyncEnabled).toHaveBeenCalledTimes(1);
     expect(client.setSyncEnabled).toHaveBeenCalledWith(true);
@@ -339,6 +341,7 @@ describe('"Turn on sync" from the Devices note (AC23, UX R4: one handler, one bu
     const { client, user } = await mountLoaded({ syncEnabled: false, devices: [] });
     client.setSyncEnabled.mockRejectedValueOnce(backendError('plus_required'));
     await user.click(button('devices.note.turnOnSync'));
+    await user.click(button('sync.consent.agree'));
     expect(await screen.findByText(copy('sync.note.plus'))).toBeInTheDocument();
     const group = syncGroup();
     await waitFor(() => expect(group).toHaveFocus());

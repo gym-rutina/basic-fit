@@ -331,7 +331,7 @@ That second sentence matters — anyone you forward the link to can enter the cl
 
 User guide, "Your account and your watch": [Español](docs/account-and-watch.es.md) · [English](docs/account-and-watch.en.md) · [Беларуская](docs/account-and-watch.be.md).
 
-**These features exist only in a build configured with a backend** (see "Optional backend" below). The default build, which is what ships today, has no account row, no sign-in and no sync, and works as described above. No backend is deployed yet.
+**These features exist only in a build configured with a backend** (see "Optional backend" below). The default build, which is what ships today, has no server URL, so it has no account row, no sign-in and no sync, and works as described above. Nothing described here is deployed yet.
 
 Where there is one, open **Settings** → **Account**. The account is optional: workouts, routines and backups work without it.
 
@@ -343,13 +343,13 @@ Where there is one, open **Settings** → **Account**. The account is optional: 
 
 There are no passwords. If the email has no account yet, the first valid code creates one. A code stops working after five wrong tries; use **Resend code** once its countdown ends.
 
-The server stores your email and the watches you link. Your training stays on your device.
+The server stores your email and the watches you link. Your training stays on your device unless you turn on sync.
 
 **Sign out** removes the sign-in from this device and leaves your training data in place.
 
 ### Delete and restore your account
 
-**Delete account** asks for confirmation, then schedules the account and its server data for deletion in **15 days**. Data on your device is not affected.
+**Delete account** asks for confirmation, then schedules the account and its server data, including the cloud copy, for deletion in **15 days**. Data on your device is not affected.
 
 To cancel within that time, sign in, tap **Restore account** and enter the new code sent to your account email. After the deletion date the account cannot be restored; signing in with the same email creates a new, empty one.
 
@@ -357,15 +357,18 @@ While deletion is pending, linked watches pause and keep what they recorded. If 
 
 ### Sync
 
-The **Sync** row switches the account's sync setting on or off. It is a Plus feature, and there is no way to buy Plus in the app.
+The **Sync** row switches sync on or off. It is a Plus feature, and Plus is not sold: there is no way to buy it in the app.
 
-- **The app does not upload your training to the cloud yet.** Turning sync on does not back up or transfer anything; use "Copia de seguridad y restauración" above for that.
-- The current backend does not implement sync, so turning it on shows **Sync isn't available yet**.
-- Turning sync off (with confirmation) deletes any cloud copy stored for the account. Linked watches stay linked but cannot start new sessions until sync is on again.
+- **Uploaded:** routines and the active one, workout history, suggested weights, settings, watch workouts including heart rate, and delete/restore marks. Never the club access link; club equipment exclusions are not synced. The user agrees before anything is uploaded.
+- **When:** app opened or foregrounded (at most every 5 minutes), connection regained, workout finished / abandoned / discarded, routine added / activated / deleted, workout deleted, sync turned on, and **Sync now**. Offline, changes wait on the phone.
+- **Combining:** if both sides hold data at a phone's first sync, or the phone's data was synced with another account, the app asks first. Both sides are kept; nothing is deleted except what was already deleted on a synced phone.
+- **Deleting and restoring:** deletions reach the cloud and other phones. Restoring a backup with sync on combines it with the cloud, so newer cloud data comes back.
+- **Size limit:** 1.5 MB. When full, the cloud copy is not updated until you delete old workouts or routines; phone data is unaffected.
+- **Turning off:** copies new cloud data to the phone, then deletes the cloud copy. Linked watches stay linked but cannot start workouts until sync is on again. **Accepted risk:** a watch workout that reaches the cloud between that copy and the deletion is lost. If the copy fails, **Turn off anyway** loses whatever is not yet on the phone.
 
 ### Linked devices
 
-**Experimental:** the backend's device support is a draft, on staging only. This repository contains no watch app, and a linked watch has no training to load from the cloud yet. If the backend does not support devices, the **Devices** section is hidden.
+**Experimental:** watch support is not released yet. The Zepp OS watch app is a separate project, still in testing. If the backend does not support devices, the **Devices** section is hidden.
 
 Where it is supported:
 

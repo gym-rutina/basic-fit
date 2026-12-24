@@ -9,6 +9,7 @@ import { CenteredState } from '../components/CenteredState.jsx';
 import { OptionButton } from '../components/OptionButton.jsx';
 import { Z } from '../lib/zLayers.js';
 import { listSessions, deleteSessions, listRutinas } from '../lib/db.js';
+import { useDataVersion, useSyncActive } from '../lib/sync/SyncProvider.jsx';
 import { buildExerciseTrends } from '../lib/trends.js';
 import { difficultyLabel } from '../lib/difficulty.js';
 import { formatRelativeDays } from '../lib/relativeTime.js';
@@ -65,6 +66,9 @@ export function HistoryScreen() {
   // AC17 — view state: null = "Todas"; otherwise a rutinaId (possibly
   // undefined for the orphan group). Resets naturally on remount.
   const [filterId, setFilterId] = useState(null);
+  const dataVersion = useDataVersion();
+  const syncActive = useSyncActive();
+  const deleteText = (text) => (syncActive ? `${text} ${t('sync.delete.also')}` : text);
 
   function refetch() {
     return listSessions().then((sessions) => setAllSessions(sessions));
@@ -87,7 +91,18 @@ export function HistoryScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
+
+  // Sessions a sync removed leave the selection; a delete sheet with nothing left closes.
+  useEffect(() => {
+    if (allSessions === null) return;
+    const present = new Set(allSessions.map((s) => s.id));
+    const kept = [...selectedIds].filter((id) => present.has(id));
+    if (kept.length !== selectedIds.size) setSelectedIds(new Set(kept));
+    if (confirm && !deleteBusy && (confirm.kind === 'single' ? !present.has(confirm.session.id) : kept.length === 0)) {
+      setConfirm(null);
+    }
+  }, [allSessions]);
 
   if (allSessions === null) return null;
 
@@ -449,7 +464,7 @@ export function HistoryScreen() {
       {confirm && confirm.kind === 'single' && (
         <ConfirmSheet
           title={t('history.deleteSingleTitle')}
-          description={t('history.deleteSingleBody', { identity: sessionIdentity(confirm.session, locale, t) })}
+          description={deleteText(t('history.deleteSingleBody', { identity: sessionIdentity(confirm.session, locale, t) }))}
           primaryLabel={t('history.deleteConfirmAction')}
           onPrimary={handleConfirmDelete}
           cancelLabel={t('common.cancel')}
@@ -463,7 +478,7 @@ export function HistoryScreen() {
       {confirm && confirm.kind === 'multi' && (
         <ConfirmSheet
           title={t(selectionCount === 1 ? 'history.deleteMultiTitleOne' : 'history.deleteMultiTitleOther', { n: selectionCount })}
-          description={t(selectionCount === 1 ? 'history.deleteMultiBodyOne' : 'history.deleteMultiBodyOther', { n: selectionCount })}
+          description={deleteText(t(selectionCount === 1 ? 'history.deleteMultiBodyOne' : 'history.deleteMultiBodyOther', { n: selectionCount }))}
           primaryLabel={t('history.deleteConfirmCount', { n: selectionCount })}
           onPrimary={handleConfirmDelete}
           cancelLabel={t('common.cancel')}
