@@ -490,6 +490,7 @@ export default {
   'settings.account.pending': 'Wordt verwijderd · {date}',
   'settings.account.pendingNoDate': 'Wordt verwijderd',
   'account.title': 'Account',
+  'account.guide.link': 'Zo werken je account en horloge',
   'account.email.createsHint': 'We mailen je een code. Nog geen account? Dan wordt er een gemaakt.',
   'account.privacy.body': 'We bewaren je e-mailadres en de horloges die je koppelt. Als je synchronisatie aanzet, bewaren we ook een kopie van je trainingen in de cloud. Er zijn geen wachtwoorden.',
   'account.email.label': 'E-mailadres',

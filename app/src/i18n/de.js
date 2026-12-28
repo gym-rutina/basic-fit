@@ -490,6 +490,7 @@ export default {
   'settings.account.pending': 'Löschung ausstehend · {date}',
   'settings.account.pendingNoDate': 'Löschung ausstehend',
   'account.title': 'Konto',
+  'account.guide.link': 'So funktionieren Konto und Uhr',
   'account.email.createsHint': 'Wir schicken dir einen Code per E-Mail. Noch kein Konto? Dann wird eines erstellt.',
   'account.privacy.body': 'Wir speichern deine E-Mail-Adresse und die Uhren, die du koppelst. Wenn du die Synchronisierung aktivierst, speichern wir auch eine Kopie deines Trainings in der Cloud. Es gibt keine Passwörter.',
   'account.email.label': 'E-Mail',

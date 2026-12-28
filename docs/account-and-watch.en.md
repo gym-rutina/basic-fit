@@ -1,6 +1,8 @@
 # Your account and your watch
 
+<!-- app:omit -->
 [Español](account-and-watch.es.md) · English · [Беларуская](account-and-watch.be.md)
+<!-- /app:omit -->
 
 The account is optional. Workouts, routines and backups work without it.
 
@@ -121,7 +123,7 @@ If the copying fails, you can cancel, retry, or tap **Turn off anyway**: watch o
 
 ## Link a watch
 
-Linking needs Plus and sync turned on.
+**Not open to everyone:** adding a watch needs sync turned on, and sync needs Plus. Plus is not sold, so this works only where the server operator has enabled Open Plus.
 
 1. Open Gym Rutina on your Zepp OS watch; it shows a six-digit code.
 2. In **Account → Devices**, tap **Add**.

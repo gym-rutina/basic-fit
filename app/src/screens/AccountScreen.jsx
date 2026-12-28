@@ -5,6 +5,7 @@ import { ScreenBackButton } from '../components/ScreenBackButton.jsx';
 import { ScreenHeader } from '../components/ScreenHeader.jsx';
 import { PageShell, PAGE_BOTTOM_CLEARANCE } from '../components/PageShell.jsx';
 import { ConfirmSheet } from '../components/ConfirmSheet.jsx';
+import { AccountGuide } from '../components/account/AccountGuide.jsx';
 import { AccountRow } from '../components/account/AccountRow.jsx';
 import { CodeStep } from '../components/account/CodeStep.jsx';
 import { DevicesSection } from '../components/account/DevicesSection.jsx';
@@ -304,6 +305,7 @@ function AccountView() {
       />
       <div style={{ maxWidth: 480, margin: '0 auto', paddingInline: 'var(--page-pad-x)', paddingTop: 'var(--space-4)' }}>
         {body}
+        <AccountGuide />
         <div role="status" className="sr-only">{announcement}</div>
       </div>
     </PageShell>

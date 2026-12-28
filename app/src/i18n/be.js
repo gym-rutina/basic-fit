@@ -487,6 +487,7 @@ export default {
   'settings.account.pending': 'Чакае выдалення · {date}',
   'settings.account.pendingNoDate': 'Чакае выдалення',
   'account.title': 'Уліковы запіс',
+  'account.guide.link': 'Як працуюць уліковы запіс і гадзіннік',
   'account.email.createsHint': 'Мы дашлём вам код на пошту. Яшчэ няма ўліковага запісу? Ён будзе створаны.',
   'account.privacy.body': 'Мы захоўваем ваш email і гадзіннікі, якія вы прывязваеце. Калі ўключыць сінхранізацыю, мы захоўваем у воблаку і копію вашых трэніровак. Пароляў няма.',
   'account.email.label': 'Email',

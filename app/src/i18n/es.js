@@ -491,6 +491,7 @@ export default {
   'settings.account.pending': 'Eliminación pendiente · {date}',
   'settings.account.pendingNoDate': 'Eliminación pendiente',
   'account.title': 'Cuenta',
+  'account.guide.link': 'Cómo funcionan la cuenta y el reloj',
   'account.email.createsHint': 'Te enviaremos un código. ¿Aún no tienes cuenta? Se crea una.',
   'account.privacy.body': 'Guardamos tu email y los relojes que vincules. Si activas la sincronización, también guardamos en la nube una copia de tus entrenamientos. No hay contraseñas.',
   'account.email.label': 'Email',

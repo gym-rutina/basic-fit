@@ -1,6 +1,8 @@
 # Tu cuenta y tu reloj
 
+<!-- app:omit -->
 Español · [English](account-and-watch.en.md) · [Беларуская](account-and-watch.be.md)
+<!-- /app:omit -->
 
 La cuenta es opcional. Los entrenamientos, las rutinas y las copias de seguridad funcionan sin ella.
 
@@ -121,7 +123,7 @@ Si la copia al teléfono falla, puedes cancelar, reintentar o pulsar **Desactiva
 
 ## Vincular un reloj
 
-Vincular requiere Plus y la sincronización activada.
+**No está disponible para todos:** para añadir un reloj hay que tener la sincronización activada, y la sincronización requiere Plus. Plus no se vende, así que solo funciona donde el operador del servidor haya activado Open Plus.
 
 1. Abre Gym Rutina en tu reloj Zepp OS; muestra un código de seis dígitos.
 2. En **Cuenta → Dispositivos**, pulsa **Añadir**.

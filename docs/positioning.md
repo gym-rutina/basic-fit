@@ -24,7 +24,7 @@ In practice:
 
 - **No AI of our own.** We work with any AI through the prompt and `rutina.json` (see `docs/llm-rutina-prompt.*.md`).
 - **No video or instruction library of our own.** We use the manufacturer's material.
-- **No backend and no accounts.** Data stays on the device, with a backup to a file.
+- **No backend or account required.** Training works offline, and you can back it up to a file. The published app is connected: it offers an optional account and opt-in sync (off unless you turn it on), and with a club selected it sends anonymous equipment reports. See "Optional backend" in `README.md`.
 
 Use this filter for every new feature: *does it connect what the user already has more simply than before?* If it replaces one of those tools instead, it doesn't belong in the app.
 

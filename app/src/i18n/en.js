@@ -485,6 +485,7 @@ export default {
   'settings.account.pending': 'Deletion pending · {date}',
   'settings.account.pendingNoDate': 'Deletion pending',
   'account.title': 'Account',
+  'account.guide.link': 'How the account and watch work',
   'account.email.createsHint': 'We’ll email you a code. No account yet? One is created.',
   'account.privacy.body': 'We store your email and the watches you link. If you turn on sync, we also store a copy of your training in the cloud. There are no passwords.',
   'account.email.label': 'Email',

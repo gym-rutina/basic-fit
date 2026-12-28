@@ -490,6 +490,7 @@ export default {
   'settings.account.pending': 'Suppression prévue · {date}',
   'settings.account.pendingNoDate': 'Suppression prévue',
   'account.title': 'Compte',
+  'account.guide.link': 'Comment fonctionnent le compte et la montre',
   'account.email.createsHint': 'Nous t’enverrons un code par e-mail. Pas encore de compte ? Il sera créé.',
   'account.privacy.body': 'Nous conservons ton e-mail et les montres que tu associes. Si tu actives la synchronisation, nous conservons aussi une copie de tes entraînements dans le cloud. Il n’y a pas de mot de passe.',
   'account.email.label': 'E-mail',
