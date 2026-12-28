@@ -6,9 +6,6 @@ The account is optional. Workouts, routines and backups work without it.
 
 ## What does not work yet
 
-Nothing on this page is available to users yet: nothing is deployed.
-
-- **The published app has no account yet.** It appears only in a build connected to a server, and the published version has no server address. To keep or move your data, use **Settings → Backup**.
 - **Watch support is not released yet.** The watch app for Zepp OS is a separate project, still in testing. The sections on watches describe how things work where the server supports them.
 - **Plus is not sold.** Sync needs Plus, and the app has no way to buy it.
 
@@ -142,8 +139,8 @@ The watch is signed out and **erases its local data the next time it connects**.
 
 | Where | What |
 |---|---|
-| On the server | Your email, the watches you link, whether sync is on and, while it is on, the copy of your training described above. |
+| On the server | Your email, the watches you link, whether sync is on and, while it is on, the copy of your training described above. Also anonymous equipment reports: with a club selected, marking a machine as not at your club, including it again, or completing a catalog exercise on a machine you have not excluded (sent silently) reports the club, the machine, the signal, the method and the time. They identify no one and need neither an account nor sync. |
 | On this device | Your training, and your sign-in. The sign-in is not included in backups. |
 | Nowhere | Passwords: there are none. |
 
-With sync off, the app does not send your training to the server.
+With sync off, the app does not send your training to the server, but it still sends the anonymous equipment reports described above, with or without an account.

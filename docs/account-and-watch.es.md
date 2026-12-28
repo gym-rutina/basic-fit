@@ -6,9 +6,6 @@ La cuenta es opcional. Los entrenamientos, las rutinas y las copias de seguridad
 
 ## Lo que aún no funciona
 
-Nada de lo que explica esta página está disponible todavía: no hay nada desplegado.
-
-- **La app publicada aún no tiene cuenta.** Solo aparece en una compilación conectada a un servidor, y la versión publicada no tiene ninguna dirección de servidor. Para conservar o mover tus datos, usa **Ajustes → Copia de seguridad**.
 - **El soporte de relojes aún no se ha publicado.** La app para relojes Zepp OS es un proyecto aparte, todavía en pruebas. Los apartados sobre relojes describen cómo funciona todo cuando el servidor lo admite.
 - **Plus no se vende.** La sincronización requiere Plus y la app no permite comprarlo.
 
@@ -142,8 +139,8 @@ El reloj se desconecta de tu cuenta y **borra sus datos locales la próxima vez 
 
 | Dónde | Qué |
 |---|---|
-| En el servidor | Tu email, los relojes que vincules, si la sincronización está activada y, mientras lo esté, la copia de tus entrenamientos descrita arriba. |
+| En el servidor | Tu email, los relojes que vincules, si la sincronización está activada y, mientras lo esté, la copia de tus entrenamientos descrita arriba. También informes anónimos sobre equipamiento: con un club elegido, al marcar una máquina como ausente de tu club, al volver a incluirla o al completar un ejercicio del catálogo en una máquina que no hayas excluido (envío silencioso), se comunican el club, la máquina, la señal, el método y la hora. No identifican a nadie y no requieren cuenta ni sincronización. |
 | En este dispositivo | Tus entrenamientos y tu sesión iniciada. La sesión no se incluye en las copias de seguridad. |
 | En ningún sitio | Contraseñas: no hay. |
 
-Con la sincronización desactivada, la app no envía tus entrenamientos al servidor.
+Con la sincronización desactivada, la app no envía tus entrenamientos al servidor, pero sigue enviando los informes anónimos sobre equipamiento descritos arriba, con o sin cuenta.

@@ -13,7 +13,7 @@ A six-language (EN/ES/BE/FR/NL/DE) equipment catalog and training-routine PWA fo
 
 A bundled club directory covers 1,727 BasicFit locations across 6 countries (Netherlands, Belgium, France, Luxembourg, Spain, Germany). The PWA's **Club Picker** lets you search it by country → city → club and remembers your choice (you manage it in **Settings → Mi club**); the Catálogo tab uses it to offer a "just my club's equipment" filter. See "Selecting your club" below.
 
-The **Rutina PWA** (`app/`) lets you build a library of imported `rutina.json` training programs — several kept side by side, exactly one active at a time, switchable without losing session history or your logged weights — log workout sessions with per-exercise weight and difficulty, review history across all of them, export progress, and back up / restore everything the app knows. All offline, no backend.
+The **Rutina PWA** (`app/`) lets you build a library of imported `rutina.json` training programs — several kept side by side, exactly one active at a time, switchable without losing session history or your logged weights — log workout sessions with per-exercise weight and difficulty, review history across all of them, export progress, and back up / restore everything the app knows. All of this works offline. A build without a backend has none at all; a build configured with one also sends anonymous equipment reports and offers an optional account and opt-in sync (see "Optional backend").
 
 ## Quick Start
 
@@ -275,7 +275,7 @@ Two safety behaviors worth knowing before running it:
 
 The app holds any number of imported rutinas side by side; exactly one is **active** — it's the one Programa renders, Home proposes from, and new sessions attribute themselves to. Open the library from the **Programa** tab's **Mis rutinas** action. Every entry lists its name, phase, and day count, with the active one tagged **Activa**; **Activar** swaps the active rutina instantly across every screen, no reload needed. Deleting a rutina never touches its history — its sessions stay in Historial under that rutina's name (see History above) — and deleting the *active* rutina asks which of the remaining ones should take over (**Eliminar y activar…**); removing your very last rutina returns the app to the import screen. If a workout is in progress when you switch, the app warns you first that the running session will stay linked to its original rutina. Importing while the library already has entries adds to it without changing what's active: the success panel offers **Activar ahora** or **Guardar sin activar** — an empty library still activates silently, so a first run behaves exactly as it always has. If you used an earlier single-program version of the app, a one-time notice on **Programa** («Tu programa ahora vive en Mis rutinas.») simply points here — nothing moved, nothing lost.
 
-All data is stored locally in your browser — IndexedDB for routines and sessions, browser settings storage (`localStorage`) for configuration like your club pick, UI language, and saved club-access link — no account, no server. Nothing leaves the device unless you explicitly export or share a file: a backup (below) is one such file, a plain-text JSON you download and keep wherever you put it, and if you've saved a club invite link it travels inside that file too — disclosed in-app as a bearer capability before every download, because whoever opens the file can use it to enter your club.
+All data is stored locally in your browser — IndexedDB for routines and sessions, browser settings storage (`localStorage`) for configuration like your club pick, UI language, and saved club-access link. In a build without a backend there is no account and no server, and nothing leaves the device unless you explicitly export or share a file. A build configured with one (see "Optional backend") has three exceptions: anonymous equipment reports, sent in the background when a club is selected; an optional account, which sends your email to the server; and opt-in sync, which uploads your training data (see "Account and devices"). An exported or shared file leaves the device in either build: a backup (below) is one such file, a plain-text JSON you download and keep wherever you put it, and if you've saved a club invite link it travels inside that file too — disclosed in-app as a bearer capability before every download, because whoever opens the file can use it to enter your club.
 
 ### Copia de seguridad y restauración
 
@@ -331,7 +331,7 @@ That second sentence matters — anyone you forward the link to can enter the cl
 
 User guide, "Your account and your watch": [Español](docs/account-and-watch.es.md) · [English](docs/account-and-watch.en.md) · [Беларуская](docs/account-and-watch.be.md).
 
-**These features exist only in a build configured with a backend** (see "Optional backend" below). The default build, which is what ships today, has no server URL, so it has no account row, no sign-in and no sync, and works as described above. Nothing described here is deployed yet.
+**These features exist only in a build configured with a backend** (see "Optional backend" below). The published build takes the server URL from the repository variable `VITE_BACKEND_URL`; a build without it, including the default local one, has no account row, no sign-in and no sync, and works as described above.
 
 Where there is one, open **Settings** → **Account**. The account is optional: workouts, routines and backups work without it.
 
@@ -343,7 +343,7 @@ Where there is one, open **Settings** → **Account**. The account is optional: 
 
 There are no passwords. If the email has no account yet, the first valid code creates one. A code stops working after five wrong tries; use **Resend code** once its countdown ends.
 
-The server stores your email and the watches you link. Your training stays on your device unless you turn on sync.
+The server stores your email and the watches you link. Your training stays on your device unless you turn on sync. With a club selected, it also receives and stores anonymous equipment reports, with or without an account or sync (see "Optional backend").
 
 **Sign out** removes the sign-in from this device and leaves your training data in place.
 
@@ -357,7 +357,7 @@ While deletion is pending, linked watches pause and keep what they recorded. If 
 
 ### Sync
 
-The **Sync** row switches sync on or off. It is a Plus feature, and Plus is not sold: there is no way to buy it in the app.
+The **Sync** row switches sync on or off. It is a Plus feature, and Plus is not sold: there is no way to buy it in the app. In production, sync (and linking a watch, which needs it) is available only if the server operator turns on Open Plus (see "Open Plus" in the backend repository's README).
 
 - **Uploaded:** routines and the active one, workout history, suggested weights, settings, watch workouts including heart rate, and delete/restore marks. Never the club access link; club equipment exclusions are not synced. The user agrees before anything is uploaded.
 - **When:** app opened or foregrounded (at most every 5 minutes), connection regained, workout finished / abandoned / discarded, routine added / activated / deleted, workout deleted, sync turned on, and **Sync now**. Offline, changes wait on the phone.
@@ -382,14 +382,14 @@ The app is, and stays, **fully usable offline with no account and no server**. A
 
 | Variable | Meaning |
 |---|---|
-| `VITE_BACKEND_URL` | Base URL of the backend. Must be `https://…`, or `http://localhost` / `http://127.0.0.1` for development. The real value is the backend's custom domain, set at build time (never committed). Unset or invalid → **no backend**. |
+| `VITE_BACKEND_URL` | Base URL of the backend. Must be `https://…`, or `http://localhost` / `http://127.0.0.1` for development. The real value is the backend's custom domain, set at build time; for the published build it comes from the GitHub repository variable `VITE_BACKEND_URL` (Settings → Secrets and variables → Actions → Variables), which the deploy workflow passes to `npm run build` only. Unset or invalid → **no backend**. |
 | `VITE_TENANT_ID` | Which tenant the build belongs to; sent as `X-Tenant-Id`. Defaults to `basicfit`. |
 
-With `VITE_BACKEND_URL` unset (the default, and what ships today) **nothing changes**: the app uses `LocalBackend` — the offline app — which makes no request, stores nothing, and renders nothing new. With it set, Settings gains the **Account** row described in "Account and devices" above; there is no purchase screen. Sign-in follows the passwordless code flow of contract 0.5.0 (`requestCode`, `signInWithCode`, `restoreAccount`), and the code that calls a backend lives in `app/src/lib/backend/`.
+With `VITE_BACKEND_URL` unset (the default) **nothing changes**: the app uses `LocalBackend` — the offline app — which makes no request, stores nothing, and renders nothing new. With it set, Settings gains the **Account** row described in "Account and devices" above; there is no purchase screen. Sign-in follows the passwordless code flow of contract 0.5.0 (`requestCode`, `signInWithCode`, `restoreAccount`), and the code that calls a backend lives in `app/src/lib/backend/`.
 
-The anonymous "this machine is not at my club" reports (Catalog and active session) keep their own single queue and transport (`reportOutbox` → `reportFlush`). They are sent only when `VITE_BACKEND_URL` is valid, carry exactly six fields (`reportId`, `clubId`, `equipmentId`, `signal`, `method`, `reportedAt`) and nothing that identifies a person or a device.
+Anonymous equipment reports keep their own single queue and transport (`reportOutbox` → `reportFlush`), separate from the account and from sync. With a club selected, they are created when you mark a machine as not at your club (Catalog or active session), when you include it again, and — silently, with no on-screen notice — when you complete an exercise on a catalog machine you have not excluded, which reports it as present. They are sent only when `VITE_BACKEND_URL` is valid; a build without it keeps them queued on the device, and the first launch of a configured build sends what is already queued. Each carries exactly six fields (`reportId`, `clubId`, `equipmentId`, `signal`, `method`, `reportedAt`) and nothing that identifies a person or a device.
 
-The wire format — endpoints, error codes, the report shape — is defined once, in [`contract/`](contract/README.md) (versioned with SemVer; the current version is 0.5.0). `contract/` also carries two generated cores, `rutina-core/` (the rutina validator + schema) and `session-core/` (next-day rotation, session reducer, exercise key), both rebuilt by `npm run build:contract`. The backend is a separate private repository (`gym-rutina/backend`) that vendors `contract/` with `git subtree`; its account half is built against 0.5.0 and the backend is deployed before any client build that uses the code flow. Nothing is deployed yet and `servers:` in the contract is a placeholder host. This repository never contains server code, keys or a live URL.
+The wire format — endpoints, error codes, the report shape — is defined once, in [`contract/`](contract/README.md) (versioned with SemVer; the current version is 0.6.1). `contract/` also carries two generated cores, `rutina-core/` (the rutina validator + schema) and `session-core/` (next-day rotation, session reducer, exercise key), both rebuilt by `npm run build:contract`. The backend is a separate private repository (`gym-rutina/backend`) that vendors `contract/` with `git subtree`; the backend is deployed before any client build that depends on it. This repository never contains server code or keys.
 
 ## Languages
 
